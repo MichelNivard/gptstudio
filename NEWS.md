@@ -1,5 +1,7 @@
 # gptstudio (development version)
 
+- Restore conversation history with current versions of ellmer and use its credentials argument for Gemini requests (#262).
+
 - Fixed a bug in Azure OpenAI service that prevented the chat app from working. #260
 - Added Chinese translation for all the text elements of the UI.
 - Fixed a bug in read_docs.R that wasn't correctly referencing the help docs of packages that contain a period (".") in their name. The code now deals with all valid R package names as defined by [CRAN](https://cran.r-project.org/doc/manuals/R-exts.html#The-DESCRIPTION-file)

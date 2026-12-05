@@ -89,8 +89,22 @@ Buffer <- R6Class( # nolint: object_name_linter
 )
 
 history_to_turns_list <- function(skeleton_history) {
-  skeleton_history |>
-    purrr::map(~ellmer::Turn(role = .x$role, contents = list(ellmer::ContentText(.x$content))))
+  use_role_turns <- "UserTurn" %in% getNamespaceExports("ellmer")
+
+  purrr::map(skeleton_history, function(turn) {
+    contents <- list(ellmer::ContentText(turn$content))
+    if (!use_role_turns) {
+      return(ellmer::Turn(role = turn$role, contents = contents))
+    }
+
+    switch(
+      turn$role,
+      system = ellmer::SystemTurn(contents = contents),
+      user = ellmer::UserTurn(contents = contents),
+      assistant = ellmer::AssistantTurn(contents = contents),
+      cli::cli_abort("Unsupported chat history role {.val {turn$role}}.")
+    )
+  })
 }
 
 #' Create Chat Client for Different API Providers
@@ -137,10 +151,21 @@ ellmer_chat.gptstudio_request_openai <- function(skeleton, all_turns) {
 
 #' @export
 ellmer_chat.gptstudio_request_google <- function(skeleton, all_turns) {
-  chat <- ellmer::chat_google_gemini(
-    api_key = skeleton$api_key,
-    model = skeleton$model
-  )
+  api_key <- skeleton$api_key
+  if ("credentials" %in% names(formals(ellmer::chat_google_gemini))) {
+    credentials <- if (!is.null(api_key)) {
+      function() list("x-goog-api-key" = api_key)
+    }
+    chat <- ellmer::chat_google_gemini(
+      credentials = credentials,
+      model = skeleton$model
+    )
+  } else {
+    chat <- ellmer::chat_google_gemini(
+      api_key = api_key,
+      model = skeleton$model
+    )
+  }
 
   chat$set_turns(all_turns)
 }
