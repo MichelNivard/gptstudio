@@ -119,7 +119,11 @@ http_mcp_send <- function(client, message, expect_response = TRUE, session_retry
       trimws(httr2::resp_body_string(resp)),
       error = function(cnd) ""
     )
-    suffix <- if (nzchar(body)) paste0(": ", substr(body, 1L, 200L)) else ""
+    suffix <- if (nzchar(body)) { # nolint: object_usage_linter
+      paste0(": ", substr(body, 1L, 200L))
+    } else {
+      ""
+    }
     cli::cli_abort("HTTP {status}{suffix}")
   }
 
@@ -145,7 +149,7 @@ http_mcp_send <- function(client, message, expect_response = TRUE, session_retry
   }
 
   if (!is.null(parsed$error)) {
-    err_msg <- parsed$error$message %||% "Unknown MCP JSON-RPC error"
+    err_msg <- parsed$error$message %||% "Unknown MCP JSON-RPC error" # nolint: object_usage_linter
     cli::cli_abort("MCP error: {err_msg}")
   }
 
@@ -353,6 +357,10 @@ mcp_schema_prop_to_ellmer <- function(prop_def, is_required = FALSE) {
     desc <- NULL
   }
 
+  if (!is.list(prop) || length(prop) == 0L) {
+    return(ellmer::type_string(description = desc, required = eff_required))
+  }
+
   if (!is.null(prop$enum)) {
     enum_vals <- unlist(prop$enum, use.names = FALSE)
     enum_vals <- enum_vals[!is.na(enum_vals)]
@@ -366,70 +374,54 @@ mcp_schema_prop_to_ellmer <- function(prop_def, is_required = FALSE) {
   }
 
   prop_type <- prop$type
-  if (rlang::is_scalar_character(prop_type)) {
-    native <- switch(
-      prop_type,
-      string = ellmer::type_string(description = desc, required = eff_required),
-      number = ellmer::type_number(description = desc, required = eff_required),
-      integer = ellmer::type_integer(description = desc, required = eff_required),
-      boolean = ellmer::type_boolean(description = desc, required = eff_required),
-      array = {
-        items_type <- if (!is.null(prop$items)) {
-          mcp_schema_prop_to_ellmer(prop$items, is_required = FALSE)
-        } else {
-          ellmer::type_string()
-        }
-        ellmer::type_array(
-          description = desc,
-          items = items_type,
-          required = eff_required
-        )
-      },
-      object = {
-        if (is.list(prop$properties) && length(prop$properties) > 0L) {
-          req_sub <- unlist(prop$required %||% character(), use.names = FALSE)
-          obj_args <- list(.description = desc, .required = eff_required)
-          for (nm in names(prop$properties)) {
-            if (!nzchar(nm)) {
-              next
-            }
-            obj_args[[nm]] <- mcp_schema_prop_to_ellmer(
-              prop$properties[[nm]],
-              is_required = nm %in% req_sub
-            )
-          }
-          do.call(ellmer::type_object, obj_args)
-        } else {
-          ellmer::type_object(.description = desc, .required = eff_required)
-        }
-      },
-      NULL
-    )
-    if (!is.null(native)) {
-      return(native)
+  if (!rlang::is_scalar_character(prop_type)) {
+    prop_type <- if (is.list(prop$properties) && length(prop$properties) > 0L) {
+      "object"
+    } else if (is.list(prop$items)) {
+      "array"
+    } else {
+      "string"
     }
   }
 
-  schema_type <- rlang::try_fetch(
-    {
-      schema_json <- as.character(
-        jsonlite::toJSON(prop, auto_unbox = TRUE, null = "null")
-      )
-      res <- ellmer::type_from_schema(text = schema_json)
-      if (inherits(res, "ellmer::Type")) {
-        res@required <- eff_required
-        res
+  switch(
+    prop_type,
+    string = ellmer::type_string(description = desc, required = eff_required),
+    number = ellmer::type_number(description = desc, required = eff_required),
+    integer = ellmer::type_integer(description = desc, required = eff_required),
+    boolean = ellmer::type_boolean(description = desc, required = eff_required),
+    array = {
+      items_type <- if (is.list(prop$items) && length(prop$items) > 0L) {
+        mcp_schema_prop_to_ellmer(prop$items, is_required = FALSE)
       } else {
-        NULL
+        ellmer::type_string()
+      }
+      ellmer::type_array(
+        description = desc,
+        items = items_type,
+        required = eff_required
+      )
+    },
+    object = {
+      if (is.list(prop$properties) && length(prop$properties) > 0L) {
+        req_sub <- unlist(prop$required %||% character(), use.names = FALSE)
+        obj_args <- list(.description = desc, .required = eff_required)
+        for (nm in names(prop$properties)) {
+          if (!nzchar(nm)) {
+            next
+          }
+          obj_args[[nm]] <- mcp_schema_prop_to_ellmer(
+            prop$properties[[nm]],
+            is_required = nm %in% req_sub
+          )
+        }
+        do.call(ellmer::type_object, obj_args)
+      } else {
+        ellmer::type_object(.description = desc, .required = eff_required)
       }
     },
-    error = function(cnd) NULL
+    ellmer::type_string(description = desc, required = eff_required)
   )
-  if (!is.null(schema_type)) {
-    return(schema_type)
-  }
-
-  ellmer::type_string(description = desc, required = eff_required)
 }
 
 http_mcp_call_tool <- function(client, tool_name, arguments = list()) {
