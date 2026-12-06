@@ -1,8 +1,8 @@
-# gptstudio (development version)
+# gptstudio 0.5.0
 
-## Major 0.5.0 Modernization ("The ellmerverse Edition")
+This release rebuilds `gptstudio` on top of [`{ellmer}`](https://ellmer.tidyverse.org/) and [`{shinychat}`](https://posit-dev.github.io/shinychat/), adding multi-provider hot-swapping, opt-in IDE tools and MCP integration, hosted multi-user deployment support, and first-class Positron and RStudio compatibility (#264).
 
-### Architecture & Chat Application
+## Architecture & Chat Application
 - Rebuilt the interactive chat application (`gptstudio_app()`) on top of **`{shinychat}` (>= 0.5.0)** (`page_chat()`, `chat_sidebar()`, `chat_drawer()`, `chat_server()`) and stateful **`{ellmer}` (>= 0.4.0)** `Chat` clients, removing custom `htmlwidgets`, jQuery streaming hacks, and external CDN dependencies (syntax highlighting now works fully offline).
 - Added native non-blocking async streaming with stop/cancel support, collapsible reasoning panels, tool-call disclosure cards, and built-in file/image/PDF attachments via `{shinychat}` and `{ellmer}`.
 - Added explicit **Local IDE vs. Hosted Multi-User** (`Posit Connect` / `Shiny Server`) deployment support in `gptstudio_app()` with auto-detection, pluggable `shinychat::ConversationStore` scoping by `session$user`, safe read-only session settings, and host tools disabled by default in hosted deployments.
@@ -11,8 +11,8 @@
 - Added optional pre-configured `client` passthrough (`gptstudio_app(client = ellmer::chat_*(...))`) and enterprise `on_turn` logging hooks alongside subtle session token/cost visibility.
 - Added automatic, non-destructive migration of legacy `0.4` `conversation_history.json` into `{shinychat}`'s `FileConversationStore` (preserving a `.bak` backup) and safe `config.yml` upgrades that preserve `allowed_models`.
 
-### Providers, Context, Tools & IDE Support
-- Expanded provider support to all major `{ellmer}` backends with automatic credential detection, dynamic `ellmer::models_*()` discovery, and hierarchical `allowed_models` governance (`allowed_models` arg > `GPTSTUDIO_ALLOWED_MODELS` env var > `gptstudio.allowed_models` option > `config.yml`).
+## Providers, Context, Tools & IDE Support
+- Expanded provider support to all major `{ellmer}` backends with automatic credential detection, dynamic `ellmer::models_*()` discovery, and hierarchical `allowed_models` governance (`allowed_models` arg > `GPTSTUDIO_ALLOWED_MODELS` env var > `gptstudio.allowed_models` option > `config.yml`), plus full compatibility with `{ellmer}` 0.5.x (#262, thanks to @M-Colley for reporting and isolating the compatibility fix).
 - Replaced brittle regex help-page scraping (`read_docs.R` / `rvest`) with a privacy-first opt-in **Tools & Context** drawer (`chat_drawer()`) powered by `{btw}` (separate read-only R Docs, Read Project Files, and R Session toggles plus explicit opt-in Edit & Write Project Files and Run R Code toggles) and `{mcptools}` (1-click **Live R Console Session** bridge via `gptstudio_chat(live_session = TRUE)` / `mcptools::mcp_session()`, **Positron MCP** HTTP quick-connect, and external MCP servers).
 - Added automatic detection and loading of project-level `btw.md` or `AGENTS.md` instruction files in Local IDE mode (with a clear UI badge and toggle), plus reusable named custom prompt presets.
 - Replaced RStudio-only `rstudioapi::jobRunScript()` launching with `callr::r_bg()` + `httpuv::randomPort()` in `gptstudio_chat()` so background launching works seamlessly in both **Positron** and **RStudio**; added `gptstudio_stop_chat()` and process reuse to prevent orphan background processes.
@@ -20,7 +20,7 @@
 - Redesigned `gptstudio_sitrep()` to be instant and zero-cost by default (no live billable API calls unless `test_connections = TRUE`).
 - Lifecycle-deprecated legacy `ellmer_chat()` and `create_completion_azure_openai()` in favor of `{ellmer}` directly, and deprecated `gptstudio_run_chat_app(code_theme_url = )`.
 
-### Previous Development Changes
+## Additional Improvements & Bug Fixes
 - Fixed a bug in Azure OpenAI service that prevented the chat app from working. #260
 - Added Chinese translation for all the text elements of the UI.
 - Fixed a bug in read_docs.R that wasn't correctly referencing the help docs of packages that contain a period (".") in their name. The code now deals with all valid R package names as defined by [CRAN](https://cran.r-project.org/doc/manuals/R-exts.html#The-DESCRIPTION-file)
