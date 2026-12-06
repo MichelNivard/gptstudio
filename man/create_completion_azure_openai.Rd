@@ -27,7 +27,8 @@ create_completion_azure_openai(
 \item{api_version}{Azure OpenAI API version.}
 }
 \value{
-A character string response from Azure OpenAI.
+A list matching the decoded Azure OpenAI completion response
+(including \code{choices} and \code{usage}).
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}

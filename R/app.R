@@ -475,6 +475,15 @@ gptstudio_app_server <- function(input,
   )
   active_service <- shiny::reactiveVal(initial_selection$service)
   active_model <- shiny::reactiveVal(initial_selection$model)
+  selected_service <- shiny::reactiveVal(initial_selection$service)
+  client_ready <- shiny::reactiveVal(TRUE)
+  stale_local_services <- shiny::reactiveVal(character())
+
+  locked_initial_prompt <- if (client_locked) {
+    rlang::try_fetch(client$get_system_prompt(), error = function(cnd) NULL)
+  } else {
+    NULL
+  }
 
   settings <- mod_settings_server(
     id = "settings",
@@ -482,7 +491,8 @@ gptstudio_app_server <- function(input,
     mode = mode,
     current_service = active_service,
     current_model = active_model,
-    project_dir = project_dir
+    project_dir = project_dir,
+    locked_system_prompt = locked_initial_prompt
   )
 
   build_active_system_prompt <- function() {
@@ -498,16 +508,34 @@ gptstudio_app_server <- function(input,
     )
   }
 
+  enforce_session_model_policy <- function(svc, mod) {
+    canonical <- normalize_service_name(svc)
+    if (identical(mode, "local") && is.null(allowed_models) &&
+          canonical %in% shiny::isolate(stale_local_services())) {
+      policy <- get_allowed_models_policy(allowed_models = NULL)
+      if (!isTRUE(attr(policy, "restrict_providers"))) {
+        return(invisible(TRUE))
+      }
+    }
+    enforce_allowed_provider_model(svc, mod, allowed_models = allowed_models)
+  }
+
   initial_client <- if (client_locked) {
     client$clone()
   } else {
     rlang::try_fetch(
-      create_ellmer_client(
-        service = shiny::isolate(active_service()),
-        model = shiny::isolate(active_model()),
-        system_prompt = build_active_system_prompt()
-      ),
+      {
+        svc <- shiny::isolate(active_service())
+        mod <- shiny::isolate(active_model())
+        enforce_session_model_policy(svc, mod)
+        create_ellmer_client(
+          service = svc,
+          model = mod,
+          system_prompt = build_active_system_prompt()
+        )
+      },
       error = function(cnd) {
+        client_ready(FALSE)
         gptstudio_toast(
           conditionMessage(cnd),
           header = t_txt("Provider setup"),
@@ -516,7 +544,10 @@ gptstudio_app_server <- function(input,
           id = "provider_setup",
           session = session
         )
-        create_fallback_placeholder_client(build_active_system_prompt())
+        create_fallback_placeholder_client(
+          system_prompt = build_active_system_prompt(),
+          reason = conditionMessage(cnd)
+        )
       }
     )
   }
@@ -528,6 +559,33 @@ gptstudio_app_server <- function(input,
     history = history_opt,
     session = session
   )
+
+  if (!client_locked) {
+    shiny::observe({
+      if (isTRUE(client_ready())) {
+        chat$update_user_input(
+          placeholder = t_txt("Type anything to start our conversation.")
+        )
+      } else {
+        chat$update_user_input(
+          placeholder = t_txt("Provider setup failed. Select a working provider in the footer.")
+        )
+      }
+    })
+
+    shiny::observe({
+      err <- chat$last_error()
+      shiny::req(err, !isTRUE(client_ready()))
+      gptstudio_toast(
+        conditionMessage(err),
+        header = t_txt("Provider setup"),
+        type = "warning",
+        duration_s = 6,
+        id = "provider_setup",
+        session = session
+      )
+    })
+  }
 
   capabilities <- if (isTRUE(allow_tools)) {
     mod_capabilities_server(
@@ -618,6 +676,57 @@ gptstudio_app_server <- function(input,
 
   # Dynamic model loading & non-destructive hot-swapping ----
   if (!client_locked) {
+    switch_active_client <- function(svc, mod) {
+      if (!rlang::is_scalar_character(svc) || !nzchar(svc) ||
+            !rlang::is_scalar_character(mod) || !nzchar(mod)) {
+        return(invisible(FALSE))
+      }
+
+      if (identical(svc, shiny::isolate(active_service())) &&
+            identical(mod, shiny::isolate(active_model())) &&
+            isTRUE(shiny::isolate(client_ready()))) {
+        return(invisible(TRUE))
+      }
+
+      new_client <- rlang::try_fetch(
+        {
+          enforce_session_model_policy(svc, mod)
+          create_ellmer_client(
+            service = svc,
+            model = mod,
+            system_prompt = build_active_system_prompt()
+          )
+        },
+        error = function(cnd) {
+          gptstudio_toast(
+            conditionMessage(cnd),
+            header = t_txt("Could not switch model"),
+            type = "danger",
+            duration_s = NA,
+            id = "model_switch_err",
+            session = session
+          )
+          NULL
+        }
+      )
+
+      if (is.null(new_client)) {
+        return(invisible(FALSE))
+      }
+
+      if (isTRUE(allow_tools) && !is.null(capabilities)) {
+        apply_tools_to_client(new_client, shiny::isolate(capabilities$tools))
+      }
+      chat$set_client(new_client, sync = TRUE)
+      active_service(svc)
+      active_model(mod)
+      client_ready(TRUE)
+      if (identical(mode, "local")) {
+        save_user_config(service = svc, model = mod)
+      }
+      invisible(TRUE)
+    }
+
     load_models_for_service <- function(svc) {
       spec <- get_provider_spec(svc)
       available <- rlang::try_fetch(
@@ -643,7 +752,10 @@ gptstudio_app_server <- function(input,
       models <- filtered$models
 
       if (length(models) == 0L && length(filtered$missing) > 0L) {
-        if (identical(mode, "local") && is.null(allowed_models)) {
+        policy <- get_allowed_models_policy(allowed_models = allowed_models)
+        if (identical(mode, "local") && is.null(allowed_models) &&
+              !isTRUE(attr(policy, "restrict_providers"))) {
+          stale_local_services(unique(c(shiny::isolate(stale_local_services()), spec$id)))
           gptstudio_toast(
             paste0(
               "Saved allowed_models for '", svc, "' (",
@@ -668,6 +780,8 @@ gptstudio_app_server <- function(input,
             session = session
           )
         }
+      } else {
+        stale_local_services(setdiff(shiny::isolate(stale_local_services()), spec$id))
       }
 
       if (length(models) > 0L) {
@@ -679,21 +793,37 @@ gptstudio_app_server <- function(input,
           choices = models,
           selected = selected_model
         )
-      } else {
-        shiny::updateSelectInput(
-          session = session,
-          inputId = "model",
-          choices = character(),
-          selected = NULL
-        )
+        return(selected_model)
       }
+
+      shiny::updateSelectInput(
+        session = session,
+        inputId = "model",
+        choices = character(),
+        selected = NULL
+      )
+      NULL
     }
+
+    service_initialized <- FALSE
 
     shiny::observe({
       svc <- input$service
       shiny::req(svc)
-      active_service(svc)
-      load_models_for_service(svc)
+      is_initial <- !service_initialized &&
+        identical(svc, shiny::isolate(active_service())) &&
+        !isTRUE(input$refresh_models > 0L)
+      service_initialized <<- TRUE
+      selected_service(svc)
+      chosen_model <- load_models_for_service(svc)
+      if (!is.null(chosen_model) && nzchar(chosen_model)) {
+        should_swap <- !is_initial ||
+          (isTRUE(shiny::isolate(client_ready())) &&
+             !identical(chosen_model, shiny::isolate(active_model())))
+        if (should_swap) {
+          switch_active_client(svc, chosen_model)
+        }
+      }
     }) |>
       shiny::bindEvent(input$service, input$refresh_models)
 
@@ -701,42 +831,13 @@ gptstudio_app_server <- function(input,
       svc <- input$service
       mod <- input$model
       shiny::req(svc, mod, nzchar(mod))
-      active_service(svc)
-      active_model(mod)
-
-      new_client <- rlang::try_fetch(
-        create_ellmer_client(
-          service = svc,
-          model = mod,
-          system_prompt = build_active_system_prompt()
-        ),
-        error = function(cnd) {
-          gptstudio_toast(
-            conditionMessage(cnd),
-            header = t_txt("Could not switch model"),
-            type = "danger",
-            duration_s = NA,
-            id = "model_switch_err",
-            session = session
-          )
-          NULL
-        }
-      )
-
-      if (!is.null(new_client)) {
-        if (isTRUE(allow_tools) && !is.null(capabilities)) {
-          apply_tools_to_client(new_client, shiny::isolate(capabilities$tools))
-        }
-        chat$set_client(new_client, sync = TRUE)
-        if (identical(mode, "local")) {
-          save_user_config(service = svc, model = mod)
-        }
-      }
+      selected_service(svc)
+      switch_active_client(svc, mod)
     }) |>
       shiny::bindEvent(input$model, ignoreInit = TRUE)
 
     output$provider_status_hint <- shiny::renderUI({
-      svc <- active_service()
+      svc <- selected_service()
       detected <- detect_configured_providers(check_local = identical(mode, "local"))
       row <- detected[detected$service == svc, , drop = FALSE]
       if (nrow(row) > 0L && isTRUE(row$configured[[1L]])) {
@@ -807,7 +908,9 @@ gptstudio_app_server <- function(input,
     } else {
       detected <- detect_configured_providers(check_local = identical(mode, "local"))
       row <- detected[detected$service == svc, , drop = FALSE]
-      is_configured <- nrow(row) > 0L && isTRUE(row$configured[[1L]])
+      is_configured <- isTRUE(client_ready()) &&
+        nrow(row) > 0L &&
+        isTRUE(row$configured[[1L]])
       status_hint <- if (is_configured) {
         paste0(row$source[[1L]], " \u00b7 ", t_txt("Click to switch provider or model"))
       } else {
@@ -997,11 +1100,63 @@ format_usage_summary <- function(client) {
   )
 }
 
-create_fallback_placeholder_client <- function(system_prompt = NULL) {
-  ellmer::chat_openai(
-    model = "gpt-4.1-mini",
-    system_prompt = system_prompt,
-    credentials = function() "not-configured",
-    echo = "none"
+create_fallback_placeholder_client <- function(system_prompt = NULL, reason = NULL) {
+  state <- new.env(parent = emptyenv())
+  state$turns <- list()
+  state$system_prompt <- system_prompt
+  state$tools <- list()
+  state$reason <- reason %||% paste(
+    "No AI provider is configured.",
+    "Open Model & Provider in the footer to choose a working provider."
   )
+
+  fail_offline <- function(...) {
+    cli::cli_abort(c(
+      "Chat submission is disabled because provider setup failed.",
+      "i" = state$reason,
+      "i" = "Select a configured provider and model in the Model drawer to continue."
+    ))
+  }
+
+  client <- new.env(parent = emptyenv())
+  client$get_turns <- function(...) state$turns
+  client$set_turns <- function(value) {
+    state$turns <- value %||% list()
+    invisible(client)
+  }
+  client$get_system_prompt <- function() state$system_prompt
+  client$set_system_prompt <- function(value) {
+    state$system_prompt <- value
+    invisible(client)
+  }
+  client$get_tools <- function() state$tools
+  client$set_tools <- function(tools) {
+    state$tools <- tools %||% list()
+    invisible(client)
+  }
+  client$get_model <- function() "Not configured"
+  client$get_tokens <- function(...) {
+    data.frame(
+      input = integer(),
+      output = integer(),
+      stringsAsFactors = FALSE
+    )
+  }
+  client$get_cost <- function(...) 0
+  client$last_turn <- function(...) NULL
+  client$chat <- fail_offline
+  client$chat_async <- fail_offline
+  client$stream <- fail_offline
+  client$stream_async <- fail_offline
+  client$clone <- function(...) {
+    cloned <- create_fallback_placeholder_client(
+      system_prompt = state$system_prompt,
+      reason = state$reason
+    )
+    cloned$set_turns(state$turns)
+    cloned$set_tools(state$tools)
+    cloned
+  }
+
+  structure(client, class = c("gptstudio_unconfigured_chat", "Chat"))
 }

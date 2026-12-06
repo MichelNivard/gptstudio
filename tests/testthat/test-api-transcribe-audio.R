@@ -73,3 +73,83 @@ test_that("transcribe_audio errors cleanly when API key is missing", {
     "OPENAI_API_KEY"
   )
 })
+
+test_that("transcribe_audio_async cleans up temp recording on synchronous setup failure", {
+  before_files <- list.files(tempdir(), pattern = "\\.webm$", full.names = TRUE)
+
+  expect_error(
+    transcribe_audio_async("data:audio/webm;base64,SGVsbG8=", api_key = ""),
+    "OPENAI_API_KEY"
+  )
+
+  after_files <- list.files(tempdir(), pattern = "\\.webm$", full.names = TRUE)
+  expect_equal(setdiff(after_files, before_files), character())
+})
+
+test_that("transcribe_audio_async keeps recording during upload and removes it on settle", {
+  skip_if_not_installed("promises")
+  skip_if_not_installed("later")
+
+  # Case 1: promise fulfillment
+  captured_path <- NULL
+  resolve_fn <- NULL
+  local_mocked_bindings(
+    req_perform_promise = function(req) {
+      captured_path <<- req$body$data$file$path
+      promises::promise(function(resolve, reject) {
+        resolve_fn <<- resolve
+      })
+    },
+    .package = "httr2"
+  )
+
+  p <- transcribe_audio_async(
+    audio_input = "data:audio/webm;base64,SGVsbG8=",
+    api_key = "sk-fake"
+  )
+  expect_true(inherits(p, "promise"))
+  expect_true(file.exists(captured_path))
+
+  transcript <- NULL
+  promises::then(p, function(val) {
+    transcript <<- val
+  })
+  resolve_fn(httr2::response(status_code = 200L, body = charToRaw("async voice")))
+  while (!later::loop_empty()) {
+    later::run_now()
+  }
+
+  expect_equal(transcript, "async voice")
+  expect_false(file.exists(captured_path))
+
+  # Case 2: promise rejection
+  captured_err_path <- NULL
+  reject_fn <- NULL
+  local_mocked_bindings(
+    req_perform_promise = function(req) {
+      captured_err_path <<- req$body$data$file$path
+      promises::promise(function(resolve, reject) {
+        reject_fn <<- reject
+      })
+    },
+    .package = "httr2"
+  )
+
+  p_err <- transcribe_audio_async(
+    audio_input = "data:audio/webm;base64,SGVsbG8=",
+    api_key = "sk-fake"
+  )
+  expect_true(file.exists(captured_err_path))
+
+  caught_err <- NULL
+  promises::catch(p_err, function(err) {
+    caught_err <<- conditionMessage(err)
+  })
+  reject_fn(simpleError("upload failed"))
+  while (!later::loop_empty()) {
+    later::run_now()
+  }
+
+  expect_equal(caught_err, "upload failed")
+  expect_false(file.exists(captured_err_path))
+})

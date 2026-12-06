@@ -175,13 +175,14 @@ mod_settings_server <- function(id,
                                 mode = "local",
                                 current_service = NULL,
                                 current_model = NULL,
-                                project_dir = NULL) {
+                                project_dir = NULL,
+                                locked_system_prompt = NULL) {
   shiny::moduleServer(id, function(input, output, session) {
     rv <- shiny::reactiveValues(
       task = getOption("gptstudio.task", "coding"),
       style = getOption("gptstudio.code_style", "no preference"),
       skill = getOption("gptstudio.skill", "beginner"),
-      custom_prompt = getOption("gptstudio.custom_prompt", ""),
+      custom_prompt = getOption("gptstudio.custom_prompt", "") %||% "",
       audio_input = isTRUE(getOption("gptstudio.audio_input", FALSE)),
       language = normalize_language_code(translator$get_translation_language()),
       use_project_instructions = identical(mode, "local") &&
@@ -190,8 +191,16 @@ mod_settings_server <- function(id,
       language_updated = 0L
     )
 
+    inputs_initialized <- FALSE
+
     shiny::observe({
       prev_lang <- rv$language
+      prev_task <- rv$task
+      prev_style <- rv$style
+      prev_skill <- rv$skill
+      prev_custom <- rv$custom_prompt
+      prev_use_proj <- rv$use_project_instructions
+
       rv$task <- input$task %||% rv$task
       rv$style <- input$style %||% rv$style
       rv$skill <- input$skill %||% rv$skill
@@ -201,7 +210,20 @@ mod_settings_server <- function(id,
       if (identical(mode, "local") && !is.null(input$use_project_instructions)) {
         rv$use_project_instructions <- isTRUE(input$use_project_instructions)
       }
-      rv$prompt_updated <- rv$prompt_updated + 1L
+
+      if (!inputs_initialized) {
+        inputs_initialized <<- TRUE
+        return()
+      }
+
+      prompt_changed <- !identical(prev_task, rv$task) ||
+        !identical(prev_style, rv$style) ||
+        !identical(prev_skill, rv$skill) ||
+        !identical(prev_custom, rv$custom_prompt) ||
+        !identical(prev_use_proj, rv$use_project_instructions)
+      if (prompt_changed) {
+        rv$prompt_updated <- rv$prompt_updated + 1L
+      }
 
       if (identical(mode, "local")) {
         save_user_config(
@@ -237,21 +259,25 @@ mod_settings_server <- function(id,
         input$audio_input,
         input$language,
         input$use_project_instructions,
-        ignoreInit = TRUE
+        ignoreInit = FALSE
       )
 
     output$prompt_preview <- shiny::renderUI({
-      rv$prompt_updated
-      txt <- chat_create_system_prompt(
-        style = rv$style,
-        skill = rv$skill,
-        task = rv$task,
-        custom_prompt = rv$custom_prompt,
-        in_source = FALSE,
-        project_dir = project_dir,
-        include_project_instructions = identical(mode, "local") &&
-          isTRUE(rv$use_project_instructions)
-      )
+      updated <- rv$prompt_updated
+      txt <- if (!is.null(locked_system_prompt) && identical(updated, 0L)) {
+        locked_system_prompt
+      } else {
+        chat_create_system_prompt(
+          style = rv$style,
+          skill = rv$skill,
+          task = rv$task,
+          custom_prompt = rv$custom_prompt,
+          in_source = FALSE,
+          project_dir = project_dir,
+          include_project_instructions = identical(mode, "local") &&
+            isTRUE(rv$use_project_instructions)
+        )
+      }
       htmltools::tags$pre(class = "gptstudio-prompt-preview", txt)
     })
 

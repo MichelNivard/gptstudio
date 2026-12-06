@@ -8,7 +8,8 @@ ellmer_chat(skeleton, all_turns = NULL)
 }
 \arguments{
 \item{skeleton}{A legacy \code{gptstudio_request_skeleton} list containing
-\code{model} and optional \code{class} metadata.}
+\code{model}, optional \code{api_key} or \code{credentials}, and optional \code{class}
+metadata.}
 
 \item{all_turns}{Optional list of \code{ellmer} turns to apply via \verb{$set_turns()}.}
 }

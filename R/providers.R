@@ -71,8 +71,8 @@ provider_registry <- function() {
       chat_fn = "chat_databricks",
       models_fn = NULL,
       env_vars = c("DATABRICKS_HOST", "DATABRICKS_TOKEN"),
-      default_model = NULL,
-      default_models = character(),
+      default_model = "databricks-claude-sonnet-5",
+      default_models = "databricks-claude-sonnet-5",
       local = FALSE
     ),
     github = list(
@@ -162,8 +162,8 @@ provider_registry <- function() {
       chat_fn = "chat_snowflake",
       models_fn = NULL,
       env_vars = "SNOWFLAKE_ACCOUNT",
-      default_model = NULL,
-      default_models = character(),
+      default_model = "claude-sonnet-5-5",
+      default_models = "claude-sonnet-5-5",
       local = FALSE
     ),
     cohere = list(
@@ -378,6 +378,42 @@ get_available_models <- function(service, include_metadata = FALSE) {
     return(format_models_output(models, include_metadata = include_metadata))
   }
 
+  if (identical(id, "databricks")) {
+    env_models <- Sys.getenv(c("DATABRICKS_MODEL", "DATABRICKS_SERVING_ENDPOINT"), unset = "")
+    env_models <- unname(env_models[nzchar(env_models)])
+    allowed <- get_allowed_models("databricks")
+    saved_svc <- rlang::try_fetch(
+      normalize_service_name(getOption("gptstudio.service", "")),
+      error = function(cnd) ""
+    )
+    saved_mod <- if (identical(saved_svc, "databricks")) {
+      as.character(getOption("gptstudio.model", ""))
+    } else {
+      character()
+    }
+    saved_mod <- saved_mod[nzchar(saved_mod)]
+    models <- unique(c(env_models, as.character(allowed), saved_mod, spec$default_models))
+    return(format_models_output(models, include_metadata = include_metadata))
+  }
+
+  if (identical(id, "snowflake")) {
+    env_models <- Sys.getenv("SNOWFLAKE_MODEL", unset = "")
+    env_models <- unname(env_models[nzchar(env_models)])
+    allowed <- get_allowed_models("snowflake")
+    saved_svc <- rlang::try_fetch(
+      normalize_service_name(getOption("gptstudio.service", "")),
+      error = function(cnd) ""
+    )
+    saved_mod <- if (identical(saved_svc, "snowflake")) {
+      as.character(getOption("gptstudio.model", ""))
+    } else {
+      character()
+    }
+    saved_mod <- saved_mod[nzchar(saved_mod)]
+    models <- unique(c(env_models, as.character(allowed), saved_mod, spec$default_models))
+    return(format_models_output(models, include_metadata = include_metadata))
+  }
+
   if (identical(id, "cohere")) {
     models <- list_cohere_models(spec$default_models)
     return(format_models_output(models, include_metadata = include_metadata))
@@ -462,6 +498,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
                                  model = getOption("gptstudio.model"),
                                  system_prompt = NULL,
                                  params = NULL,
+                                 credentials = NULL,
                                  echo = "none",
                                  ...) {
   spec <- get_provider_spec(service)
@@ -479,7 +516,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
         model = model %||% spec$default_model,
         system_prompt = system_prompt,
         params = params,
-        credentials = make_env_credentials("OPENAI_API_KEY"),
+        credentials = credentials %||% make_env_credentials("OPENAI_API_KEY"),
         echo = echo,
         ...
       ))
@@ -489,6 +526,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
       model = model %||% spec$default_model,
       system_prompt = system_prompt,
       params = params,
+      credentials = credentials,
       echo = echo,
       ...
     ))
@@ -500,7 +538,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
       model = model,
       system_prompt = system_prompt,
       params = params,
-      credentials = make_env_credentials("OPENAI_API_KEY"),
+      credentials = credentials %||% make_env_credentials("OPENAI_API_KEY"),
       echo = echo,
       ...
     ))
@@ -513,7 +551,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
       model = model %||% spec$default_model,
       system_prompt = system_prompt,
       params = params,
-      credentials = make_env_credentials("COHERE_API_KEY"),
+      credentials = credentials %||% make_env_credentials("COHERE_API_KEY"),
       api_args = list(stream_options = NULL),
       echo = echo,
       ...
@@ -541,6 +579,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
       api_version = api_version,
       system_prompt = system_prompt,
       params = params,
+      credentials = credentials,
       echo = echo,
       ...
     ))
@@ -564,7 +603,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
   }
 
   if (identical(id, "huggingface")) {
-    hf_creds <- make_env_credentials(c("HF_API_KEY", "HUGGINGFACE_API_KEY"))
+    hf_creds <- credentials %||% make_env_credentials(c("HF_API_KEY", "HUGGINGFACE_API_KEY"))
     return(ellmer::chat_huggingface(
       model = model %||% spec$default_model,
       system_prompt = system_prompt,
@@ -583,6 +622,13 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
     echo = echo,
     ...
   )
+  if (!is.null(credentials)) {
+    if ("credentials" %in% names(formals(chat_fn))) {
+      fn_args$credentials <- credentials
+    } else if ("token" %in% names(formals(chat_fn)) && is.function(credentials)) {
+      fn_args$token <- credentials()
+    }
+  }
   fn_args <- fn_args[names(fn_args) %in% names(formals(chat_fn)) | names(fn_args) == ""]
   do.call(chat_fn, fn_args)
 }
@@ -610,12 +656,8 @@ resolve_initial_provider_model <- function(service = getOption("gptstudio.servic
   detected <- detect_configured_providers(check_local = check_local)
   policy <- get_allowed_models_policy(allowed_models = allowed_models)
 
-  is_allowed_service <- function(svc) {
-    if (is.null(policy) || !isTRUE(attr(policy, "restrict_providers")) ||
-          !is.list(policy) || is.null(names(policy)) || length(policy) == 0L) {
-      return(TRUE)
-    }
-    svc %in% names(policy)
+  is_allowed_svc <- function(svc) {
+    is_service_allowed(svc, allowed_models = allowed_models, policy = policy)
   }
 
   is_ready <- function(svc) {
@@ -634,37 +676,44 @@ resolve_initial_provider_model <- function(service = getOption("gptstudio.servic
   chosen_model <- model
   fallback_used <- FALSE
 
-  if (!is_allowed_service(chosen_service) || !is_ready(chosen_service)) {
+  if (!is_allowed_svc(chosen_service) || !is_ready(chosen_service)) {
     candidates <- detected$service[detected$configured]
     keep <- vapply(
       candidates,
-      function(s) is_allowed_service(s) && is_ready(s),
+      function(s) is_allowed_svc(s) && is_ready(s),
       logical(1)
     )
     candidates <- candidates[keep]
     if (length(candidates) > 0L) {
       chosen_service <- candidates[[1L]]
-      spec <- get_provider_spec(chosen_service)
-      allowed_for_svc <- get_allowed_models(chosen_service, allowed_models = allowed_models)
-      chosen_model <- if (length(allowed_for_svc) > 0L) {
-        as.character(allowed_for_svc[[1L]])
-      } else {
-        spec$default_model
-      }
+      chosen_model <- NULL
+      fallback_used <- !identical(chosen_service, canonical)
+    } else if (!is_allowed_svc(chosen_service) &&
+                 is.list(policy) &&
+                 length(names(policy)) > 0L) {
+      chosen_service <- names(policy)[[1L]]
+      chosen_model <- NULL
       fallback_used <- !identical(chosen_service, canonical)
     }
   }
 
+  allowed_for_svc <- get_allowed_models(chosen_service, allowed_models = allowed_models)
   missing_model <- is.null(chosen_model) ||
     !nzchar(as.character(chosen_model)) ||
     identical(chosen_model, "Using ENV variables")
-  if (missing_model) {
+  disallowed_model <- !is.null(allowed_for_svc) &&
+    length(allowed_for_svc) > 0L &&
+    !(as.character(chosen_model %||% "") %in% as.character(allowed_for_svc))
+
+  if (missing_model || disallowed_model) {
     spec <- get_provider_spec(chosen_service)
-    allowed_for_svc <- get_allowed_models(chosen_service, allowed_models = allowed_models)
     chosen_model <- if (length(allowed_for_svc) > 0L) {
       as.character(allowed_for_svc[[1L]])
     } else {
       spec$default_model %||% "gpt-4.1-mini"
+    }
+    if (disallowed_model) {
+      fallback_used <- TRUE
     }
   }
 
@@ -767,10 +816,62 @@ get_allowed_models <- function(service, allowed_models = NULL) {
   policy[[spec$id]]
 }
 
+is_service_allowed <- function(service, allowed_models = NULL, policy = NULL) {
+  policy <- policy %||% get_allowed_models_policy(allowed_models = allowed_models)
+  if (is.null(policy) || !isTRUE(attr(policy, "restrict_providers")) ||
+        !is.list(policy) || is.null(names(policy)) || length(policy) == 0L) {
+    return(TRUE)
+  }
+  canonical <- rlang::try_fetch(
+    normalize_service_name(service),
+    error = function(cnd) ""
+  )
+  canonical %in% names(policy)
+}
+
+is_model_allowed <- function(service, model, allowed_models = NULL) {
+  policy <- get_allowed_models_policy(allowed_models = allowed_models)
+  if (!is_service_allowed(service, allowed_models = allowed_models, policy = policy)) {
+    return(FALSE)
+  }
+  allowed <- get_allowed_models(service, allowed_models = allowed_models)
+  if (is.null(allowed)) {
+    return(TRUE)
+  }
+  if (length(allowed) == 0L) {
+    return(FALSE)
+  }
+  rlang::is_scalar_character(model) && nzchar(model) &&
+    (model %in% as.character(allowed))
+}
+
+enforce_allowed_provider_model <- function(service, model, allowed_models = NULL) {
+  policy <- get_allowed_models_policy(allowed_models = allowed_models)
+  if (!is_service_allowed(service, allowed_models = allowed_models, policy = policy)) {
+    cli::cli_abort("Provider {.val {service}} is not allowed by the active model policy.")
+  }
+  if (!is_model_allowed(service, model, allowed_models = allowed_models)) {
+    cli::cli_abort(
+      "Model {.val {model}} is not allowed for provider {.val {service}} by the active policy."
+    )
+  }
+  invisible(TRUE)
+}
+
 filter_allowed_models <- function(service, available_models, allowed_models = NULL) {
+  spec <- get_provider_spec(service)
+  if (!is_service_allowed(spec$id, allowed_models = allowed_models)) {
+    return(list(models = character(), missing = character()))
+  }
   allowed <- get_allowed_models(service, allowed_models = allowed_models)
   if (is.null(allowed)) {
     return(list(models = available_models, missing = character()))
+  }
+  allowed <- as.character(allowed)
+  # Providers with workspace-specific endpoints have no discovery API;
+  # administrator-configured IDs define the selectable endpoints directly.
+  if (is.null(spec$models_fn) && spec$id %in% c("databricks", "snowflake", "azure_openai")) {
+    return(list(models = unique(allowed), missing = character()))
   }
   list(
     models = intersect(allowed, available_models),

@@ -178,3 +178,105 @@ test_that("resolve_initial_provider_model() falls back when saved provider is un
   expect_true(is.character(res$model) && nzchar(res$model))
   expect_true(res$fallback_used)
 })
+
+test_that("resolve_initial_provider_model() enforces allowed_models on saved defaults", {
+  withr::local_envvar(
+    OPENAI_API_KEY = "sk-test",
+    ANTHROPIC_API_KEY = "ant-test"
+  )
+
+  # Disallowed saved model on an allowed provider is replaced with the allowlisted model
+  res_mod <- resolve_initial_provider_model(
+    service = "openai",
+    model = "gpt-4o",
+    allowed_models = list(openai = "gpt-4.1-mini"),
+    check_local = FALSE
+  )
+  expect_equal(res_mod$service, "openai")
+  expect_equal(res_mod$model, "gpt-4.1-mini")
+  expect_true(res_mod$fallback_used)
+
+  # Disallowed saved service falls back to an allowlisted provider + model
+  res_svc <- resolve_initial_provider_model(
+    service = "anthropic",
+    model = "claude-sonnet-4-5",
+    allowed_models = list(openai = "gpt-4.1-mini"),
+    check_local = FALSE
+  )
+  expect_equal(res_svc$service, "openai")
+  expect_equal(res_svc$model, "gpt-4.1-mini")
+  expect_true(res_svc$fallback_used)
+
+  expect_true(enforce_allowed_provider_model(
+    "openai",
+    "gpt-4.1-mini",
+    allowed_models = list(openai = "gpt-4.1-mini")
+  ))
+  expect_error(
+    enforce_allowed_provider_model(
+      "openai",
+      "gpt-4o",
+      allowed_models = list(openai = "gpt-4.1-mini")
+    ),
+    "not allowed"
+  )
+  expect_error(
+    enforce_allowed_provider_model(
+      "anthropic",
+      "claude-sonnet-4-5",
+      allowed_models = list(openai = "gpt-4.1-mini")
+    ),
+    "not allowed"
+  )
+})
+
+test_that("databricks and snowflake models are selectable and respect allowlists", {
+  withr::local_envvar(
+    DATABRICKS_SERVING_ENDPOINT = "dbx-custom-endpoint",
+    DATABRICKS_MODEL = "",
+    SNOWFLAKE_MODEL = "snowflake-custom-cortex",
+    GPTSTUDIO_ALLOWED_MODELS = ""
+  )
+  withr::local_options(gptstudio.allowed_models = NULL)
+
+  dbx_models <- get_available_models("databricks")
+  expect_true(length(dbx_models) > 0L)
+  expect_contains(dbx_models, "dbx-custom-endpoint")
+
+  sf_models <- get_available_models("snowflake")
+  expect_true(length(sf_models) > 0L)
+  expect_contains(sf_models, "snowflake-custom-cortex")
+
+  # Admin allowlists remain selectable even when discovery is unavailable
+  dbx_policy <- list(databricks = "admin-dbx-endpoint")
+  dbx_filtered <- filter_allowed_models(
+    service = "databricks",
+    available_models = character(),
+    allowed_models = dbx_policy
+  )
+  expect_equal(dbx_filtered$models, "admin-dbx-endpoint")
+  expect_equal(dbx_filtered$missing, character())
+  expect_true(enforce_allowed_provider_model(
+    "databricks", "admin-dbx-endpoint", allowed_models = dbx_policy
+  ))
+  expect_error(
+    enforce_allowed_provider_model("databricks", "other-endpoint", allowed_models = dbx_policy),
+    "not allowed"
+  )
+
+  sf_policy <- list(snowflake = "admin-cortex-model")
+  sf_filtered <- filter_allowed_models(
+    service = "snowflake",
+    available_models = character(),
+    allowed_models = sf_policy
+  )
+  expect_equal(sf_filtered$models, "admin-cortex-model")
+  expect_equal(sf_filtered$missing, character())
+  expect_true(enforce_allowed_provider_model(
+    "snowflake", "admin-cortex-model", allowed_models = sf_policy
+  ))
+  expect_error(
+    enforce_allowed_provider_model("snowflake", "other-cortex", allowed_models = sf_policy),
+    "not allowed"
+  )
+})

@@ -136,6 +136,11 @@ transcribe_audio_async <- function(audio_input,
   ext <- mime_to_audio_ext(parsed$mime_type)
 
   temp_audio <- tempfile(fileext = ext)
+  cleanup_needed <- TRUE
+  on.exit(
+    if (isTRUE(cleanup_needed)) unlink(temp_audio),
+    add = TRUE
+  )
   writeBin(parsed$data, temp_audio)
 
   req <- build_transcription_request(
@@ -147,20 +152,19 @@ transcribe_audio_async <- function(audio_input,
 
   if (rlang::is_installed("promises")) {
     p <- httr2::req_perform_promise(req)
-    return(
-      promises::finally(
-        promises::then(p, function(resp) {
-          if (httr2::resp_is_error(resp)) {
-            cli::cli_abort("Audio transcription failed: {httr2::resp_status_desc(resp)}")
-          }
-          httr2::resp_body_string(resp)
-        }),
-        function() unlink(temp_audio)
-      )
+    p <- promises::finally(
+      promises::then(p, function(resp) {
+        if (httr2::resp_is_error(resp)) {
+          cli::cli_abort("Audio transcription failed: {httr2::resp_status_desc(resp)}")
+        }
+        httr2::resp_body_string(resp)
+      }),
+      function() unlink(temp_audio)
     )
+    cleanup_needed <- FALSE
+    return(p)
   }
 
-  on.exit(unlink(temp_audio), add = TRUE)
   resp <- httr2::req_perform(req)
   if (httr2::resp_is_error(resp)) {
     cli::cli_abort("Audio transcription failed: {httr2::resp_status_desc(resp)}")
