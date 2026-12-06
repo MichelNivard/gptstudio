@@ -2,21 +2,20 @@
 % Please edit documentation in R/addin_chatgpt-in-source.R
 \name{gptstudio_chat_in_source_addin}
 \alias{gptstudio_chat_in_source_addin}
-\title{ChatGPT in Source}
+\title{Chat in Source Addin}
 \usage{
 gptstudio_chat_in_source_addin()
 }
 \value{
-This function has no return value.
+Invisibly returns \code{NULL}.
 }
 \description{
-Call this function as a Rstudio addin to ask GPT to improve spelling and
-grammar of selected text.
+Call this function as an RStudio addin or directly from the R console in
+Positron / RStudio to send selected text to your configured \code{{ellmer}} model
+and insert the response directly in your source file.
 }
 \examples{
-# Select some text in a source file
-# Then call the function as an RStudio addin
 \dontrun{
-gptstudio_chat_in_source()
+gptstudio_chat_in_source_addin()
 }
 }

@@ -3,8 +3,9 @@ skill: "beginner"
 task: "coding"
 language: "en"
 service: "openai"
-model: "gpt-4o"
-custom_prompt: null
+model: "gpt-4.1-mini"
+custom_prompt: ""
 stream: true
 read_docs: false
 audio_input: false
+use_project_instructions: true

@@ -14,30 +14,31 @@ knitr::opts_chunk$set(
 )
 ```
 
-### Creating a Cohere Account
+## Creating a Cohere API Key
 
-- Go to the [Cohere website](https://cohere.com/) and sign up.
-- Verify your account as instructed.
+1. Go to the [Cohere website](https://cohere.com/) and sign in or create an account.
+2. Follow [Cohere's API documentation](https://docs.cohere.com/) to create an API key.
 
-### Creating a Cohere API Key
+## Setting the Cohere API Key in `.Renviron`
 
-- Log into your Cohere account and navigate to the API documentation.
-- Create an API key following their guidelines. Check [Cohere's API documentation](https://docs.cohere.com/) for more details.
+Open your `.Renviron` file:
 
-### Setting the Cohere API Key in .Renviron
-
-To modify the `.Renviron` file:
-
-```r
-`#| eval: false require(usethis) edit_r_environ()`
+```{r}
+#| eval: false
+usethis::edit_r_environ()
 ```
 
-For a persistent setting, add the following line to `.Renviron`, replacing `"<APIKEY>"` with your actual Cohere API key:
+Add `COHERE_API_KEY`, replacing `"<APIKEY>"` with your actual key:
 
 ```bash
 COHERE_API_KEY="<APIKEY>"
 ```
 
-Save the file and restart your R session for the changes to take effect.
+Save `.Renviron`, restart your R session, and verify your setup:
 
-**Caution:** Ensure `.Renviron` is not exposed if using version control systems.
+```{r}
+#| eval: false
+gptstudio::gptstudio_sitrep()
+```
+
+**Caution:** Ensure `.Renviron` is never committed to version control.

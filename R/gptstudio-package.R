@@ -2,9 +2,7 @@
 "_PACKAGE"
 
 ## gptstudio namespace: start
-#' @import cli
-#' @import rlang
-#' @import httr2
-#' @importFrom glue glue
+#' @importFrom lifecycle deprecated
+#' @importFrom rlang %||%
 ## gptstudio namespace: end
 NULL

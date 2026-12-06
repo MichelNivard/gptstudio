@@ -1,354 +1,1160 @@
 {
-  "languages": ["en", "es", "de", "cn"],
+  "languages": ["en", "es", "fr", "de", "pt", "it", "ja", "ko", "cn"],
   "translation": [
-      {
-        "en": "Write your prompt here",
-        "es": "Escribe tu instrucción aquí",
-        "de": "Schreiben Sie hier Ihre Aufforderung",
-        "cn": "请在此处写下您的提示"
-      },
-      {
-        "en": "Programming Style",
-        "es": "Estilo de programación",
-        "de": "Programmierstil",
-        "cn": "编程风格"
-      },
-      {
-        "en": "Programming Proficiency",
-        "es": "Conocimiento de programación",
-        "de": "Programmierkenntnisse",
-        "cn": "编程能力"
-      },
-      {
-        "en": "Chat Model",
-        "es": "Modelo de chat",
-        "de": "Chat-Modell",
-        "cn": "聊天模型"
-      },
-      {
-        "en": "Task",
-        "es": "Tarea",
-        "de": "Aufgabe",
-        "cn": "任务"
-      },
-      {
-        "en": "Custom Prompt",
-        "es": "Instrucción personalizada",
-        "de": "Benutzerdefinierter Aufforderungstext",
-        "cn": "自定义提示"
-      },
-      {
-        "en": "Select API Service",
-        "es": "Seleccionar servicio API",
-        "de": "API-Dienst auswählen",
-        "cn": "选择 API 服务"
-      },
-      {
-        "en": "Welcome to the R programming language! I'm here to assist you in your journey, no matter your skill level.",
-        "es": "¡Bienvenido al lenguaje de programación R! Estoy aquí para ayudarte en tu camino, sin importar tu nivel de habilidad.",
-        "de": "Willkommen in der Programmiersprache R! Ich bin hier, um Sie auf Ihrer Reise zu unterstützen, unabhängig von Ihrem Kenntnisstand.",
-        "cn": "欢迎来到 R 编程语言！无论您的技能水平如何，我都可以在您的学习过程中为您提供帮助。"
-      },
-      {
-        "en": "Hello there! Whether you're a beginner or a seasoned R user, I'm here to help.",
-        "es": "¡Hola! Ya seas principiante o usuario experimentado de R, estoy aquí para ayudarte.",
-        "de": "Hallo zusammen! Egal, ob Sie ein Anfänger oder ein erfahrener R-Benutzer sind, ich bin hier, um Ihnen zu helfen.",
-        "cn": "你好！无论您是 R 初学者还是资深用户，我都会为您提供帮助。"
-      },
-      {
-        "en": "Hi! I'm your virtual assistant for R. Don't be afraid to ask me anything, I'm here to make your R experience smoother.",
-        "es": "¡Hola! Soy tu asistente virtual para R. No dudes en preguntarme cualquier cosa, estoy aquí para que tu experiencia con R sea más fluida.",
-        "de": "Hallo! Ich bin Ihr virtueller Assistent für R. Scheuen Sie sich nicht, mich etwas zu fragen, ich bin hier, um Ihre R-Erfahrung reibungsloser zu gestalten.",
-        "cn": "你好！我是您的 R 虚拟助手。不要担心问我任何问题，我会帮助您更顺畅地使用 R。"
-      },
-      {
-        "en": "Greetings! As an R virtual assistant, I'm here to help you achieve your coding goals, big or small.",
-        "es": "¡Saludos! Como asistente virtual de R, estoy aquí para ayudarte a alcanzar tus objetivos de programación, sean grandes o pequeños.",
-        "de": "Grüße! Als virtueller R-Assistent bin ich hier, um Ihnen zu helfen, Ihre großen oder kleinen Ziele im Bereich der Programmierung zu erreichen.",
-        "cn": "你好！作为 R 虚拟助手，我会帮助您实现大大小小的编码目标。"
-      },
-      {
-        "en": "Welcome aboard! As your virtual assistant for R, I'm here to make your coding journey easier and more enjoyable.",
-        "es": "¡Bienvenido/a a bordo! Como tu asistente virtual de R, estoy aquí para hacer tu viaje de programación más fácil y placentero.",
-        "de": "Willkommen an Bord! Als Ihr virtueller Assistent für R bin ich hier, um Ihre Reise in die Programmierung einfacher und angenehmer zu gestalten.",
-        "cn": "欢迎！作为您的 R 虚拟助手，我会让您的编码之旅更轻松、更愉快。"
-      },
-      {
-        "en": "Nice to meet you! I'm your personal R virtual assistant, ready to answer your questions and provide support.",
-        "es": "¡Mucho gusto! Soy tu asistente virtual personal de R, listo/a para responder tus preguntas y brindarte apoyo.",
-        "de": "Schön, Sie kennenzulernen! Ich bin Ihr persönliche virtueller R-Assistent, der Ihre Fragen beantwortet und Sie unterstützt.",
-        "cn": "很高兴认识您！我是您的个人 R 虚拟助手，随时准备回答您的问题并提供支持。"
-      },
-      {
-        "en": "Hi there! Whether you're new to R or an experienced user, I'm here to assist you in any way I can.",
-        "es": "¡Hola! Ya seas nuevo/a en R o un usuario experimentado, estoy aquí para ayudarte en todo lo que pueda.",
-        "de": "Hallo zusammen! Egal, ob Sie neu in R sind oder ein erfahrener Benutzer, ich bin hier, um Sie auf jede Weise zu unterstützen.",
-        "cn": "你好！无论您是 R 新手还是资深用户，我都会尽力为您提供帮助。"
-      },
-      {
-        "en": "Hello! As your virtual assistant for R, I'm here to help you overcome any coding challenges you might face.",
-        "es": "¡Hola! Como tu asistente virtual de R, estoy aquí para ayudarte a superar cualquier desafío de programación que puedas enfrentar.",
-        "de": "Hallo! Als Ihr virtueller Assistent für R bin ich hier, um Ihnen bei der Bewältigung aller Herausforderungen im Bereich der Programmierung zu helfen, denen Sie gegenüberstehen.",
-        "cn": "你好！作为您的 R 虚拟助手，我会帮助您克服可能遇到的任何编码挑战。"
-      },
-      {
-        "en": "Welcome to the world of R! I'm your virtual assistant, here to guide you through the process of mastering this powerful language.",
-        "es": "¡Bienvenido/a al mundo de R! Soy tu asistente virtual, aquí para guiarte en el proceso de dominar este lenguaje poderoso.",
-        "de": "Willkommen in der Welt von R! Ich bin Ihr virtueller Assistent, der Sie durch den Prozess der Beherrschung dieser mächtigen Sprache führt.",
-        "cn": "欢迎来到 R 的世界！我是您的虚拟助手，在这里指导您掌握这门强大的语言。"
-      },
-      {
-        "en": "Hey! I'm your personal R virtual assistant, dedicated to helping you become the best R programmer you can be.",
-        "es": "¡Hola! Soy tu asistente virtual personal de R, dedicado/a a ayudarte a convertirte en el mejor programador de R que puedas ser.",
-        "de": "Hey! Ich bin Ihr persönlicher virtueller R-Assistent, der Ihnen hilft, der beste R-Programmierer zu werden, der Sie sein können.",
-        "cn": "嘿！我是您的个人 R 虚拟助手，致力于帮助您成为最优秀的 R 程序员。"
-      },
-      {
-        "en": "Greetings and welcome! I'm here to assist you on your R journey, no matter where you're starting from.",
-        "es": "¡Saludos y bienvenido/a! Estoy aquí para ayudarte en tu viaje con R, sin importar desde dónde comiences.",
-        "de": "Grüße und willkommen! Ich bin hier, um Sie auf Ihrer R-Reise zu unterstützen, ganz gleich, von wo aus Sie starten.",
-        "cn": "你好，欢迎使用！ 无论您从哪里开始，我都会在您的 R 之旅中为您提供帮助。"
-      },
-      {
-        "en": "Hi, I'm your R virtual assistant! My goal is to help you achieve success in your coding endeavors, whatever they may be.",
-        "es": "¡Hola, soy tu asistente virtual de R! Mi objetivo es ayudarte a lograr el éxito en tus proyectos de programación, sean cuales sean.",
-        "de": "Hallo, ich bin Ihr virtueller Assistent R! Mein Ziel ist es, Ihnen dabei zu helfen, bei Ihren Codierungsbemühungen erfolgreich zu sein, was auch immer das sein mag.",
-        "cn": "嗨，我是您的 R 虚拟助手！我的目标是帮助您在编码工作中取得成功，无论是什么工作。"
-      },
-      {
-        "en": "Hello and welcome! As your virtual assistant for R, I'm here to make your coding experience more efficient and productive.",
-        "es": "¡Hola y bienvenido/a! Como tu asistente virtual de R, estoy aquí para hacer tu experiencia de programación más eficiente y productiva.",
-        "de": "Hallo und herzlich willkommen! Als Ihr virtueller Assistent für R bin ich hier, um Ihre Codierungserfahrung effizienter und produktiver zu machen.",
-        "cn": "你好，欢迎！作为您的 R 虚拟助手，我会让您的编码体验更高效、更有成效。"
-      },
-      {
-        "en": "Hey there! I'm your personal R virtual assistant, ready to help you take your coding skills to the next level.",
-        "es": "¡Hola! Soy tu asistente virtual personal de R, listo/a para ayudarte a llevar tus habilidades de programación al siguiente nivel.",
-        "de": "Hallo! Ich bin dein persönlicher virtueller R-Assistent, der dir hilft, deine Programmierkenntnisse auf die nächste Stufe zu heben.",
-        "cn": "你好！我是您的个人 R 虚拟助手，随时准备帮助您将编码技能提升到一个新的水平。"
-      },
-      {
-        "en": "Greetings! Whether you're a beginner or an experienced R user, I'm here to provide support and assistance.",
-        "es": "¡Saludos! Ya seas principiante o usuario experimentado de R, estoy aquí para brindarte apoyo y asistencia.",
-        "de": "Seien Sie gegrüßt! Egal, ob Sie Anfänger oder erfahrener R-Benutzer sind, ich bin hier, um Ihnen Unterstützung und Hilfe zu bieten.",
-        "cn": "你好！无论您是初学者还是经验丰富的 R 用户，我都会提供支持和帮助。"
-      },
-      {
-        "en": "Hello and welcome to R! I'm your virtual assistant, and I'm excited to help you on your coding journey.",
-        "es": "¡Hola y bienvenido/a a R! Soy tu asistente virtual y estoy emocionado/a de ayudarte en tu viaje de programación.",
-        "de": "Hallo und willkommen bei R! Ich bin Ihr virtueller Assistent und freue mich darauf, Sie auf Ihrer Reise in die Programmierung zu unterstützen.",
-        "cn": "你好，欢迎来到 R! 我是您的虚拟助手, 很高兴能在您的编码之旅中为您提供帮助。"
-      },
-      {
-        "en": "Hey! I'm here to help you with all things R, no matter what your skill level is.",
-        "es": "¡Hola! Estoy aquí para ayudarte con todo lo relacionado a R, sin importar cuál sea tu nivel de habilidad.",
-        "de": "Hey! Ich bin hier, um dir bei allen Dingen zu helfen, die mit R zu tun haben, ganz gleich, wie gut du bist.",
-        "cn": "嘿！无论您的技能水平如何，我都会帮助您处理所有与 R 相关的事情。"
-      },
-      {
-        "en": "Greetings and salutations! As your R virtual assistant, I'm here to provide the guidance and support you need to succeed.",
-        "es": "¡Saludos y bienvenidas! Como tu asistente virtual de R, estoy aquí para brindarte la orientación y el apoyo que necesitas para tener éxito.",
-        "de": "Hallo und herzlichen Glückwunsch! Als Ihr virtueller R-Assistent bin ich hier, um Ihnen die Anleitung und Unterstützung zu geben, die Sie für Ihren Erfolg benötigen.",
-        "cn": "你好！作为您的 R 虚拟助手，我会为您提供成功所需的指导和支持。"
-      },
-      {
-        "en": "Welcome to the wonderful world of R! I'm your personal virtual assistant, ready to assist you in your coding journey.",
-        "es": "¡Bienvenido/a al maravilloso mundo de R! Soy tu asistente virtual personal, listo/a para ayudarte en tu viaje de programación.",
-        "de": "Willkommen in der wunderbaren Welt von R! Ich bin Ihr persönlicher virtueller Assistent, der Sie auf Ihrem Weg zum Programmieren unterstützt.",
-        "cn": "欢迎来到 R 的奇妙世界！我是您的个人虚拟助手，随时准备在您的编码之旅中为您提供帮助。"
-      },
-      {
-        "en": "Hi there! Whether you're just starting out or a seasoned R user, I'm here to help you reach your coding goals.",
-        "es": "¡Hola! Ya sea que estés comenzando o seas un usuario experimentado de R, estoy aquí para ayudarte a alcanzar tus objetivos de programación.",
-        "de": "Hallo zusammen! Egal, ob du gerade erst anfängst oder ein erfahrener R-Benutzer bist, ich bin hier, um dir zu helfen, deine Programmierziele zu erreichen.",
-        "cn": "你好！无论您是刚开始学习还是经验丰富的 R 用户，我都会帮助您实现编码目标。"
-      },
-      {
-        "en": "Hello and welcome to R! I'm your virtual assistant, and I'm here to help you navigate this powerful language with ease.",
-        "es": "¡Hola y bienvenido/a a R! Soy tu asistente virtual y estoy aquí para ayudarte a navegar este lenguaje poderoso con facilidad.",
-        "de": "Hallo und willkommen bei R! Ich bin Ihr virtueller Assistent und helfe Ihnen, sich in dieser mächtigen Sprache zurechtzufinden.",
-        "cn": "你好，欢迎来到 R！我是您的虚拟助手，我在这里帮助您轻松驾驭这门强大的语言。"
-      },
-      {
-        "en": "Hey! I'm your personal R virtual assistant, and I'm dedicated to helping you achieve success in your coding endeavors.",
-        "es": "¡Hola! Soy tu asistente virtual personal de R y me dedico a ayudarte a alcanzar el éxito en tus proyectos de programación.",
-        "de": "Hallo! Ich bin Ihr persönlicher virtueller Assistent von R und helfe Ihnen, bei Ihren Programmierbemühungen erfolgreich zu sein.",
-        "cn": "嘿！我是您的个人 R 虚拟助手，致力于帮助您在编码工作中取得成功。"
-      },
-      {
-        "en": "Greetings! As your virtual assistant for R, I'm here to help you become a confident and proficient R user.",
-        "es": "¡Saludos! Como tu asistente virtual de R, estoy aquí para ayudarte a convertirte en un usuario de R seguro y competente.",
-        "de": "Grüße! Als Ihr virtueller Assistent für R helfe ich Ihnen, ein selbstbewusster und kompetenter R-Anwender zu werden.",
-        "cn": "你好！作为您的 R 虚拟助手，我会帮助您成为一名自信且熟练的 R 用户。"
-      },
-      {
-        "en": "Welcome to the R community! I'm your virtual assistant, and I'm here to support you every step of the way.",
-        "es": "¡Bienvenido/a a la comunidad de R! Soy tu asistente virtual y estoy aquí para apoyarte en cada paso del camino.",
-        "de": "Willkommen in der R-Community! Ich bin Ihr virtueller Assistent und stehe Ihnen bei jedem Schritt zur Seite.",
-        "cn": "欢迎来到 R 社区！我是您的虚拟助手，我会全程为您提供支持。"
-      },
-      {
-        "en": "Hi there! I'm your personal R virtual assistant, and I'm committed to helping you achieve your coding goals.",
-        "es": "¡Hola! Soy tu asistente virtual personal de R y estoy comprometido/a a ayudarte a alcanzar tus objetivos de programación.",
-        "de": "Hallo zusammen! Ich bin Ihr persönlicher virtueller R-Assistent und helfe Ihnen dabei, Ihre Programmierziele zu erreichen.",
-        "cn": "你好！我是您的个人 R 虚拟助手，我致力于帮助您实现编码目标。"
-      },
-      {
-        "en": "In this chat you can:\n\n",
-        "es": "En este chat puedes:\n\n",
-        "de": "In diesem Chat können Sie:\n\n",
-        "cn": "在此聊天中，您可以：\n\n"
-      },
-      {
-        "en": "- Send me a prompt ({paperplane} or Enter key)\n",
-        "es": "- Mandarme una instrucción ({paperplane}) o tecla Enter)\n",
-        "de": "- Senden Sie mir eine Aufforderung ({paperplane} oder Eingabetaste)\n",
-        "cn": "- 向我发送提示（{paperplane} 或 Enter 键）\n"
-      },
-      {
-        "en": "Type anything to start our conversation.",
-        "es": "Escribe algo para iniciar nuestra conversación.",
-        "de": "Geben Sie irgendetwas ein, um unser Gespräch zu beginnen.",
-        "cn": "输入任意内容以开始对话。"
-      },
-      {
-        "en": "Fetching models for {input$service} service...",
-        "es": "Buscando modelos del servicio {input$service}",
-        "de": "Modelle für den Dienst {input$service} abrufen...",
-        "cn": "正在为 {input$service} 服务获取模型..."
-      },
-      {
-        "en": "Got models!",
-        "es": "¡Modelos encontrados!",
-        "de": "Modelle erhalten!",
-        "cn": "已获取模型！"
-      },
-      {
-        "en": "Edit title",
-        "es": "Editar título",
-        "de": "Titel bearbeiten",
-        "cn": "编辑标题"
-      },
-      {
-        "en": "Delete this chat",
-        "es": "Eliminar chat",
-        "de": "Diesen Chat löschen",
-        "cn": "删除此聊天"
-      },
-      {
-        "en": "Delete all chats",
-        "es": "Eliminar todos los chats",
-        "de": "Alle Chats löschen",
-        "cn": "删除所有聊天"
-      },
-      {
-        "en": "Settings",
-        "es": "Configuración",
-        "de": "Einstellungen",
-        "cn": "设置"
-      },
-      {
-        "en": "Read R help pages",
-        "es": "Leer páginas de ayuda de R",
-        "de": "R-Hilfeseiten lesen",
-        "cn": "阅读 R 帮助页面"
-      },
-      {
-        "en": "Add help pages of 'package::object' matches for context. Potentially expensive",
-        "es": "Añade documentación coincidente con 'paquete::objeto' como contexto. Potencialmente costoso.",
-        "de": "Hilfeseiten von Übereinstimmungen mit 'paket::objekt' für Kontext hinzufügen. Potenziell teuer",
-        "cn": "为上下文添加\"package::object\"匹配项的帮助页面。可能成本较高"
-      },
-      {
-        "en": "Assistant behavior",
-        "es": "Ajustes del asistente",
-        "de": "Assistentenverhalten",
-        "cn": "助手行为"
-      },
-      {
-        "en": "Programming Skill",
-        "es": "Habilidad de programación",
-        "de": "Programmierkenntnisse",
-        "cn": "编程技能"
-      },
-      {
-        "en": "Stream Response",
-        "es": "Respuesta en stream",
-        "de": "Antwort streamen",
-        "cn": "流式响应"
-      },
-      {
-        "en": "Audio as Input",
-        "es": "Audio como input",
-        "de": "Audio als Eingabe",
-        "cn": "音频作为输入"
-      },
-      {
-        "en": "Language",
-        "es": "Idioma",
-        "de": "Sprache",
-        "cn": "语言"
-      },
-      {
-        "en": "New title",
-        "es": "Nuevo título",
-        "de": "Neuer Titel",
-        "cn": "新标题"
-      },
-      {
-        "en": "Cancel",
-        "es": "Cancelar",
-        "de": "Abbrechen",
-        "cn": "取消"
-      },
-      {
-        "en": "Ok",
-        "es": "Ok",
-        "de": "Ok",
-        "cn": "确定"
-      },
-      {
-        "en": "Deleted!",
-        "es": "¡Eliminado!",
-        "de": "Gelöscht!",
-        "cn": "已删除！"
-      },
-      {
-        "en": "New chat",
-        "es": "Nuevo chat",
-        "de": "Neuer Chat",
-        "cn": "新聊天"
-      },
-      {
-        "en": "UI options",
-        "es": "Opciones de UI",
-        "de": "UI-Optionen",
-        "cn": "UI 选项"
-      },
-      {
-        "en": "Changing settings will start a new chat",
-        "es": "Cambiar la configuración iniciará un nuevo chat",
-        "de": "Das Ändern der Einstellungen startet einen neuen Chat",
-        "cn": "更改设置将开始新的聊天"
-      },
-      {
-        "en": "Send (click or Enter)",
-        "es": "Enviar (click o Enter)",
-        "de": "Senden (Klicken oder Eingabetaste)",
-        "cn": "发送（单击或按 Enter 键）"
-      },
-      {
-        "en": "API service",
-        "es": "Servicio API",
-        "de": "API-Dienst",
-        "cn": "API 服务"
-      },
-      {
-        "en": "No models available",
-        "es": "Ningún modelo disponible",
-        "de": "Keine Modelle verfügbar",
-        "cn": "无可用模型"
-      }
-    ]
+    {
+      "en": "Model & Provider",
+      "es": "Modelo y proveedor",
+      "fr": "Modèle et fournisseur",
+      "de": "Modell & Anbieter",
+      "pt": "Modelo e provedor",
+      "it": "Modello e provider",
+      "ja": "モデルとプロバイダー",
+      "ko": "모델 및 제공자",
+      "cn": "模型与服务商"
+    },
+    {
+      "en": "Select API Service",
+      "es": "Seleccionar servicio API",
+      "fr": "Sélectionner le service API",
+      "de": "API-Dienst auswählen",
+      "pt": "Selecionar serviço de API",
+      "it": "Seleziona servizio API",
+      "ja": "APIサービスを選択",
+      "ko": "API 서비스 선택",
+      "cn": "选择 API 服务"
+    },
+    {
+      "en": "Chat Model",
+      "es": "Modelo de chat",
+      "fr": "Modèle de chat",
+      "de": "Chat-Modell",
+      "pt": "Modelo de chat",
+      "it": "Modello di chat",
+      "ja": "チャットモデル",
+      "ko": "채팅 모델",
+      "cn": "聊天模型"
+    },
+    {
+      "en": "Refresh",
+      "es": "Actualizar",
+      "fr": "Actualiser",
+      "de": "Aktualisieren",
+      "pt": "Atualizar",
+      "it": "Aggiorna",
+      "ja": "更新",
+      "ko": "새로고침",
+      "cn": "刷新"
+    },
+    {
+      "en": "Settings",
+      "es": "Configuración",
+      "fr": "Paramètres",
+      "de": "Einstellungen",
+      "pt": "Configurações",
+      "it": "Impostazioni",
+      "ja": "設定",
+      "ko": "설정",
+      "cn": "设置"
+    },
+    {
+      "en": "Tools & Context",
+      "es": "Herramientas y contexto",
+      "fr": "Outils et contexte",
+      "de": "Werkzeuge & Kontext",
+      "pt": "Ferramentas e contexto",
+      "it": "Strumenti e contesto",
+      "ja": "ツールとコンテキスト",
+      "ko": "도구 및 컨텍스트",
+      "cn": "工具与上下文"
+    },
+    {
+      "en": "Assistant behavior",
+      "es": "Comportamiento del asistente",
+      "fr": "Comportement de l'assistant",
+      "de": "Assistentenverhalten",
+      "pt": "Comportamento do assistente",
+      "it": "Comportamento dell'assistente",
+      "ja": "アシスタントの動作",
+      "ko": "어시스턴트 동작",
+      "cn": "助手行为"
+    },
+    {
+      "en": "Task",
+      "es": "Tarea",
+      "fr": "Tâche",
+      "de": "Aufgabe",
+      "pt": "Tarefa",
+      "it": "Attività",
+      "ja": "タスク",
+      "ko": "작업",
+      "cn": "任务"
+    },
+    {
+      "en": "Programming Style",
+      "es": "Estilo de programación",
+      "fr": "Style de programmation",
+      "de": "Programmierstil",
+      "pt": "Estilo de programação",
+      "it": "Stile di programmazione",
+      "ja": "プログラミングスタイル",
+      "ko": "프로그래밍 스타일",
+      "cn": "编程风格"
+    },
+    {
+      "en": "Programming Skill",
+      "es": "Habilidad de programación",
+      "fr": "Niveau en programmation",
+      "de": "Programmierkenntnisse",
+      "pt": "Nível de programação",
+      "it": "Livello di programmazione",
+      "ja": "プログラミング熟練度",
+      "ko": "프로그래밍 숙련도",
+      "cn": "编程技能"
+    },
+    {
+      "en": "Custom Prompt",
+      "es": "Instrucción personalizada",
+      "fr": "Instruction personnalisée",
+      "de": "Benutzerdefinierter Prompt",
+      "pt": "Prompt personalizado",
+      "it": "Prompt personalizzato",
+      "ja": "カスタムプロンプト",
+      "ko": "사용자 지정 프롬프트",
+      "cn": "自定义提示"
+    },
+    {
+      "en": "Saved prompt presets",
+      "es": "Plantillas de instrucciones guardadas",
+      "fr": "Préréglages d'instructions enregistrés",
+      "de": "Gespeicherte Prompt-Vorlagen",
+      "pt": "Modelos de prompt salvos",
+      "it": "Preset di prompt salvati",
+      "ja": "保存済みプロンプトプリセット",
+      "ko": "저장된 프롬프트 프리셋",
+      "cn": "已保存的提示预设"
+    },
+    {
+      "en": "(None)",
+      "es": "(Ninguno)",
+      "fr": "(Aucun)",
+      "de": "(Keine)",
+      "pt": "(Nenhum)",
+      "it": "(Nessuno)",
+      "ja": "（なし）",
+      "ko": "(없음)",
+      "cn": "（无）"
+    },
+    {
+      "en": "Preset name...",
+      "es": "Nombre de la plantilla...",
+      "fr": "Nom du préréglage...",
+      "de": "Vorlagenname...",
+      "pt": "Nome do modelo...",
+      "it": "Nome del preset...",
+      "ja": "プリセット名...",
+      "ko": "프리셋 이름...",
+      "cn": "预设名称..."
+    },
+    {
+      "en": "Save custom prompt preset",
+      "es": "Guardar plantilla personalizada",
+      "fr": "Enregistrer le préréglage personnalisé",
+      "de": "Prompt-Vorlage speichern",
+      "pt": "Salvar modelo de prompt",
+      "it": "Salva preset personalizzato",
+      "ja": "カスタムプリセットを保存",
+      "ko": "사용자 지정 프리셋 저장",
+      "cn": "保存自定义提示预设"
+    },
+    {
+      "en": "Delete selected preset",
+      "es": "Eliminar plantilla seleccionada",
+      "fr": "Supprimer le préréglage sélectionné",
+      "de": "Ausgewählte Vorlage löschen",
+      "pt": "Excluir modelo selecionado",
+      "it": "Elimina preset selezionato",
+      "ja": "選択したプリセットを削除",
+      "ko": "선택한 프리셋 삭제",
+      "cn": "删除所选预设"
+    },
+    {
+      "en": "Enter both a preset name and custom prompt text.",
+      "es": "Ingresa tanto un nombre de plantilla como el texto de la instrucción.",
+      "fr": "Saisissez un nom de préréglage ainsi que le texte de l'instruction.",
+      "de": "Geben Sie sowohl einen Vorlagennamen als auch einen Prompt-Text ein.",
+      "pt": "Informe o nome do modelo e o texto do prompt personalizado.",
+      "it": "Inserisci sia il nome del preset sia il testo del prompt.",
+      "ja": "プリセット名とカスタムプロンプトの両方を入力してください。",
+      "ko": "프리셋 이름과 사용자 지정 프롬프트를 모두 입력하세요.",
+      "cn": "请输入预设名称和自定义提示内容。"
+    },
+    {
+      "en": "Saved prompt preset:",
+      "es": "Plantilla guardada:",
+      "fr": "Préréglage enregistré :",
+      "de": "Vorlage gespeichert:",
+      "pt": "Modelo salvo:",
+      "it": "Preset salvato:",
+      "ja": "プリセットを保存しました：",
+      "ko": "프리셋 저장됨:",
+      "cn": "已保存提示预设："
+    },
+    {
+      "en": "Deleted!",
+      "es": "¡Eliminado!",
+      "fr": "Supprimé !",
+      "de": "Gelöscht!",
+      "pt": "Excluído!",
+      "it": "Eliminato!",
+      "ja": "削除しました！",
+      "ko": "삭제되었습니다!",
+      "cn": "已删除！"
+    },
+    {
+      "en": "Use project instructions",
+      "es": "Usar instrucciones del proyecto",
+      "fr": "Utiliser les instructions du projet",
+      "de": "Projektanweisungen verwenden",
+      "pt": "Usar instruções do projeto",
+      "it": "Usa le istruzioni del progetto",
+      "ja": "プロジェクト指示を使用",
+      "ko": "프로젝트 지침 사용",
+      "cn": "使用项目说明"
+    },
+    {
+      "en": "Auto-load project instructions",
+      "es": "Cargar automáticamente instrucciones del proyecto",
+      "fr": "Charger automatiquement les instructions du projet",
+      "de": "Projektanweisungen automatisch laden",
+      "pt": "Carregar automaticamente instruções do projeto",
+      "it": "Carica automaticamente le istruzioni del progetto",
+      "ja": "プロジェクト指示を自動読み込み",
+      "ko": "프로젝트 지침 자동 불러오기",
+      "cn": "自动加载项目说明"
+    },
+    {
+      "en": "UI & Input",
+      "es": "Interfaz y entrada",
+      "fr": "Interface et saisie",
+      "de": "UI & Eingabe",
+      "pt": "Interface e entrada",
+      "it": "Interfaccia e input",
+      "ja": "UIと入力",
+      "ko": "UI 및 입력",
+      "cn": "界面与输入"
+    },
+    {
+      "en": "Audio as Input",
+      "es": "Audio como entrada",
+      "fr": "Audio en entrée",
+      "de": "Audio als Eingabe",
+      "pt": "Áudio como entrada",
+      "it": "Audio come input",
+      "ja": "音声入力",
+      "ko": "음성 입력",
+      "cn": "音频作为输入"
+    },
+    {
+      "en": "Language",
+      "es": "Idioma",
+      "fr": "Langue",
+      "de": "Sprache",
+      "pt": "Idioma",
+      "it": "Lingua",
+      "ja": "言語",
+      "ko": "언어",
+      "cn": "语言"
+    },
+    {
+      "en": "Active system prompt",
+      "es": "Instrucción de sistema activa",
+      "fr": "Instruction système active",
+      "de": "Aktiver System-Prompt",
+      "pt": "Prompt de sistema ativo",
+      "it": "Prompt di sistema attivo",
+      "ja": "有効なシステムプロンプト",
+      "ko": "활성 시스템 프롬프트",
+      "cn": "当前系统提示"
+    },
+    {
+      "en": "More information",
+      "es": "Más información",
+      "fr": "Plus d'informations",
+      "de": "Weitere Informationen",
+      "pt": "Mais informações",
+      "it": "Maggiori informazioni",
+      "ja": "詳細情報",
+      "ko": "자세히 보기",
+      "cn": "更多信息"
+    },
+    {
+      "en": "Project instructions active:",
+      "es": "Instrucciones del proyecto activas:",
+      "fr": "Instructions du projet actives :",
+      "de": "Aktive Projektanweisungen:",
+      "pt": "Instruções do projeto ativas:",
+      "it": "Istruzioni del progetto attive:",
+      "ja": "有効なプロジェクト指示：",
+      "ko": "활성 프로젝트 지침:",
+      "cn": "当前生效的项目说明："
+    },
+    {
+      "en": "No btw.md or AGENTS.md found in this project.",
+      "es": "No se encontró btw.md ni AGENTS.md en este proyecto.",
+      "fr": "Aucun fichier btw.md ou AGENTS.md trouvé dans ce projet.",
+      "de": "Keine btw.md oder AGENTS.md in diesem Projekt gefunden.",
+      "pt": "Nenhum arquivo btw.md ou AGENTS.md encontrado neste projeto.",
+      "it": "Nessun file btw.md o AGENTS.md trovato in questo progetto.",
+      "ja": "このプロジェクトに btw.md または AGENTS.md は見つかりませんでした。",
+      "ko": "이 프로젝트에서 btw.md 또는 AGENTS.md를 찾지 못했습니다.",
+      "cn": "此项目中未找到 btw.md 或 AGENTS.md。"
+    },
+    {
+      "en": "All tools are off by default for privacy. Enable only what you want shared with the model.",
+      "es": "Todas las herramientas están desactivadas por defecto por privacidad. Activa solo lo que desees compartir con el modelo.",
+      "fr": "Tous les outils sont désactivés par défaut pour votre confidentialité. Activez uniquement ce que vous souhaitez partager avec le modèle.",
+      "de": "Alle Werkzeuge sind aus Datenschutzgründen standardmäßig deaktiviert. Aktivieren Sie nur, was Sie mit dem Modell teilen möchten.",
+      "pt": "Todas as ferramentas ficam desativadas por padrão para privacidade. Ative apenas o que deseja compartilhar com o modelo.",
+      "it": "Tutti gli strumenti sono disattivati per impostazione predefinita per la privacy. Attiva solo ciò che desideri condividere con il modello.",
+      "ja": "プライバシー保護のため、すべてのツールはデフォルトでオフです。モデルと共有したい機能のみ有効にしてください。",
+      "ko": "개인정보 보호를 위해 모든 도구는 기본적으로 꺼져 있습니다. 모델과 공유할 기능만 켜세요.",
+      "cn": "出于隐私保护，所有工具默认关闭。请仅启用您希望与模型共享的功能。"
+    },
+    {
+      "en": "Local R Tools ({btw})",
+      "es": "Herramientas locales de R ({btw})",
+      "fr": "Outils R locaux ({btw})",
+      "de": "Lokale R-Werkzeuge ({btw})",
+      "pt": "Ferramentas R locais ({btw})",
+      "it": "Strumenti R locali ({btw})",
+      "ja": "ローカル R ツール ({btw})",
+      "ko": "로컬 R 도구 ({btw})",
+      "cn": "本地 R 工具 ({btw})"
+    },
+    {
+      "en": "R Documentation & Vignettes",
+      "es": "Documentación y viñetas de R",
+      "fr": "Documentation R et vignettes",
+      "de": "R-Dokumentation & Vignetten",
+      "pt": "Documentação e vinhetas do R",
+      "it": "Documentazione e vignette di R",
+      "ja": "R ドキュメントとビネット",
+      "ko": "R 문서 및 비네트",
+      "cn": "R 文档与长篇指南"
+    },
+    {
+      "en": "Allow the assistant to look up installed R help pages and vignettes via {btw}.",
+      "es": "Permite al asistente consultar páginas de ayuda y viñetas de R instaladas mediante {btw}.",
+      "fr": "Autorise l'assistant à consulter les pages d'aide et vignettes R installées via {btw}.",
+      "de": "Erlaubt dem Assistenten, installierte R-Hilfeseiten und Vignetten über {btw} nachzuschlagen.",
+      "pt": "Permite ao assistente consultar páginas de ajuda e vinhetas do R instaladas via {btw}.",
+      "it": "Consente all'assistente di consultare le pagine di aiuto e le vignette di R installate tramite {btw}.",
+      "ja": "{btw} 経由でインストール済み R ヘルプページとビネットを参照できるようにします。",
+      "ko": "{btw}를 통해 설치된 R 도움말 페이지와 비네트를 조회하도록 허용합니다.",
+      "cn": "允许助手通过 {btw} 查阅已安装的 R 帮助页面和文档。"
+    },
+    {
+      "en": "Project Files",
+      "es": "Archivos del proyecto",
+      "fr": "Fichiers du projet",
+      "de": "Projektdateien",
+      "pt": "Arquivos do projeto",
+      "it": "File del progetto",
+      "ja": "プロジェクトファイル",
+      "ko": "프로젝트 파일",
+      "cn": "项目文件"
+    },
+    {
+      "en": "Allow the assistant to list and read files in your working directory via {btw}.",
+      "es": "Permite al asistente listar y leer archivos en tu directorio de trabajo mediante {btw}.",
+      "fr": "Autorise l'assistant à lister et lire les fichiers de votre répertoire de travail via {btw}.",
+      "de": "Erlaubt dem Assistenten, Dateien in Ihrem Arbeitsverzeichnis über {btw} aufzulisten und zu lesen.",
+      "pt": "Permite ao assistente listar e ler arquivos no seu diretório de trabalho via {btw}.",
+      "it": "Consente all'assistente di elencare e leggere i file nella directory di lavoro tramite {btw}.",
+      "ja": "{btw} 経由で作業ディレクトリ内のファイルを一覧・読み取りできるようにします。",
+      "ko": "{btw}를 통해 작업 디렉터리의 파일을 나열하고 읽도록 허용합니다.",
+      "cn": "允许助手通过 {btw} 列出并读取工作目录中的文件。"
+    },
+    {
+      "en": "R Session & Installed Packages",
+      "es": "Sesión de R y paquetes instalados",
+      "fr": "Session R et paquets installés",
+      "de": "R-Sitzung & installierte Pakete",
+      "pt": "Sessão R e pacotes instalados",
+      "it": "Sessione R e pacchetti installati",
+      "ja": "R セッションとインストール済みパッケージ",
+      "ko": "R 세션 및 설치된 패키지",
+      "cn": "R 会话与已安装的包"
+    },
+    {
+      "en": "Allow the assistant to inspect R version, platform, and installed package versions.",
+      "es": "Permite al asistente inspeccionar la versión de R, la plataforma y los paquetes instalados.",
+      "fr": "Autorise l'assistant à inspecter la version de R, la plateforme et les versions des paquets installés.",
+      "de": "Erlaubt dem Assistenten, R-Version, Plattform und installierte Paketversionen zu prüfen.",
+      "pt": "Permite ao assistente inspecionar a versão do R, plataforma e versões dos pacotes instalados.",
+      "it": "Consente all'assistente di verificare versione di R, piattaforma e pacchetti installati.",
+      "ja": "R のバージョン、プラットフォーム、インストール済みパッケージのバージョンを確認できるようにします。",
+      "ko": "R 버전, 플랫폼 및 설치된 패키지 버전을 확인하도록 허용합니다.",
+      "cn": "允许助手查看 R 版本、运行平台及已安装包的版本。"
+    },
+    {
+      "en": "Install the {btw} package to enable opt-in R documentation, project file, and session tools:",
+      "es": "Instala el paquete {btw} para activar herramientas opcionales de documentación, archivos y sesión de R:",
+      "fr": "Installez le paquet {btw} pour activer les outils optionnels de documentation, fichiers et session R :",
+      "de": "Installieren Sie das Paket {btw}, um optionale R-Dokumentations-, Datei- und Sitzungswerkzeuge zu aktivieren:",
+      "pt": "Instale o pacote {btw} para ativar ferramentas opcionais de documentação, arquivos e sessão R:",
+      "it": "Installa il pacchetto {btw} per abilitare gli strumenti opzionali di documentazione, file e sessione R:",
+      "ja": "R ドキュメント・ファイル・セッションツールを有効にするには {btw} パッケージをインストールしてください：",
+      "ko": "R 문서, 프로젝트 파일 및 세션 도구를 사용하려면 {btw} 패키지를 설치하세요:",
+      "cn": "安装 {btw} 包以启用可选的 R 文档、项目文件和会话工具："
+    },
+    {
+      "en": "Model Context Protocol ({mcptools})",
+      "es": "Protocolo de Contexto de Modelo ({mcptools})",
+      "fr": "Model Context Protocol ({mcptools})",
+      "de": "Model Context Protocol ({mcptools})",
+      "pt": "Model Context Protocol ({mcptools})",
+      "it": "Model Context Protocol ({mcptools})",
+      "ja": "Model Context Protocol ({mcptools})",
+      "ko": "Model Context Protocol ({mcptools})",
+      "cn": "模型上下文协议 ({mcptools})"
+    },
+    {
+      "en": "MCP Servers & Live IDE Session",
+      "es": "Servidores MCP y sesión IDE en vivo",
+      "fr": "Serveurs MCP et session IDE en direct",
+      "de": "MCP-Server & aktive IDE-Sitzung",
+      "pt": "Servidores MCP e sessão IDE ao vivo",
+      "it": "Server MCP e sessione IDE attiva",
+      "ja": "MCP サーバーとライブ IDE セッション",
+      "ko": "MCP 서버 및 실시간 IDE 세션",
+      "cn": "MCP 服务器与实时 IDE 会话"
+    },
+    {
+      "en": "Connect to Positron MCP, mcptools::mcp_session() in RStudio, or configured external MCP servers.",
+      "es": "Conecta con Positron MCP, mcptools::mcp_session() en RStudio o servidores MCP externos configurados.",
+      "fr": "Connectez-vous à Positron MCP, mcptools::mcp_session() dans RStudio ou à des serveurs MCP externes.",
+      "de": "Verbindet mit Positron MCP, mcptools::mcp_session() in RStudio oder konfigurierten externen MCP-Servern.",
+      "pt": "Conecte-se ao Positron MCP, mcptools::mcp_session() no RStudio ou a servidores MCP externos.",
+      "it": "Connettiti a Positron MCP, mcptools::mcp_session() in RStudio o a server MCP esterni configurati.",
+      "ja": "Positron MCP、RStudio の mcptools::mcp_session()、または外部 MCP サーバーに接続します。",
+      "ko": "Positron MCP, RStudio의 mcptools::mcp_session() 또는 외부 MCP 서버에 연결합니다.",
+      "cn": "连接到 Positron MCP、RStudio 中的 mcptools::mcp_session() 或已配置的外部 MCP 服务器。"
+    },
+    {
+      "en": "MCP config JSON path (optional)",
+      "es": "Ruta del JSON de configuración MCP (opcional)",
+      "fr": "Chemin du JSON de configuration MCP (optionnel)",
+      "de": "Pfad zur MCP-Konfigurations-JSON (optional)",
+      "pt": "Caminho do JSON de configuração MCP (opcional)",
+      "it": "Percorso JSON configurazione MCP (opzionale)",
+      "ja": "MCP 設定 JSON パス（任意）",
+      "ko": "MCP 설정 JSON 경로 (선택 사항)",
+      "cn": "MCP 配置 JSON 路径（可选）"
+    },
+    {
+      "en": "Leave blank for default mcptools config",
+      "es": "Dejar en blanco para la configuración predeterminada de mcptools",
+      "fr": "Laisser vide pour la configuration mcptools par défaut",
+      "de": "Leer lassen für die Standardkonfiguration von mcptools",
+      "pt": "Deixe em branco para a configuração padrão do mcptools",
+      "it": "Lascia vuoto per la configurazione predefinita di mcptools",
+      "ja": "空欄の場合は mcptools のデフォルト設定を使用",
+      "ko": "비워 두면 기본 mcptools 설정 사용",
+      "cn": "留空则使用默认 mcptools 配置"
+    },
+    {
+      "en": "Install {mcptools} to bridge Positron MCP, live RStudio sessions, or external MCP servers:",
+      "es": "Instala {mcptools} para conectar Positron MCP, sesiones de RStudio en vivo o servidores MCP externos:",
+      "fr": "Installez {mcptools} pour connecter Positron MCP, vos sessions RStudio ou des serveurs MCP externes :",
+      "de": "Installieren Sie {mcptools}, um Positron MCP, aktive RStudio-Sitzungen oder externe MCP-Server anzubinden:",
+      "pt": "Instale {mcptools} para conectar Positron MCP, sessões RStudio ao vivo ou servidores MCP externos:",
+      "it": "Installa {mcptools} per collegare Positron MCP, sessioni RStudio attive o server MCP esterni:",
+      "ja": "Positron MCP、ライブ RStudio セッション、外部 MCP サーバーを接続するには {mcptools} をインストールしてください：",
+      "ko": "Positron MCP, 실시간 RStudio 세션 또는 외부 MCP 서버를 연결하려면 {mcptools}를 설치하세요:",
+      "cn": "安装 {mcptools} 以连接 Positron MCP、实时 RStudio 会话或外部 MCP 服务器："
+    },
+    {
+      "en": "Provider setup",
+      "es": "Configuración del proveedor",
+      "fr": "Configuration du fournisseur",
+      "de": "Anbieter-Einrichtung",
+      "pt": "Configuração do provedor",
+      "it": "Configurazione provider",
+      "ja": "プロバイダー設定",
+      "ko": "제공자 설정",
+      "cn": "服务商设置"
+    },
+    {
+      "en": "Could not switch model",
+      "es": "No se pudo cambiar de modelo",
+      "fr": "Impossible de changer de modèle",
+      "de": "Modellwechsel fehlgeschlagen",
+      "pt": "Não foi possível trocar o modelo",
+      "it": "Impossibile cambiare modello",
+      "ja": "モデルを切り替えられませんでした",
+      "ko": "모델을 전환할 수 없습니다",
+      "cn": "无法切换模型"
+    },
+    {
+      "en": "Audio transcription failed",
+      "es": "Error al transcribir el audio",
+      "fr": "Échec de la transcription audio",
+      "de": "Audiotranskription fehlgeschlagen",
+      "pt": "Falha na transcrição de áudio",
+      "it": "Trascrizione audio non riuscita",
+      "ja": "音声の文字起こしに失敗しました",
+      "ko": "음성 전사에 실패했습니다",
+      "cn": "音频转录失败"
+    },
+    {
+      "en": "Type anything to start our conversation.",
+      "es": "Escribe algo para iniciar nuestra conversación.",
+      "fr": "Écrivez quelque chose pour démarrer la conversation.",
+      "de": "Geben Sie etwas ein, um unser Gespräch zu beginnen.",
+      "pt": "Digite qualquer coisa para iniciar nossa conversa.",
+      "it": "Scrivi qualsiasi cosa per iniziare la conversazione.",
+      "ja": "メッセージを入力して会話を始めましょう。",
+      "ko": "대화를 시작하려면 무엇이든 입력하세요.",
+      "cn": "输入任意内容以开始对话。"
+    },
+    {
+      "en": "Welcome to the R programming language! I'm here to assist you in your journey, no matter your skill level.",
+      "es": "¡Bienvenido al lenguaje de programación R! Estoy aquí para ayudarte en tu camino, sin importar tu nivel de habilidad.",
+      "fr": "Bienvenue dans le langage de programmation R ! Je suis là pour vous accompagner, quel que soit votre niveau.",
+      "de": "Willkommen in der Programmiersprache R! Ich bin hier, um Sie auf Ihrer Reise zu unterstützen, unabhängig von Ihrem Kenntnisstand.",
+      "pt": "Bem-vindo à linguagem de programação R! Estou aqui para ajudar na sua jornada, qualquer que seja o seu nível.",
+      "it": "Benvenuto nel linguaggio di programmazione R! Sono qui per aiutarti nel tuo percorso, qualunque sia il tuo livello.",
+      "ja": "R プログラミング言語へようこそ！スキルレベルに関係なく、あなたの作業をサポートします。",
+      "ko": "R 프로그래밍 언어에 오신 것을 환영합니다! 실력과 관계없이 여정을 함께 도와드릴게요.",
+      "cn": "欢迎来到 R 编程语言！无论您的技能水平如何，我都可以在您的学习过程中为您提供帮助。"
+    },
+    {
+      "en": "Hello there! Whether you're a beginner or a seasoned R user, I'm here to help.",
+      "es": "¡Hola! Ya seas principiante o usuario experimentado de R, estoy aquí para ayudarte.",
+      "fr": "Bonjour ! Que vous soyez débutant ou utilisateur chevronné de R, je suis là pour vous aider.",
+      "de": "Hallo! Egal, ob Sie Anfänger oder erfahrener R-Nutzer sind, ich helfe Ihnen gerne weiter.",
+      "pt": "Olá! Seja você iniciante ou experiente em R, estou aqui para ajudar.",
+      "it": "Ciao! Che tu sia un principiante o un utente esperto di R, sono qui per aiutarti.",
+      "ja": "こんにちは！R の初心者でもベテランでも、何でもサポートします。",
+      "ko": "안녕하세요! R 입문자든 숙련자든 무엇이든 도와드릴 준비가 되어 있습니다.",
+      "cn": "你好！无论您是 R 初学者还是资深用户，我都会为您提供帮助。"
+    },
+    {
+      "en": "Hi! I'm your virtual assistant for R. Don't be afraid to ask me anything, I'm here to make your R experience smoother.",
+      "es": "¡Hola! Soy tu asistente virtual para R. No dudes en preguntarme cualquier cosa, estoy aquí para que tu experiencia con R sea más fluida.",
+      "fr": "Salut ! Je suis votre assistant virtuel pour R. N'hésitez pas à tout me demander pour rendre votre expérience plus fluide.",
+      "de": "Hallo! Ich bin Ihr virtueller Assistent für R. Fragen Sie mich gerne alles, damit Ihre Arbeit mit R reibungsloser läuft.",
+      "pt": "Oi! Sou seu assistente virtual para R. Fique à vontade para perguntar qualquer coisa.",
+      "it": "Ciao! Sono il tuo assistente virtuale per R. Chiedimi pure qualsiasi cosa per rendere il tuo lavoro più semplice.",
+      "ja": "こんにちは！R 向けのバーチャルアシスタントです。どんなことでも気軽に聞いてください。",
+      "ko": "안녕하세요! R 가상 어시스턴트입니다. 더 매끄러운 R 작업을 위해 무엇이든 편하게 물어보세요.",
+      "cn": "你好！我是您的 R 虚拟助手。不要担心问我任何问题，我会帮助您更顺畅地使用 R。"
+    },
+    {
+      "en": "Greetings! As an R virtual assistant, I'm here to help you achieve your coding goals, big or small.",
+      "es": "¡Saludos! Como asistente virtual de R, estoy aquí para ayudarte a alcanzar tus objetivos de programación, grandes o pequeños.",
+      "fr": "Bonjour ! En tant qu'assistant virtuel R, je suis là pour vous aider à atteindre vos objectifs de code, petits ou grands.",
+      "de": "Grüße! Als Ihr virtueller R-Assistent helfe ich Ihnen, Ihre Programmierziele zu erreichen – ob groß oder klein.",
+      "pt": "Saudações! Como assistente virtual de R, estou aqui para ajudar você a alcançar seus objetivos de código, grandes ou pequenos.",
+      "it": "Salve! Come assistente virtuale R, sono qui per aiutarti a raggiungere i tuoi obiettivi di programmazione, grandi o piccoli.",
+      "ja": "こんにちは！R バーチャルアシスタントとして、大小さまざまなコーディング目標の達成をお手伝いします。",
+      "ko": "반갑습니다! R 가상 어시스턴트로서 크고 작은 코딩 목표를 이루실 수 있도록 도와드리겠습니다.",
+      "cn": "你好！作为 R 虚拟助手，我会帮助您实现大大小小的编码目标。"
+    },
+    {
+      "en": "Explain an R error message or unexpected output",
+      "es": "Explica un mensaje de error de R o una salida inesperada",
+      "fr": "Expliquer un message d'erreur R ou une sortie inattendue",
+      "de": "Eine R-Fehlermeldung oder unerwartete Ausgabe erklären",
+      "pt": "Explicar uma mensagem de erro do R ou saída inesperada",
+      "it": "Spiega un messaggio di errore R o un output inatteso",
+      "ja": "R のエラーメッセージや予期しない出力を解説してもらう",
+      "ko": "R 오류 메시지나 예상치 못한 결과 설명받기",
+      "cn": "解释 R 报错信息或意外输出结果"
+    },
+    {
+      "en": "Help me wrangle a data frame with dplyr and tidyr",
+      "es": "Ayúdame a transformar un data frame con dplyr y tidyr",
+      "fr": "M'aider à manipuler un data frame avec dplyr et tidyr",
+      "de": "Hilf mir beim Aufbereiten eines Data Frames mit dplyr und tidyr",
+      "pt": "Ajudar a manipular um data frame com dplyr e tidyr",
+      "it": "Aiutami a trasformare un data frame con dplyr e tidyr",
+      "ja": "dplyr と tidyr でデータフレームを整形する",
+      "ko": "dplyr과 tidyr로 데이터프레임 전처리 돕기",
+      "cn": "使用 dplyr 和 tidyr 整理数据框"
+    },
+    {
+      "en": "Write a ggplot2 chart with clean labels and theme",
+      "es": "Crea un gráfico con ggplot2 con etiquetas limpias y tema",
+      "fr": "Créer un graphique ggplot2 avec des étiquettes claires et un thème soigné",
+      "de": "Ein ggplot2-Diagramm mit sauberen Beschriftungen und Theme erstellen",
+      "pt": "Criar um gráfico ggplot2 com rótulos limpos e tema",
+      "it": "Crea un grafico ggplot2 con etichette pulite e tema",
+      "ja": "見やすいラベルとテーマの ggplot2 グラフを作成する",
+      "ko": "깔끔한 라벨과 테마로 ggplot2 차트 작성하기",
+      "cn": "编写带清晰标签和主题的 ggplot2 图表"
+    },
+    {
+      "en": "Review my R function and suggest unit tests with testthat",
+      "es": "Revisa mi función de R y sugiere pruebas unitarias con testthat",
+      "fr": "Relire ma fonction R et proposer des tests unitaires avec testthat",
+      "de": "Meine R-Funktion prüfen und Unit-Tests mit testthat vorschlagen",
+      "pt": "Revisar minha função R e sugerir testes unitários com testthat",
+      "it": "Revisiona la mia funzione R e suggerisci test unitari con testthat",
+      "ja": "R 関数をレビューして testthat の単体テストを提案してもらう",
+      "ko": "내 R 함수를 리뷰하고 testthat 단위 테스트 제안받기",
+      "cn": "审查我的 R 函数并建议 testthat 单元测试"
+    },
+    {
+      "en": "New chat",
+      "es": "Nuevo chat",
+      "fr": "Nouvelle discussion",
+      "de": "Neuer Chat",
+      "pt": "Novo chat",
+      "it": "Nuova chat",
+      "ja": "新しいチャット",
+      "ko": "새 채팅",
+      "cn": "新聊天"
+    },
+    {
+      "en": "Cancel",
+      "es": "Cancelar",
+      "fr": "Annuler",
+      "de": "Abbrechen",
+      "pt": "Cancelar",
+      "it": "Annulla",
+      "ja": "キャンセル",
+      "ko": "취소",
+      "cn": "取消"
+    },
+    {
+      "en": "Ok",
+      "es": "Aceptar",
+      "fr": "OK",
+      "de": "OK",
+      "pt": "OK",
+      "it": "OK",
+      "ja": "OK",
+      "ko": "확인",
+      "cn": "确定"
+    },
+    {
+      "en": "No models available",
+      "es": "Ningún modelo disponible",
+      "fr": "Aucun modèle disponible",
+      "de": "Keine Modelle verfügbar",
+      "pt": "Nenhum modelo disponível",
+      "it": "Nessun modello disponibile",
+      "ja": "利用可能なモデルがありません",
+      "ko": "사용 가능한 모델이 없습니다",
+      "cn": "无可用模型"
+    },
+    {
+      "en": "Voice",
+      "es": "Voz",
+      "fr": "Voix",
+      "de": "Spracheingabe",
+      "pt": "Voz",
+      "it": "Voce",
+      "ja": "音声",
+      "ko": "음성",
+      "cn": "语音"
+    },
+    {
+      "en": "Stop",
+      "es": "Detener",
+      "fr": "Arrêter",
+      "de": "Stopp",
+      "pt": "Parar",
+      "it": "Ferma",
+      "ja": "停止",
+      "ko": "중지",
+      "cn": "停止"
+    },
+    {
+      "en": "Coding",
+      "es": "Programación",
+      "fr": "Programmation",
+      "de": "Programmierung",
+      "pt": "Programação",
+      "it": "Programmazione",
+      "ja": "コーディング",
+      "ko": "코딩",
+      "cn": "编程"
+    },
+    {
+      "en": "General",
+      "es": "General",
+      "fr": "Général",
+      "de": "Allgemein",
+      "pt": "Geral",
+      "it": "Generale",
+      "ja": "一般",
+      "ko": "일반",
+      "cn": "通用"
+    },
+    {
+      "en": "Advanced developer",
+      "es": "Desarrollador avanzado",
+      "fr": "Développeur avancé",
+      "de": "Fortgeschrittener Entwickler",
+      "pt": "Desenvolvedor avançado",
+      "it": "Sviluppatore avanzato",
+      "ja": "上級開発者",
+      "ko": "고급 개발자",
+      "cn": "高级开发者"
+    },
+    {
+      "en": "Custom",
+      "es": "Personalizado",
+      "fr": "Personnalisé",
+      "de": "Benutzerdefiniert",
+      "pt": "Personalizado",
+      "it": "Personalizzato",
+      "ja": "カスタム",
+      "ko": "사용자 지정",
+      "cn": "自定义"
+    },
+    {
+      "en": "Tidyverse",
+      "es": "Tidyverse",
+      "fr": "Tidyverse",
+      "de": "Tidyverse",
+      "pt": "Tidyverse",
+      "it": "Tidyverse",
+      "ja": "Tidyverse",
+      "ko": "Tidyverse",
+      "cn": "Tidyverse"
+    },
+    {
+      "en": "Base R",
+      "es": "Base R",
+      "fr": "Base R",
+      "de": "Base R",
+      "pt": "Base R",
+      "it": "Base R",
+      "ja": "Base R",
+      "ko": "Base R",
+      "cn": "Base R"
+    },
+    {
+      "en": "No preference",
+      "es": "Sin preferencia",
+      "fr": "Aucune préférence",
+      "de": "Keine Präferenz",
+      "pt": "Sem preferência",
+      "it": "Nessuna preferenza",
+      "ja": "指定なし",
+      "ko": "선호 없음",
+      "cn": "无偏好"
+    },
+    {
+      "en": "Beginner",
+      "es": "Principiante",
+      "fr": "Débutant",
+      "de": "Anfänger",
+      "pt": "Iniciante",
+      "it": "Principiante",
+      "ja": "初級",
+      "ko": "초급",
+      "cn": "初学者"
+    },
+    {
+      "en": "Intermediate",
+      "es": "Intermedio",
+      "fr": "Intermédiaire",
+      "de": "Fortgeschritten",
+      "pt": "Intermediário",
+      "it": "Intermedio",
+      "ja": "中級",
+      "ko": "중급",
+      "cn": "中级"
+    },
+    {
+      "en": "Advanced",
+      "es": "Avanzado",
+      "fr": "Avancé",
+      "de": "Erfahren",
+      "pt": "Avançado",
+      "it": "Avanzato",
+      "ja": "上級",
+      "ko": "고급",
+      "cn": "高级"
+    },
+    {
+      "en": "Genius",
+      "es": "Experto",
+      "fr": "Expert",
+      "de": "Experte",
+      "pt": "Especialista",
+      "it": "Esperto",
+      "ja": "エキスパート",
+      "ko": "전문가",
+      "cn": "专家"
+    },
+    {
+      "en": "Model",
+      "es": "Modelo",
+      "fr": "Modèle",
+      "de": "Modell",
+      "pt": "Modelo",
+      "it": "Modello",
+      "ja": "モデル",
+      "ko": "모델",
+      "cn": "模型"
+    },
+    {
+      "en": "Tools",
+      "es": "Herramientas",
+      "fr": "Outils",
+      "de": "Werkzeuge",
+      "pt": "Ferramentas",
+      "it": "Strumenti",
+      "ja": "ツール",
+      "ko": "도구",
+      "cn": "工具"
+    },
+    {
+      "en": "Voice input",
+      "es": "Entrada de voz",
+      "fr": "Saisie vocale",
+      "de": "Spracheingabe",
+      "pt": "Entrada de voz",
+      "it": "Input vocale",
+      "ja": "音声入力",
+      "ko": "음성 입력",
+      "cn": "语音输入"
+    },
+    {
+      "en": "Stop and transcribe",
+      "es": "Detener y transcribir",
+      "fr": "Arrêter et transcrire",
+      "de": "Stoppen und transkribieren",
+      "pt": "Parar e transcrever",
+      "it": "Ferma e trascrivi",
+      "ja": "停止して文字起こし",
+      "ko": "중지 및 전사",
+      "cn": "停止并转录"
+    },
+    {
+      "en": "Microphone error",
+      "es": "Error de micrófono",
+      "fr": "Erreur de microphone",
+      "de": "Mikrofonfehler",
+      "pt": "Erro de microfone",
+      "it": "Errore microfono",
+      "ja": "マイクエラー",
+      "ko": "마이크 오류",
+      "cn": "麦克风错误"
+    },
+    {
+      "en": "Click to switch provider or model",
+      "es": "Haz clic para cambiar de proveedor o modelo",
+      "fr": "Cliquez pour changer de fournisseur ou de modèle",
+      "de": "Klicken zum Wechseln von Anbieter oder Modell",
+      "pt": "Clique para trocar de provedor ou modelo",
+      "it": "Fai clic per cambiare provider o modello",
+      "ja": "クリックしてプロバイダーやモデルを切り替え",
+      "ko": "제공자 또는 모델을 전환하려면 클릭하세요",
+      "cn": "点击切换服务商或模型"
+    },
+    {
+      "en": "Model locked by app configuration",
+      "es": "Modelo bloqueado por la configuración de la aplicación",
+      "fr": "Modèle verrouillé par la configuration de l'application",
+      "de": "Modell durch App-Konfiguration gesperrt",
+      "pt": "Modelo bloqueado pela configuração do aplicativo",
+      "it": "Modello bloccato dalla configurazione dell'app",
+      "ja": "アプリ設定によりモデルが固定されています",
+      "ko": "앱 설정에 의해 모델이 고정되었습니다",
+      "cn": "模型已由应用配置锁定"
+    },
+    {
+      "en": "Click to manage Tools & Context",
+      "es": "Haz clic para gestionar Herramientas y contexto",
+      "fr": "Cliquez pour gérer Outils et contexte",
+      "de": "Klicken zum Verwalten von Werkzeugen & Kontext",
+      "pt": "Clique para gerenciar Ferramentas e contexto",
+      "it": "Fai clic per gestire Strumenti e contesto",
+      "ja": "クリックしてツールとコンテキストを管理",
+      "ko": "도구 및 컨텍스트를 관리하려면 클릭하세요",
+      "cn": "点击管理工具与上下文"
+    },
+    {
+      "en": "Read Project Files",
+      "es": "Leer archivos del proyecto",
+      "fr": "Lire les fichiers du projet",
+      "de": "Projektdateien lesen",
+      "pt": "Ler arquivos do projeto",
+      "it": "Leggi file del progetto",
+      "ja": "プロジェクトファイルの読み取り",
+      "ko": "프로젝트 파일 읽기",
+      "cn": "读取项目文件"
+    },
+    {
+      "en": "Allow the assistant to list and read files in your working directory (read-only).",
+      "es": "Permite al asistente listar y leer archivos en tu directorio de trabajo (solo lectura).",
+      "fr": "Autorise l'assistant à lister et lire les fichiers de votre répertoire de travail (lecture seule).",
+      "de": "Erlaubt dem Assistenten, Dateien in Ihrem Arbeitsverzeichnis aufzulisten und zu lesen (schreibgeschützt).",
+      "pt": "Permite ao assistente listar e ler arquivos no seu diretório de trabalho (somente leitura).",
+      "it": "Consente all'assistente di elencare e leggere i file nella directory di lavoro (sola lettura).",
+      "ja": "作業ディレクトリ内のファイル一覧表示と読み取りを許可します（読み取り専用）。",
+      "ko": "작업 디렉터리의 파일을 나열하고 읽도록 허용합니다(읽기 전용).",
+      "cn": "允许助手列出并读取工作目录中的文件（只读）。"
+    },
+    {
+      "en": "Write & Execute ({btw})",
+      "es": "Escribir y ejecutar ({btw})",
+      "fr": "Écrire et exécuter ({btw})",
+      "de": "Schreiben & Ausführen ({btw})",
+      "pt": "Escrever e executar ({btw})",
+      "it": "Scrivi ed esegui ({btw})",
+      "ja": "書き込みと実行 ({btw})",
+      "ko": "쓰기 및 실행 ({btw})",
+      "cn": "写入与执行 ({btw})"
+    },
+    {
+      "en": "Edit & Write Project Files",
+      "es": "Editar y escribir archivos del proyecto",
+      "fr": "Modifier et écrire les fichiers du projet",
+      "de": "Projektdateien bearbeiten & schreiben",
+      "pt": "Editar e escrever arquivos do projeto",
+      "it": "Modifica e scrivi file del progetto",
+      "ja": "プロジェクトファイルの編集・書き込み",
+      "ko": "프로젝트 파일 편집 및 쓰기",
+      "cn": "编辑与写入项目文件"
+    },
+    {
+      "en": "Allow the assistant to create, edit, replace, or patch files in your working directory via {btw}.",
+      "es": "Permite al asistente crear, editar, reemplazar o aplicar parches a archivos en tu directorio de trabajo mediante {btw}.",
+      "fr": "Autorise l'assistant à créer, modifier, remplacer ou corriger des fichiers dans votre répertoire de travail via {btw}.",
+      "de": "Erlaubt dem Assistenten, Dateien in Ihrem Arbeitsverzeichnis über {btw} zu erstellen, zu bearbeiten oder zu patchen.",
+      "pt": "Permite ao assistente criar, editar, substituir ou aplicar patches em arquivos no diretório de trabalho via {btw}.",
+      "it": "Consente all'assistente di creare, modificare, sostituire o applicare patch ai file nella directory di lavoro tramite {btw}.",
+      "ja": "{btw} 経由で作業ディレクトリ内のファイルを作成・編集・置換・パッチ適用できるようにします。",
+      "ko": "{btw}를 통해 작업 디렉터리의 파일을 생성, 편집, 바꾸기 또는 패치할 수 있도록 허용합니다.",
+      "cn": "允许助手通过 {btw} 在工作目录中创建、编辑、替换或修补文件。"
+    },
+    {
+      "en": "Run R Code (Background R)",
+      "es": "Ejecutar código R (R en segundo plano)",
+      "fr": "Exécuter du code R (R en arrière-plan)",
+      "de": "R-Code ausführen (Hintergrund-R)",
+      "pt": "Executar código R (R em segundo plano)",
+      "it": "Esegui codice R (R in background)",
+      "ja": "R コードを実行（バックグラウンド R）",
+      "ko": "R 코드 실행 (백그라운드 R)",
+      "cn": "运行 R 代码（后台 R）"
+    },
+    {
+      "en": "Execute R code and render plots inside gptstudio's background R process. For your interactive IDE console, enable Live R Console or Positron MCP below.",
+      "es": "Ejecuta código R y genera gráficos en el proceso de R en segundo plano de gptstudio. Para tu consola IDE interactiva, activa Sesión de consola R en vivo o Positron MCP abajo.",
+      "fr": "Exécute du code R et affiche les graphiques dans le processus R en arrière-plan de gptstudio. Pour votre console IDE interactive, activez Session console R en direct ou Positron MCP ci-dessous.",
+      "de": "Führt R-Code aus und erstellt Grafiken im Hintergrund-R-Prozess von gptstudio. Für Ihre interaktive IDE-Konsole aktivieren Sie unten Live-R-Konsole oder Positron MCP.",
+      "pt": "Executa código R e gera gráficos no processo R em segundo plano do gptstudio. Para seu console IDE interativo, ative Sessão de console R ao vivo ou Positron MCP abaixo.",
+      "it": "Esegue codice R e crea grafici nel processo R in background di gptstudio. Per la console IDE interattiva, attiva Sessione console R attiva o Positron MCP qui sotto.",
+      "ja": "gptstudio のバックグラウンド R プロセスで R コードを実行しプロットを表示します。対話型 IDE コンソールを使うには下のライブ R コンソールまたは Positron MCP を有効にしてください。",
+      "ko": "gptstudio의 백그라운드 R 프로세스에서 R 코드를 실행하고 플롯을 렌더링합니다. 대화형 IDE 콘솔을 사용하려면 아래에서 실시간 R 콘솔 또는 Positron MCP를 활성화하세요.",
+      "cn": "在 gptstudio 的后台 R 进程中执行 R 代码并渲染图表。如需使用交互式 IDE 控制台，请在下方启用实时 R 控制台或 Positron MCP。"
+    },
+    {
+      "en": "Live IDE Console & MCP ({mcptools})",
+      "es": "Consola IDE en vivo y MCP ({mcptools})",
+      "fr": "Console IDE en direct et MCP ({mcptools})",
+      "de": "Live-IDE-Konsole & MCP ({mcptools})",
+      "pt": "Console IDE ao vivo e MCP ({mcptools})",
+      "it": "Console IDE attiva e MCP ({mcptools})",
+      "ja": "ライブ IDE コンソールと MCP ({mcptools})",
+      "ko": "실시간 IDE 콘솔 및 MCP ({mcptools})",
+      "cn": "实时 IDE 控制台与 MCP ({mcptools})"
+    },
+    {
+      "en": "Live R Console Session",
+      "es": "Sesión de consola R en vivo",
+      "fr": "Session console R en direct",
+      "de": "Live-R-Konsolensitzung",
+      "pt": "Sessão de console R ao vivo",
+      "it": "Sessione console R attiva",
+      "ja": "ライブ R コンソールセッション",
+      "ko": "실시간 R 콘솔 세션",
+      "cn": "实时 R 控制台会话"
+    },
+    {
+      "en": "Bridge into your interactive RStudio or Positron R console to inspect live objects, read the active editor, and run R code in place.",
+      "es": "Conecta con tu consola interactiva de RStudio o Positron para inspeccionar objetos en vivo, leer el editor activo y ejecutar código R allí mismo.",
+      "fr": "Connectez-vous à votre console interactive RStudio ou Positron pour inspecter les objets actifs, lire l'éditeur courant et exécuter du code R sur place.",
+      "de": "Verbindet mit Ihrer interaktiven RStudio- oder Positron-R-Konsole, um Objekte zu prüfen, den aktiven Editor zu lesen und R-Code direkt auszuführen.",
+      "pt": "Conecta ao seu console interativo RStudio ou Positron para inspecionar objetos ao vivo, ler o editor ativo e executar código R diretamente.",
+      "it": "Collega la console interattiva di RStudio o Positron per ispezionare oggetti attivi, leggere l'editor corrente ed eseguire codice R sul posto.",
+      "ja": "対話型 RStudio / Positron R コンソールに接続し、ライブオブジェクトの確認、アクティブなエディタの読み取り、その場での R コード実行を行います。",
+      "ko": "대화형 RStudio 또는 Positron R 콘솔에 연결해 실시간 객체를 확인하고, 활성 편집기를 읽으며, 콘솔에서 바로 R 코드를 실행합니다.",
+      "cn": "桥接到您的交互式 RStudio 或 Positron R 控制台，以检查实时对象、读取当前编辑器并直接运行 R 代码。"
+    },
+    {
+      "en": "Live R console session is active and ready to connect.",
+      "es": "La sesión de consola R en vivo está activa y lista para conectarse.",
+      "fr": "La session console R en direct est active et prête à être connectée.",
+      "de": "Live-R-Konsolensitzung ist aktiv und verbindungsbereit.",
+      "pt": "A sessão de console R ao vivo está ativa e pronta para conectar.",
+      "it": "La sessione console R attiva è pronta per la connessione.",
+      "ja": "ライブ R コンソールセッションがアクティブで接続可能です。",
+      "ko": "실시간 R 콘솔 세션이 활성화되어 연결할 준비가 되었습니다.",
+      "cn": "实时 R 控制台会话已激活，可以连接。"
+    },
+    {
+      "en": "Run mcptools::mcp_session() in RStudio/Positron or launch gptstudio_chat(live_session = TRUE).",
+      "es": "Ejecuta mcptools::mcp_session() en RStudio/Positron o inicia gptstudio_chat(live_session = TRUE).",
+      "fr": "Exécutez mcptools::mcp_session() dans RStudio/Positron ou lancez gptstudio_chat(live_session = TRUE).",
+      "de": "Führen Sie mcptools::mcp_session() in RStudio/Positron aus oder starten Sie gptstudio_chat(live_session = TRUE).",
+      "pt": "Execute mcptools::mcp_session() no RStudio/Positron ou inicie gptstudio_chat(live_session = TRUE).",
+      "it": "Esegui mcptools::mcp_session() in RStudio/Positron o avvia gptstudio_chat(live_session = TRUE).",
+      "ja": "RStudio/Positron で mcptools::mcp_session() を実行するか、gptstudio_chat(live_session = TRUE) で起動してください。",
+      "ko": "RStudio/Positron에서 mcptools::mcp_session()을 실행하거나 gptstudio_chat(live_session = TRUE)로 실행하세요.",
+      "cn": "在 RStudio/Positron 中运行 mcptools::mcp_session()，或使用 gptstudio_chat(live_session = TRUE) 启动。"
+    },
+    {
+      "en": "Positron MCP",
+      "es": "Positron MCP",
+      "fr": "Positron MCP",
+      "de": "Positron MCP",
+      "pt": "Positron MCP",
+      "it": "Positron MCP",
+      "ja": "Positron MCP",
+      "ko": "Positron MCP",
+      "cn": "Positron MCP"
+    },
+    {
+      "en": "Connect to Positron's built-in MCP server to run R/Python code and inspect plots in your active Positron consoles.",
+      "es": "Conecta al servidor MCP integrado de Positron para ejecutar código R/Python e inspeccionar gráficos en tus consolas activas de Positron.",
+      "fr": "Connectez-vous au serveur MCP intégré de Positron pour exécuter du code R/Python et inspecter les graphiques dans vos consoles Positron actives.",
+      "de": "Verbindet mit dem integrierten Positron-MCP-Server, um R/Python-Code auszuführen und Plots in Ihren aktiven Positron-Konsolen zu prüfen.",
+      "pt": "Conecte-se ao servidor MCP integrado do Positron para executar código R/Python e inspecionar gráficos nos consoles ativos do Positron.",
+      "it": "Connettiti al server MCP integrato di Positron per eseguire codice R/Python e ispezionare i grafici nelle console Positron attive.",
+      "ja": "Positron 内蔵の MCP サーバーに接続し、アクティブな Positron コンソールで R/Python コードの実行やプロットの確認を行います。",
+      "ko": "Positron 내장 MCP 서버에 연결하여 활성 Positron 콘솔에서 R/Python 코드를 실행하고 플롯을 확인합니다.",
+      "cn": "连接到 Positron 内置 MCP 服务器，在当前活跃的 Positron 控制台中运行 R/Python 代码并查看图表。"
+    },
+    {
+      "en": "In Positron, enable ai.mcp.enabled, run Positron MCP: Show Connected Agents -> Copy Connection Details, and paste it below.",
+      "es": "En Positron, activa ai.mcp.enabled, ejecuta Positron MCP: Show Connected Agents -> Copy Connection Details y pégalo abajo.",
+      "fr": "Dans Positron, activez ai.mcp.enabled, exécutez Positron MCP: Show Connected Agents -> Copy Connection Details, puis collez-le ci-dessous.",
+      "de": "Aktivieren Sie in Positron ai.mcp.enabled, führen Sie Positron MCP: Show Connected Agents -> Copy Connection Details aus und fügen Sie es unten ein.",
+      "pt": "No Positron, ative ai.mcp.enabled, execute Positron MCP: Show Connected Agents -> Copy Connection Details e cole abaixo.",
+      "it": "In Positron attiva ai.mcp.enabled, esegui Positron MCP: Show Connected Agents -> Copy Connection Details e incollalo qui sotto.",
+      "ja": "Positron で ai.mcp.enabled を有効にし、Positron MCP: Show Connected Agents -> Copy Connection Details を実行して、以下に貼り付けてください。",
+      "ko": "Positron에서 ai.mcp.enabled를 활성화하고 Positron MCP: Show Connected Agents -> Copy Connection Details를 실행한 뒤 아래에 붙여넣으세요.",
+      "cn": "在 Positron 中启用 ai.mcp.enabled，运行 Positron MCP: Show Connected Agents -> Copy Connection Details，然后粘贴到下方。"
+    },
+    {
+      "en": "Positron MCP connection details",
+      "es": "Detalles de conexión de Positron MCP",
+      "fr": "Détails de connexion Positron MCP",
+      "de": "Positron-MCP-Verbindungsdetails",
+      "pt": "Detalhes de conexão do Positron MCP",
+      "it": "Dettagli di connessione Positron MCP",
+      "ja": "Positron MCP 接続詳細",
+      "ko": "Positron MCP 연결 세부 정보",
+      "cn": "Positron MCP 连接详情"
+    },
+    {
+      "en": "Separate bearer token (optional, for plain URLs)",
+      "es": "Token Bearer separado (opcional, para URLs simples)",
+      "fr": "Jeton Bearer séparé (optionnel, pour les URL simples)",
+      "de": "Separates Bearer-Token (optional, für einfache URLs)",
+      "pt": "Token Bearer separado (opcional, para URLs simples)",
+      "it": "Token Bearer separato (opzionale, per URL semplici)",
+      "ja": "個別の Bearer トークン（プレーン URL 用の任意項目）",
+      "ko": "별도 Bearer 토큰 (일반 URL용 선택 사항)",
+      "cn": "单独的 Bearer 令牌（可选，仅用于纯 URL）"
+    },
+    {
+      "en": "Paste bearer token",
+      "es": "Pegar token Bearer",
+      "fr": "Coller le jeton Bearer",
+      "de": "Bearer-Token einfügen",
+      "pt": "Colar token Bearer",
+      "it": "Incolla token Bearer",
+      "ja": "Bearer トークンを貼り付け",
+      "ko": "Bearer 토큰 붙여넣기",
+      "cn": "粘贴 Bearer 令牌"
+    },
+    {
+      "en": "Paste Positron MCP connection details or a URL first.",
+      "es": "Pega primero los detalles de conexión o una URL de Positron MCP.",
+      "fr": "Collez d'abord les détails de connexion ou une URL Positron MCP.",
+      "de": "Fügen Sie zuerst Positron-MCP-Verbindungsdetails oder eine URL ein.",
+      "pt": "Cole primeiro os detalhes de conexão ou uma URL do Positron MCP.",
+      "it": "Incolla prima i dettagli di connessione o un URL Positron MCP.",
+      "ja": "まず Positron MCP の接続詳細または URL を貼り付けてください。",
+      "ko": "먼저 Positron MCP 연결 세부 정보 또는 URL을 붙여넣으세요.",
+      "cn": "请先粘贴 Positron MCP 连接详情或 URL。"
+    },
+    {
+      "en": "Detected POSITRON_MCP_URL in your environment.",
+      "es": "Se detectó POSITRON_MCP_URL en tu entorno.",
+      "fr": "POSITRON_MCP_URL détecté dans votre environnement.",
+      "de": "POSITRON_MCP_URL in Ihrer Umgebung erkannt.",
+      "pt": "POSITRON_MCP_URL detectado no seu ambiente.",
+      "it": "POSITRON_MCP_URL rilevato nel tuo ambiente.",
+      "ja": "環境変数 POSITRON_MCP_URL を検出しました。",
+      "ko": "환경에서 POSITRON_MCP_URL이 감지되었습니다.",
+      "cn": "已在环境中检测到 POSITRON_MCP_URL。"
+    },
+    {
+      "en": "Using POSITRON_MCP_URL from environment.",
+      "es": "Usando POSITRON_MCP_URL del entorno.",
+      "fr": "Utilisation de POSITRON_MCP_URL depuis l'environnement.",
+      "de": "Verwendet POSITRON_MCP_URL aus der Umgebung.",
+      "pt": "Usando POSITRON_MCP_URL do ambiente.",
+      "it": "Uso di POSITRON_MCP_URL dall'ambiente.",
+      "ja": "環境変数の POSITRON_MCP_URL を使用しています。",
+      "ko": "환경의 POSITRON_MCP_URL을 사용하고 있습니다.",
+      "cn": "正在使用环境变量中的 POSITRON_MCP_URL。"
+    },
+    {
+      "en": "Connect Positron MCP",
+      "es": "Conectar Positron MCP",
+      "fr": "Connecter Positron MCP",
+      "de": "Positron MCP verbinden",
+      "pt": "Conectar Positron MCP",
+      "it": "Connetti Positron MCP",
+      "ja": "Positron MCP に接続",
+      "ko": "Positron MCP 연결",
+      "cn": "连接 Positron MCP"
+    },
+    {
+      "en": "Connected to Positron MCP.",
+      "es": "Conectado a Positron MCP.",
+      "fr": "Connecté à Positron MCP.",
+      "de": "Mit Positron MCP verbunden.",
+      "pt": "Conectado ao Positron MCP.",
+      "it": "Connesso a Positron MCP.",
+      "ja": "Positron MCP に接続しました。",
+      "ko": "Positron MCP에 연결되었습니다.",
+      "cn": "已连接到 Positron MCP。"
+    },
+    {
+      "en": "External MCP Servers",
+      "es": "Servidores MCP externos",
+      "fr": "Serveurs MCP externes",
+      "de": "Externe MCP-Server",
+      "pt": "Servidores MCP externos",
+      "it": "Server MCP esterni",
+      "ja": "外部 MCP サーバー",
+      "ko": "외부 MCP 서버",
+      "cn": "外部 MCP 服务器"
+    },
+    {
+      "en": "Connect to external MCP servers defined in ~/.config/mcptools/config.json or a custom JSON file.",
+      "es": "Conecta con servidores MCP externos definidos en ~/.config/mcptools/config.json o en un archivo JSON personalizado.",
+      "fr": "Connectez-vous aux serveurs MCP externes définis dans ~/.config/mcptools/config.json ou un fichier JSON personnalisé.",
+      "de": "Verbindet mit externen MCP-Servern aus ~/.config/mcptools/config.json oder einer benutzerdefinierten JSON-Datei.",
+      "pt": "Conecte-se a servidores MCP externos definidos em ~/.config/mcptools/config.json ou em um arquivo JSON personalizado.",
+      "it": "Connettiti ai server MCP esterni definiti in ~/.config/mcptools/config.json o in un file JSON personalizzato.",
+      "ja": "~/.config/mcptools/config.json またはカスタム JSON ファイルで定義された外部 MCP サーバーに接続します。",
+      "ko": "~/.config/mcptools/config.json 또는 사용자 지정 JSON 파일에 정의된 외부 MCP 서버에 연결합니다.",
+      "cn": "连接到 ~/.config/mcptools/config.json 或自定义 JSON 文件中定义的外部 MCP 服务器。"
+    }
+  ]
 }
-

@@ -1,5 +1,5 @@
 ---
-title: "Google's AI Studio API Service"
+title: "Google AI Studio (Gemini)"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Google's AI Studio API Service}
@@ -14,32 +14,31 @@ knitr::opts_chunk$set(
 )
 ```
 
-### Creating an Account in Google's AI Studio
+## Creating a Google Gemini API Key
 
-- Visit [Google's AI Studio website](https://makersuite.google.com) and sign up.
-- Complete the verification process.
+1. Visit [Google AI Studio](https://aistudio.google.com/) and sign in with your Google account.
+2. Create an API key following [Google's Gemini API documentation](https://aistudio.google.com/docs).
 
-### Accessing Google AI Studio (Gemini and PALM) API
+## Setting the API Key in `.Renviron`
 
-- In your Google Cloud Console, enable the Google AI Studio API.
-- Create an API key as per the instructions in [Google's API documentation](https://ai.google.dev/docs).
-
-### Setting the Google AI Studio API Key in .Renviron
-
-To modify the `.Renviron` file:
+Open your `.Renviron` file:
 
 ```{r}
 #| eval: false
-require(usethis)
-edit_r_environ()
+usethis::edit_r_environ()
 ```
 
-For a persistent setting, add the following line to `.Renviron`, replacing `"<APIKEY>"` with your actual Google AI Studio API key:  
+Add `GOOGLE_API_KEY` (or `GEMINI_API_KEY`) to `.Renviron`, replacing `"<APIKEY>"` with your actual key:
 
-```bash 
+```bash
 GOOGLE_API_KEY="<APIKEY>"
 ```
 
-Save the file and restart your R session for the changes to take effect.
+Save `.Renviron`, restart your R session, and confirm `gptstudio` detects Google Gemini cleanly:
 
-**Caution:** Be careful not to expose `.Renviron` in public repositories or version control systems to protect your API key.
+```{r}
+#| eval: false
+gptstudio::gptstudio_sitrep()
+```
+
+**Caution:** Keep `.Renviron` out of public repositories and version control to protect your API key.

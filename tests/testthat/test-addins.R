@@ -1,42 +1,37 @@
-test_that("Spelling and grammer editing works", {
-  skip_if_not(rstudioapi::isAvailable())
-  mockr::local_mock(
-    get_selection = function() "Do something",
-    insert_text = function(x) x
-  )
-  gptstudio_spelling_grammar() |>
-    expect_type("character") |>
-    expect_length(1L)
-})
+test_that("gptstudio_chat_in_source() sends selection with system_prompt and inserts response", {
+  captured <- list()
+  inserted <- NULL
 
-test_that("Commenting code works", {
-  skip_if_not(rstudioapi::isAvailable())
-  mockr::local_mock(
-    get_selection = function() "Do something",
-    insert_text = function(x) x
-  )
-  gptstudio_comment_code() |>
-    expect_type("character") |>
-    expect_length(1L)
-})
-
-test_that("chatgpt_addin runs", {
-  skip_if_not(rstudioapi::isAvailable())
-  mockr::local_mock(
-    check_api = function() {
-      TRUE
+  local_mocked_bindings(
+    get_selection = function() "x <- 1 + 1",
+    get_file_extension = function() "R",
+    insert_text = function(text) inserted <<- text,
+    create_ellmer_client = function(service, model = NULL, system_prompt = NULL, ...) {
+      captured$service <<- service
+      captured$system_prompt <<- system_prompt
+      list(chat = function(prompt) {
+        captured$prompt <<- prompt
+        "# adds 1 + 1\nx <- 1 + 1"
+      })
     }
   )
-  expect_type(gptstudio_chat(), "list")
+
+  withr::local_options(gptstudio.service = "openai", gptstudio.model = "gpt-4.1-mini")
+
+  suppressMessages(gptstudio_comment_code())
+  expect_equal(captured$service, "openai")
+  expect_equal(captured$prompt, "x <- 1 + 1")
+  expect_match(captured$system_prompt, "Add comments")
+  expect_equal(inserted, "# adds 1 + 1\nx <- 1 + 1")
+
+  suppressMessages(gptstudio_chat_in_source(task = "Explain", keep_selection = TRUE))
+  expect_equal(inserted, c("x <- 1 + 1", "# adds 1 + 1\nx <- 1 + 1"))
 })
 
-test_that("chatgpt_addin_in_source runs", {
-  skip_if_not(rstudioapi::isAvailable())
-  mockr::local_mock(
-    get_selection = function() "Do something",
-    insert_text = function(x) x
+test_that("get_file_extension() falls back to R when document is unsaved", {
+  local_mocked_bindings(
+    documentPath = function(...) stop("not saved"),
+    .package = "rstudioapi"
   )
-  gptstudio_chat_in_source_addin() |>
-    expect_type("character") |>
-    expect_length(2L)
+  expect_equal(suppressMessages(get_file_extension()), "R")
 })

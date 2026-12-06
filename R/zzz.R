@@ -1,38 +1,34 @@
 .onLoad <- function(lib, pkg) {
-  user_config <-
-    file.path(tools::R_user_dir("gptstudio", which = "config"), "config.yml")
+  user_cfg <- read_user_config_file()
+  defaults <- default_user_config()
+  config <- utils::modifyList(defaults, user_cfg)
 
-  if (file.exists(user_config)) {
-    config <- yaml::read_yaml(user_config)
-  } else {
-    config <- yaml::read_yaml(system.file("rstudio/config.yml",
-      package = "gptstudio"
-    ))
+  service_val <- config$service %||% "openai"
+  if (rlang::is_scalar_character(service_val) && nzchar(service_val)) {
+    service_val <- normalize_service_name(service_val)
   }
 
   op <- options()
 
   op_gptstudio <- list(
-    gptstudio.valid_api     = FALSE,
-    gptstudio.openai_key    = NULL,
-    gptstudio.max_tokens    = 500,
-    gptstudio.openai_url    = Sys.getenv("OPENAI_API_URL", unset = "https://api.openai.com/v1"),
-    gptstudio.code_style    = config$code_style,
-    gptstudio.skill         = config$skill,
-    gptstudio.task          = config$task,
-    gptstudio.language      = config$language,
-    gptstudio.service       = config$service,
-    gptstudio.model         = config$model,
-    gptstudio.custom_prompt = config$custom_prompt,
-    gptstudio.stream        = config$stream,
-    # options added after v3.0 will need a safe check because the user's
-    # config file might not have values for new features
-    gptstudio.read_docs     = config$read_docs %||% FALSE,
-    gptstudio.audio_input   = config$audio_input %||% FALSE
+    gptstudio.openai_url = Sys.getenv("OPENAI_API_URL", unset = "https://api.openai.com/v1"),
+    gptstudio.code_style = config$code_style %||% "no preference",
+    gptstudio.skill = config$skill %||% "beginner",
+    gptstudio.task = config$task %||% "coding",
+    gptstudio.language = config$language %||% "en",
+    gptstudio.service = service_val,
+    gptstudio.model = config$model %||% "gpt-4.1-mini",
+    gptstudio.custom_prompt = config$custom_prompt %||% "",
+    gptstudio.stream = config$stream %||% TRUE,
+    gptstudio.read_docs = config$read_docs %||% FALSE,
+    gptstudio.audio_input = config$audio_input %||% FALSE,
+    gptstudio.use_project_instructions = config$use_project_instructions %||% TRUE
   )
 
   toset <- !(names(op_gptstudio) %in% names(op))
-  if (any(toset)) options(op_gptstudio[toset])
+  if (any(toset)) {
+    options(op_gptstudio[toset])
+  }
   invisible()
 }
 

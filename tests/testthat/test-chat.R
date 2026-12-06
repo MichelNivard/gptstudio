@@ -1,220 +1,43 @@
-describe("chat() openai", {
-  it("fails without API KEY", {
-    skip_on_ci()
-    skip_on_cran()
+test_that("chat() uses stateful ellmer client with system_prompt and turns", {
+  captured <- list()
 
-    expect_error({
-      withr::with_envvar(OPENAI_API_KEY = "", {
-        chat(
-          prompt = "what is 1+1",
-          service = "openai",
-          history = NULL,
-          stream = FALSE,
-          model = "gpt-4o-mini"
-        )
-      })
-    })
-  })
+  fake_client <- list(
+    set_turns = function(turns) {
+      captured$turns <<- turns
+      invisible(NULL)
+    },
+    chat = function(prompt) {
+      captured$prompt <<- prompt
+      "2"
+    }
+  )
 
-  it("works", {
-    skip_on_ci()
-    skip_on_cran()
+  local_mocked_bindings(
+    create_ellmer_client = function(service, model = NULL, system_prompt = NULL, ...) {
+      captured$service <<- service
+      captured$model <<- model
+      captured$system_prompt <<- system_prompt
+      fake_client
+    }
+  )
 
-    expect_no_error({
-      chat(
-        prompt = "what is 1+1",
-        service = "openai",
-        history = NULL,
-        stream = FALSE,
-        model = "gpt-4o-mini"
-      )
-    })
-  })
-})
+  res <- chat(
+    prompt = "What is 1+1?",
+    service = "openai",
+    model = "gpt-4.1-mini",
+    history = list(
+      list(role = "user", content = "Hi"),
+      list(role = "assistant", content = "Hello!")
+    ),
+    task = "general",
+    process_response = TRUE
+  )
 
-describe("chat() huggingface", {
-  it("fails without API KEY", {
-    skip_on_ci()
-    skip_on_cran()
-
-    expect_error({
-      withr::with_envvar(HF_API_KEY = "", {
-        chat(
-          prompt = "what is 1+1",
-          service = "huggingface",
-          history = NULL,
-          stream = FALSE,
-          model = "google/gemma-2-2b-it"
-        )
-      })
-    })
-  })
-
-  it("works", {
-    skip_on_ci()
-    skip_on_cran()
-
-    expect_no_error({
-      chat(
-        prompt = "what is 1+1",
-        service = "huggingface",
-        history = NULL,
-        stream = FALSE,
-        model = "google/gemma-2-2b-it"
-      )
-    })
-  })
-})
-
-describe("chat() anthropic", {
-  it("fails without API KEY", {
-    skip_on_ci()
-    skip_on_cran()
-
-    expect_error({
-      withr::with_envvar(ANTHROPIC_API_KEY = "", {
-        chat(
-          prompt = "what is 1+1",
-          service = "anthropic",
-          history = NULL,
-          stream = FALSE,
-          model = "claude-3-5-sonnet-20240620"
-        )
-      })
-    })
-  })
-
-  it("works", {
-    skip_on_ci()
-    skip_on_cran()
-
-    expect_no_error({
-      chat(
-        prompt = "what is 1+1",
-        service = "anthropic",
-        history = NULL,
-        stream = FALSE,
-        model = "claude-3-5-sonnet-20240620"
-      )
-    })
-  })
-})
-
-describe("chat() ollama", {
-  it("works", {
-    skip_on_ci()
-    skip_on_cran()
-    skip_if_not(ollama_is_available())
-
-    expect_no_error({
-      chat(
-        prompt = "what is 1+1",
-        service = "ollama",
-        history = NULL,
-        stream = FALSE,
-        model = "gemma"
-      )
-    })
-  })
-})
-
-describe("chat() perplexity", {
-  it("fails without API KEY", {
-    skip_on_ci()
-    skip_on_cran()
-
-    expect_error({
-      withr::with_envvar(PERPLEXITY_API_KEY = "", {
-        chat(
-          prompt = "what is 1+1",
-          service = "perplexity",
-          history = NULL,
-          stream = FALSE,
-          model = "sonar"
-        )
-      })
-    })
-  })
-
-  it("works", {
-    skip_on_ci()
-    skip_on_cran()
-
-    expect_no_error({
-      chat(
-        prompt = "what is 1+1",
-        service = "perplexity",
-        history = NULL,
-        stream = FALSE,
-      )
-    })
-  })
-})
-
-describe("chat() google", {
-  it("fails without API KEY", {
-    skip_on_ci()
-    skip_on_cran()
-
-    expect_error({
-      withr::with_envvar(GOOGLE_API_KEY = "", {
-        chat(
-          prompt = "what is 1+1",
-          service = "google",
-          history = NULL,
-          stream = FALSE,
-          model = "gemini-2.0-flash-lite"
-        )
-      })
-    })
-  })
-
-  it("works", {
-    skip_on_ci()
-    skip_on_cran()
-
-    expect_no_error({
-      chat(
-        prompt = "what is 1+1",
-        service = "google",
-        history = NULL,
-        stream = FALSE,
-        model = "gemini-2.0-flash-lite"
-      )
-    })
-  })
-})
-
-describe("chat() cohere", {
-  it("fails without API KEY", {
-    skip_on_ci()
-    skip_on_cran()
-
-    expect_error({
-      withr::with_envvar(COHERE_API_KEY = "", {
-        chat(
-          prompt = "what is 1+1",
-          service = "cohere",
-          history = NULL,
-          stream = FALSE,
-          model = "command-a-03-2025"
-        )
-      })
-    })
-  })
-
-  it("works", {
-    skip_on_ci()
-    skip_on_cran()
-
-    expect_no_error({
-      chat(
-        prompt = "what is 1+1",
-        service = "cohere",
-        history = NULL,
-        stream = FALSE,
-        model = "command-a-03-2025"
-      )
-    })
-  })
+  expect_equal(res$response, "2")
+  expect_equal(captured$service, "openai")
+  expect_equal(captured$model, "gpt-4.1-mini")
+  expect_equal(captured$system_prompt, "You are a helpful chat assistant.")
+  expect_length(captured$turns, 2L)
+  expect_true(inherits(captured$turns[[1L]], "ellmer::UserTurn"))
+  expect_true(inherits(captured$turns[[2L]], "ellmer::AssistantTurn"))
 })

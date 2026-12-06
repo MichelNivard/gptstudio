@@ -1,76 +1,11 @@
 #' Chat Interface for gptstudio
 #'
-#' This function provides a high-level interface for communicating with various
-#' services and models supported by gptstudio. It orchestrates the creation,
-#' configuration, and execution of a request based on user inputs and options
-#' set for gptstudio. The function supports a range of tasks from text
-#' generation to code synthesis and can be customized according to skill level
-#' and coding style preferences.
+#' Internal programmatic helper that creates a stateful `{ellmer}` client,
+#' optionally hydrates prior turns, and returns the model response.
 #'
-#' @param prompt A string containing the initial prompt or question to be sent
-#'   to the model. This is a required parameter.
-#' @param service The AI service to be used for the request. If not explicitly
-#'   provided, this defaults to the value set in
-#'   `getOption("gptstudio.service")`. If the option is not set, make sure to
-#'   provide this parameter to avoid errors.
-#' @param history An optional parameter that can be used to include previous
-#'   interactions or context for the current session. Defaults to a system
-#'   message indicating "You are an R chat assistant".
-#' @param stream A logical value indicating whether the interaction should be
-#'   treated as a stream for continuous interactions. If not explicitly
-#'   provided, this defaults to the value set in
-#'   `getOption("gptstudio.stream")`.
-#' @param model The specific model to use for the request. If not explicitly
-#'   provided, this defaults to the value set in `getOption("gptstudio.model")`.
-#' @param skill A character string indicating the skill or capability level of
-#'   the user. This parameter allows for customizing the behavior of the model
-#'   to the user. If not explicitly provided, this defaults to the value set in
-#'   `getOption("gptstudio.skill")`.
-#' @param style The coding style preferred by the user for code generation
-#'   tasks. This parameter is particularly useful when the task involves
-#'   generating code snippets or scripts. If not explicitly provided, this
-#'   defaults to the value set in `getOption("gptstudio.code_style")`.
-#' @param task The specific type of task to be performed, ranging from text
-#'   generation to code synthesis, depending on the capabilities of the model.
-#'   If not explicitly provided, this defaults to the value set in
-#'   `getOption("gptstudio.task")`.
-#' @param custom_prompt An optional parameter that provides a way to extend or
-#'   customize the initial prompt with additional instructions or context.
-#' @param process_response A logical indicating whether to process the model's response.
-#' @param session An optional parameter for a shiny session object.
-#' @param ... Reserved for future use.
-#'
-#' @return Depending on the task and processing, the function returns the
-#'   response from the model, which could be text, code, or any other structured
-#'   output defined by the task and model capabilities. The precise format and
-#'   content of the output depend on the specified options and the capabilities
-#'   of the selected model.
-#'
-#' @examples
-#' \dontrun{
-#' # Basic usage with a text prompt:
-#' result <- chat("What is the weather like today?")
-#'
-#' # Advanced usage with custom settings, assuming appropriate global options are set:
-#' result <- chat(
-#'   prompt = "Write a simple function in R",
-#'   skill = "advanced",
-#'   style = "tidyverse",
-#'   task = "coding"
-#' )
-#'
-#' # Usage with explicit service and model specification:
-#' result <- chat(
-#'   prompt = "Explain the concept of tidy data in R",
-#'   service = "openai",
-#'   model = "gpt-4-turbo-preview",
-#'   skill = "intermediate",
-#'   task = "general"
-#' )
-#' }
-#'
+#' @noRd
 chat <- function(prompt,
-                 service = getOption("gptstudio.service"),
+                 service = getOption("gptstudio.service", "openai"),
                  history = list(list(role = "system", content = "You are an R chat assistant")),
                  stream = FALSE,
                  model = getOption("gptstudio.model"),
@@ -81,28 +16,82 @@ chat <- function(prompt,
                  process_response = FALSE,
                  session = NULL,
                  ...) {
-  skeleton <- service |>
-    gptstudio_create_skeleton(
-      prompt = prompt,
-      history = prepare_chat_history(history, style, skill, task, custom_prompt),
-      stream = stream,
-      model = model,
-      ...
-    )
-
-  response <- skeleton |>
-    gptstudio_request_perform(shiny_session = session)
-
-  if (!process_response) return(response$response)
-
-  response$skeleton$history <- chat_history_append(
-    history = response$skeleton$history,
-    role = "assistant",
-    name = "assistant",
-    content = response$response
+  prepared <- prepare_chat_history(
+    history = history %||% list(),
+    style = style,
+    skill = skill,
+    task = task,
+    custom_prompt = custom_prompt
   )
 
-  response$skeleton$prompt <- NULL # remove the last prompt
+  system_msgs <- purrr::keep(prepared, ~ identical(.x$role, "system"))
+  system_prompt <- if (length(system_msgs) > 0L) {
+    paste(purrr::map_chr(system_msgs, "content"), collapse = "\n\n")
+  } else {
+    NULL
+  }
 
-  response$skeleton
+  non_system <- purrr::discard(prepared, ~ identical(.x$role, "system"))
+
+  client <- create_ellmer_client(
+    service = service,
+    model = model,
+    system_prompt = system_prompt,
+    ...
+  )
+
+  if (length(non_system) > 0L) {
+    client$set_turns(history_to_ellmer_turns(non_system))
+  }
+
+  response <- client$chat(prompt)
+
+  if (!isTRUE(process_response)) {
+    return(response)
+  }
+
+  updated_history <- chat_history_append(
+    history = prepared,
+    role = "user",
+    name = "user_message",
+    content = prompt
+  ) |>
+    chat_history_append(
+      role = "assistant",
+      name = "assistant",
+      content = response
+    )
+
+  list(
+    service = normalize_service_name(service),
+    model = model,
+    history = updated_history,
+    response = response,
+    client = client
+  )
+}
+
+chat_history_append <- function(history, role, content, name = NULL) {
+  new_message <- purrr::compact(list(
+    role = role,
+    content = content,
+    name = name
+  ))
+  c(history, list(new_message))
+}
+
+history_to_ellmer_turns <- function(history) {
+  purrr::compact(purrr::map(history, function(msg) {
+    role <- msg$role %||% "user"
+    content <- as.character(msg$content %||% "")
+    contents <- list(ellmer::ContentText(content))
+
+    switch(
+      role,
+      user = ellmer::UserTurn(contents = contents),
+      assistant = ellmer::AssistantTurn(contents = contents),
+      system = ellmer::SystemTurn(contents = contents),
+      NULL
+    )
+  }))
 }

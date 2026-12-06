@@ -10,37 +10,50 @@ knitr::opts_chunk$set(
 )
 ```
 
-The [ollama](<https://github.com/jmorganca/ollama>) service allows you to run open source LLMs locally, providing a command line interface and an API. By wrapping the later, we can use it within our chat app.
+[Ollama](https://ollama.com/) lets you run open-weights language models locally on your own machine with no API keys required. `gptstudio` detects a running Ollama server automatically via `{ellmer}` and lists every model you have pulled.
 
-You can run ollama in any platform as a docker container. The following code runs the CPU-only version:
+## Installing Ollama & Pulling a Model
+
+1. Install Ollama for macOS, Linux, or Windows from [ollama.com](https://ollama.com/).
+2. Pull a model from the [Ollama model library](https://ollama.com/library), for example:
+
+```bash
+ollama pull llama3.2
+# Or a coding-focused model:
+ollama pull qwen2.5-coder
+```
+
+3. Verify that `gptstudio` sees your local Ollama instance:
+
+```{r}
+#| eval: false
+gptstudio::gptstudio_sitrep()
+```
+
+4. Launch `gptstudio::gptstudio_chat()`, click the model pill in the footer, and select **Ollama** under **Configured** providers.
+
+## Customizing the Ollama Host
+
+By default, `gptstudio` connects to `http://localhost:11434`. If Ollama runs on a different port or remote host, set `OLLAMA_HOST` in your `.Renviron` file:
+
+```{r}
+#| eval: false
+usethis::edit_r_environ()
+```
+
+```bash
+OLLAMA_HOST="http://localhost:11434"
+```
+
+Save `.Renviron` and restart your R session for the change to take effect.
+
+## Running Ollama in Docker (Optional)
+
+If you prefer Docker over the native installer, you can run Ollama in a container:
 
 ```bash
 docker run -d -v ollama:/root/.ollama -p 11434:11434 --name ollama ollama/ollama
+docker exec -it ollama ollama pull llama3.2
 ```
 
-This code:
-
-1. pulls the latest ollama image from the ollama hub (`ollama/ollama`)
-2. exposes the ollama API in `http://localhost:11434` (`-p 11434:11434`)
-3. sets up the ollama volume, to be used in the "/root/.ollama" path inside the container. this will allow you to update the container later without losing your already downloaded models. (`-v ollama:/root/.ollama`)
-4. assigns the name "ollama" to the container (`--name ollama`)
-5. runs the container in detached mode (`docker run -d`)
-
-You can see more docker options in the [official blog post](https://ollama.ai/blog/ollama-is-now-available-as-an-official-docker-image).
-
-Before using the service, you need to pull a model. Run the following code inside your container to pull llama2:
-
-```bash
-ollama pull llama2
-```
-
-Check the [ollama library](https://ollama.ai/library) to see more models. For more advanced install options, check the [official documentation](https://github.com/jmorganca/ollama).
-
-By default, the chat addin will use `http://localhost:11434` to locate the ollama API. You can customize this by setting up the `OLLAMA_HOST` environmental variable with `usethis::edit_r_environ()`.
-
-
-## An Example with Ollama
-
-Here is a short video showing you how to get started with ollama. It assumes that you have already installed docker. See the docker [installation guide](https://docs.docker.com/get-docker/) for more information.
-
-![](https://raw.githubusercontent.com/MichelNivard/gptstudio/main/media/gptstudio-ollama-example.gif){width=700px}
+See the [Docker installation guide](https://docs.docker.com/get-docker/) for platform-specific setup details.
