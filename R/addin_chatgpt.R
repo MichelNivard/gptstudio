@@ -16,6 +16,11 @@
 #' @param background Logical. If `TRUE` (default), launches in a background R
 #'   process so your R console stays free in both RStudio and Positron. Set
 #'   `FALSE` to run in the foreground R process.
+#' @param live_session Logical. If `TRUE` (and `{mcptools}` is installed),
+#'   starts an `mcptools::mcp_session()` in the current interactive R console
+#'   before launching the background chat app so you can opt into **Live R
+#'   Console Session** in the Tools & Context drawer to inspect live objects or
+#'   execute R code in your interactive session. Defaults to `FALSE`.
 #' @param ... Additional arguments passed to [gptstudio_app()].
 #'
 #' @return Invisibly returns the app URL when `background = TRUE`, or runs the
@@ -27,14 +32,23 @@
 #' @examples
 #' \dontrun{
 #' gptstudio_chat()
+#' gptstudio_chat(live_session = TRUE)
 #' gptstudio_stop_chat()
 #' }
-gptstudio_chat <- function(host = getOption("shiny.host", "127.0.0.1"),
-                           port = NULL,
-                           background = TRUE,
-                           ...) {
+gptstudio_chat <- function(
+  host = getOption("shiny.host", "127.0.0.1"),
+  port = NULL,
+  background = TRUE,
+  live_session = FALSE,
+  ...
+) {
   ide_colors <- get_ide_theme_info()
   project_dir <- getwd()
+  live_session_ready <- FALSE
+
+  if (isTRUE(live_session)) {
+    live_session_ready <- start_live_mcp_session()
+  }
 
   if (!isTRUE(background)) {
     app <- gptstudio_app(
@@ -65,7 +79,8 @@ gptstudio_chat <- function(host = getOption("shiny.host", "127.0.0.1"),
     ide_colors = ide_colors,
     project_dir = project_dir,
     extra_args = extra_args,
-    dev_pkg_path = dev_pkg_path
+    dev_pkg_path = dev_pkg_path,
+    live_session_ready = live_session_ready
   )
 
   url <- as.character(glue::glue("http://{host}:{port}"))
@@ -141,16 +156,54 @@ find_available_port <- function(host = "127.0.0.1") {
   httpuv::randomPort(host = host)
 }
 
-launch_bg_chat_process <- function(host,
-                                   port,
-                                   ide_colors,
-                                   project_dir,
-                                   extra_args = list(),
-                                   dev_pkg_path = NULL) {
+start_live_mcp_session <- function() {
+  if (!rlang::is_installed("mcptools")) {
+    cli::cli_warn(paste(
+      "Install {.pkg mcptools} ({.code install.packages(\"mcptools\")})",
+      "to enable {.arg live_session = TRUE}."
+    ))
+    return(FALSE)
+  }
+
+  rlang::try_fetch(
+    {
+      mcptools::mcp_session()
+      cli::cli_alert_success(
+        "Started live R console MCP session (enable {.strong Live R Console Session} in Tools)."
+      )
+      TRUE
+    },
+    error = function(cnd) {
+      cli::cli_warn("Could not start live MCP session: {conditionMessage(cnd)}")
+      FALSE
+    }
+  )
+}
+
+launch_bg_chat_process <- function(
+  host,
+  port,
+  ide_colors,
+  project_dir,
+  extra_args = list(),
+  dev_pkg_path = NULL,
+  live_session_ready = FALSE
+) {
   callr::r_bg(
-    func = function(host, port, ide_colors, project_dir, extra_args, dev_pkg_path) {
+    func = function(
+      host,
+      port,
+      ide_colors,
+      project_dir,
+      extra_args,
+      dev_pkg_path,
+      live_session_ready
+    ) {
       if (!is.null(dev_pkg_path) && requireNamespace("pkgload", quietly = TRUE)) {
         pkgload::load_all(dev_pkg_path, quiet = TRUE)
+      }
+      if (isTRUE(live_session_ready)) {
+        options(gptstudio.live_session_ready = TRUE)
       }
       app <- do.call(
         gptstudio::gptstudio_app,
@@ -173,7 +226,8 @@ launch_bg_chat_process <- function(host,
       ide_colors = ide_colors,
       project_dir = project_dir,
       extra_args = extra_args,
-      dev_pkg_path = dev_pkg_path
+      dev_pkg_path = dev_pkg_path,
+      live_session_ready = live_session_ready
     ),
     supervise = TRUE
   )

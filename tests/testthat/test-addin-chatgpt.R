@@ -121,3 +121,36 @@ test_that("wait_for_bg_app() retries transient errors and surfaces dead process 
     "boom: missing package"
   )
 })
+
+test_that("gptstudio_chat(live_session = TRUE) starts live session and passes flag to bg app", {
+  .gptstudio_bg_env$process <- NULL
+  .gptstudio_bg_env$url <- NULL
+  withr::defer({
+    .gptstudio_bg_env$process <- NULL
+    .gptstudio_bg_env$url <- NULL
+  })
+
+  live_started <- FALSE
+  passed_live_flag <- NULL
+
+  local_mocked_bindings(
+    get_ide_theme_info = function() list(is_dark = TRUE, bg = "#181818", fg = "#C1C1C1"),
+    find_available_port = function(host = "127.0.0.1") 4322L,
+    start_live_mcp_session = function() {
+      live_started <<- TRUE
+      TRUE
+    },
+    launch_bg_chat_process = function(..., live_session_ready = FALSE) {
+      passed_live_flag <<- live_session_ready
+      list(is_alive = function() TRUE, kill = function() TRUE)
+    },
+    open_app_in_viewer = function(host, port, wait = TRUE, proc = NULL) {
+      paste0("http://", host, ":", port)
+    }
+  )
+
+  url <- suppressMessages(gptstudio_chat(live_session = TRUE))
+  expect_equal(url, "http://127.0.0.1:4322")
+  expect_true(live_started)
+  expect_true(passed_live_flag)
+})

@@ -880,6 +880,237 @@
       "ja": "クリックしてツールとコンテキストを管理",
       "ko": "도구 및 컨텍스트를 관리하려면 클릭하세요",
       "cn": "点击管理工具与上下文"
+    },
+    {
+      "en": "Read Project Files",
+      "es": "Leer archivos del proyecto",
+      "fr": "Lire les fichiers du projet",
+      "de": "Projektdateien lesen",
+      "pt": "Ler arquivos do projeto",
+      "it": "Leggi file del progetto",
+      "ja": "プロジェクトファイルの読み取り",
+      "ko": "프로젝트 파일 읽기",
+      "cn": "读取项目文件"
+    },
+    {
+      "en": "Allow the assistant to list and read files in your working directory (read-only).",
+      "es": "Permite al asistente listar y leer archivos en tu directorio de trabajo (solo lectura).",
+      "fr": "Autorise l'assistant à lister et lire les fichiers de votre répertoire de travail (lecture seule).",
+      "de": "Erlaubt dem Assistenten, Dateien in Ihrem Arbeitsverzeichnis aufzulisten und zu lesen (schreibgeschützt).",
+      "pt": "Permite ao assistente listar e ler arquivos no seu diretório de trabalho (somente leitura).",
+      "it": "Consente all'assistente di elencare e leggere i file nella directory di lavoro (sola lettura).",
+      "ja": "作業ディレクトリ内のファイル一覧表示と読み取りを許可します（読み取り専用）。",
+      "ko": "작업 디렉터리의 파일을 나열하고 읽도록 허용합니다(읽기 전용).",
+      "cn": "允许助手列出并读取工作目录中的文件（只读）。"
+    },
+    {
+      "en": "Write & Execute ({btw})",
+      "es": "Escribir y ejecutar ({btw})",
+      "fr": "Écrire et exécuter ({btw})",
+      "de": "Schreiben & Ausführen ({btw})",
+      "pt": "Escrever e executar ({btw})",
+      "it": "Scrivi ed esegui ({btw})",
+      "ja": "書き込みと実行 ({btw})",
+      "ko": "쓰기 및 실행 ({btw})",
+      "cn": "写入与执行 ({btw})"
+    },
+    {
+      "en": "Edit & Write Project Files",
+      "es": "Editar y escribir archivos del proyecto",
+      "fr": "Modifier et écrire les fichiers du projet",
+      "de": "Projektdateien bearbeiten & schreiben",
+      "pt": "Editar e escrever arquivos do projeto",
+      "it": "Modifica e scrivi file del progetto",
+      "ja": "プロジェクトファイルの編集・書き込み",
+      "ko": "프로젝트 파일 편집 및 쓰기",
+      "cn": "编辑与写入项目文件"
+    },
+    {
+      "en": "Allow the assistant to create, edit, replace, or patch files in your working directory via {btw}.",
+      "es": "Permite al asistente crear, editar, reemplazar o aplicar parches a archivos en tu directorio de trabajo mediante {btw}.",
+      "fr": "Autorise l'assistant à créer, modifier, remplacer ou corriger des fichiers dans votre répertoire de travail via {btw}.",
+      "de": "Erlaubt dem Assistenten, Dateien in Ihrem Arbeitsverzeichnis über {btw} zu erstellen, zu bearbeiten oder zu patchen.",
+      "pt": "Permite ao assistente criar, editar, substituir ou aplicar patches em arquivos no diretório de trabalho via {btw}.",
+      "it": "Consente all'assistente di creare, modificare, sostituire o applicare patch ai file nella directory di lavoro tramite {btw}.",
+      "ja": "{btw} 経由で作業ディレクトリ内のファイルを作成・編集・置換・パッチ適用できるようにします。",
+      "ko": "{btw}를 통해 작업 디렉터리의 파일을 생성, 편집, 바꾸기 또는 패치할 수 있도록 허용합니다.",
+      "cn": "允许助手通过 {btw} 在工作目录中创建、编辑、替换或修补文件。"
+    },
+    {
+      "en": "Run R Code (Background R)",
+      "es": "Ejecutar código R (R en segundo plano)",
+      "fr": "Exécuter du code R (R en arrière-plan)",
+      "de": "R-Code ausführen (Hintergrund-R)",
+      "pt": "Executar código R (R em segundo plano)",
+      "it": "Esegui codice R (R in background)",
+      "ja": "R コードを実行（バックグラウンド R）",
+      "ko": "R 코드 실행 (백그라운드 R)",
+      "cn": "运行 R 代码（后台 R）"
+    },
+    {
+      "en": "Execute R code and render plots inside gptstudio's background R process. For your interactive IDE console, enable Live R Console or Positron MCP below.",
+      "es": "Ejecuta código R y genera gráficos en el proceso de R en segundo plano de gptstudio. Para tu consola IDE interactiva, activa Sesión de consola R en vivo o Positron MCP abajo.",
+      "fr": "Exécute du code R et affiche les graphiques dans le processus R en arrière-plan de gptstudio. Pour votre console IDE interactive, activez Session console R en direct ou Positron MCP ci-dessous.",
+      "de": "Führt R-Code aus und erstellt Grafiken im Hintergrund-R-Prozess von gptstudio. Für Ihre interaktive IDE-Konsole aktivieren Sie unten Live-R-Konsole oder Positron MCP.",
+      "pt": "Executa código R e gera gráficos no processo R em segundo plano do gptstudio. Para seu console IDE interativo, ative Sessão de console R ao vivo ou Positron MCP abaixo.",
+      "it": "Esegue codice R e crea grafici nel processo R in background di gptstudio. Per la console IDE interattiva, attiva Sessione console R attiva o Positron MCP qui sotto.",
+      "ja": "gptstudio のバックグラウンド R プロセスで R コードを実行しプロットを表示します。対話型 IDE コンソールを使うには下のライブ R コンソールまたは Positron MCP を有効にしてください。",
+      "ko": "gptstudio의 백그라운드 R 프로세스에서 R 코드를 실행하고 플롯을 렌더링합니다. 대화형 IDE 콘솔을 사용하려면 아래에서 실시간 R 콘솔 또는 Positron MCP를 활성화하세요.",
+      "cn": "在 gptstudio 的后台 R 进程中执行 R 代码并渲染图表。如需使用交互式 IDE 控制台，请在下方启用实时 R 控制台或 Positron MCP。"
+    },
+    {
+      "en": "Live IDE Console & MCP ({mcptools})",
+      "es": "Consola IDE en vivo y MCP ({mcptools})",
+      "fr": "Console IDE en direct et MCP ({mcptools})",
+      "de": "Live-IDE-Konsole & MCP ({mcptools})",
+      "pt": "Console IDE ao vivo e MCP ({mcptools})",
+      "it": "Console IDE attiva e MCP ({mcptools})",
+      "ja": "ライブ IDE コンソールと MCP ({mcptools})",
+      "ko": "실시간 IDE 콘솔 및 MCP ({mcptools})",
+      "cn": "实时 IDE 控制台与 MCP ({mcptools})"
+    },
+    {
+      "en": "Live R Console Session",
+      "es": "Sesión de consola R en vivo",
+      "fr": "Session console R en direct",
+      "de": "Live-R-Konsolensitzung",
+      "pt": "Sessão de console R ao vivo",
+      "it": "Sessione console R attiva",
+      "ja": "ライブ R コンソールセッション",
+      "ko": "실시간 R 콘솔 세션",
+      "cn": "实时 R 控制台会话"
+    },
+    {
+      "en": "Bridge into your interactive RStudio or Positron R console to inspect live objects, read the active editor, and run R code in place.",
+      "es": "Conecta con tu consola interactiva de RStudio o Positron para inspeccionar objetos en vivo, leer el editor activo y ejecutar código R allí mismo.",
+      "fr": "Connectez-vous à votre console interactive RStudio ou Positron pour inspecter les objets actifs, lire l'éditeur courant et exécuter du code R sur place.",
+      "de": "Verbindet mit Ihrer interaktiven RStudio- oder Positron-R-Konsole, um Objekte zu prüfen, den aktiven Editor zu lesen und R-Code direkt auszuführen.",
+      "pt": "Conecta ao seu console interativo RStudio ou Positron para inspecionar objetos ao vivo, ler o editor ativo e executar código R diretamente.",
+      "it": "Collega la console interattiva di RStudio o Positron per ispezionare oggetti attivi, leggere l'editor corrente ed eseguire codice R sul posto.",
+      "ja": "対話型 RStudio / Positron R コンソールに接続し、ライブオブジェクトの確認、アクティブなエディタの読み取り、その場での R コード実行を行います。",
+      "ko": "대화형 RStudio 또는 Positron R 콘솔에 연결해 실시간 객체를 확인하고, 활성 편집기를 읽으며, 콘솔에서 바로 R 코드를 실행합니다.",
+      "cn": "桥接到您的交互式 RStudio 或 Positron R 控制台，以检查实时对象、读取当前编辑器并直接运行 R 代码。"
+    },
+    {
+      "en": "Live R console session is active and ready to connect.",
+      "es": "La sesión de consola R en vivo está activa y lista para conectarse.",
+      "fr": "La session console R en direct est active et prête à être connectée.",
+      "de": "Live-R-Konsolensitzung ist aktiv und verbindungsbereit.",
+      "pt": "A sessão de console R ao vivo está ativa e pronta para conectar.",
+      "it": "La sessione console R attiva è pronta per la connessione.",
+      "ja": "ライブ R コンソールセッションがアクティブで接続可能です。",
+      "ko": "실시간 R 콘솔 세션이 활성화되어 연결할 준비가 되었습니다.",
+      "cn": "实时 R 控制台会话已激活，可以连接。"
+    },
+    {
+      "en": "Run mcptools::mcp_session() in RStudio/Positron or launch gptstudio_chat(live_session = TRUE).",
+      "es": "Ejecuta mcptools::mcp_session() en RStudio/Positron o inicia gptstudio_chat(live_session = TRUE).",
+      "fr": "Exécutez mcptools::mcp_session() dans RStudio/Positron ou lancez gptstudio_chat(live_session = TRUE).",
+      "de": "Führen Sie mcptools::mcp_session() in RStudio/Positron aus oder starten Sie gptstudio_chat(live_session = TRUE).",
+      "pt": "Execute mcptools::mcp_session() no RStudio/Positron ou inicie gptstudio_chat(live_session = TRUE).",
+      "it": "Esegui mcptools::mcp_session() in RStudio/Positron o avvia gptstudio_chat(live_session = TRUE).",
+      "ja": "RStudio/Positron で mcptools::mcp_session() を実行するか、gptstudio_chat(live_session = TRUE) で起動してください。",
+      "ko": "RStudio/Positron에서 mcptools::mcp_session()을 실행하거나 gptstudio_chat(live_session = TRUE)로 실행하세요.",
+      "cn": "在 RStudio/Positron 中运行 mcptools::mcp_session()，或使用 gptstudio_chat(live_session = TRUE) 启动。"
+    },
+    {
+      "en": "Positron MCP",
+      "es": "Positron MCP",
+      "fr": "Positron MCP",
+      "de": "Positron MCP",
+      "pt": "Positron MCP",
+      "it": "Positron MCP",
+      "ja": "Positron MCP",
+      "ko": "Positron MCP",
+      "cn": "Positron MCP"
+    },
+    {
+      "en": "Connect to Positron's built-in MCP server to run R/Python code and inspect plots in your active Positron consoles.",
+      "es": "Conecta al servidor MCP integrado de Positron para ejecutar código R/Python e inspeccionar gráficos en tus consolas activas de Positron.",
+      "fr": "Connectez-vous au serveur MCP intégré de Positron pour exécuter du code R/Python et inspecter les graphiques dans vos consoles Positron actives.",
+      "de": "Verbindet mit dem integrierten Positron-MCP-Server, um R/Python-Code auszuführen und Plots in Ihren aktiven Positron-Konsolen zu prüfen.",
+      "pt": "Conecte-se ao servidor MCP integrado do Positron para executar código R/Python e inspecionar gráficos nos consoles ativos do Positron.",
+      "it": "Connettiti al server MCP integrato di Positron per eseguire codice R/Python e ispezionare i grafici nelle console Positron attive.",
+      "ja": "Positron 内蔵の MCP サーバーに接続し、アクティブな Positron コンソールで R/Python コードの実行やプロットの確認を行います。",
+      "ko": "Positron 내장 MCP 서버에 연결하여 활성 Positron 콘솔에서 R/Python 코드를 실행하고 플롯을 확인합니다.",
+      "cn": "连接到 Positron 内置 MCP 服务器，在当前活跃的 Positron 控制台中运行 R/Python 代码并查看图表。"
+    },
+    {
+      "en": "In Positron, enable ai.mcp.enabled, run Positron MCP: Show Connected Agents -> Copy Connection Details, and paste the URL or JSON below.",
+      "es": "En Positron, activa ai.mcp.enabled, ejecuta Positron MCP: Show Connected Agents -> Copy Connection Details y pega la URL o el JSON abajo.",
+      "fr": "Dans Positron, activez ai.mcp.enabled, exécutez Positron MCP: Show Connected Agents -> Copy Connection Details, puis collez l'URL ou le JSON ci-dessous.",
+      "de": "Aktivieren Sie in Positron ai.mcp.enabled, führen Sie Positron MCP: Show Connected Agents -> Copy Connection Details aus und fügen Sie URL oder JSON unten ein.",
+      "pt": "No Positron, ative ai.mcp.enabled, execute Positron MCP: Show Connected Agents -> Copy Connection Details e cole a URL ou JSON abaixo.",
+      "it": "In Positron attiva ai.mcp.enabled, esegui Positron MCP: Show Connected Agents -> Copy Connection Details e incolla URL o JSON qui sotto.",
+      "ja": "Positron で ai.mcp.enabled を有効にし、Positron MCP: Show Connected Agents -> Copy Connection Details を実行して、URL または JSON を下に貼り付けてください。",
+      "ko": "Positron에서 ai.mcp.enabled를 활성화하고 Positron MCP: Show Connected Agents -> Copy Connection Details를 실행한 뒤 아래에 URL 또는 JSON을 붙여넣으세요.",
+      "cn": "在 Positron 中启用 ai.mcp.enabled，运行 Positron MCP: Show Connected Agents -> Copy Connection Details，然后将 URL 或 JSON 粘贴到下方。"
+    },
+    {
+      "en": "Positron MCP URL or JSON",
+      "es": "URL o JSON de Positron MCP",
+      "fr": "URL ou JSON Positron MCP",
+      "de": "Positron-MCP-URL oder JSON",
+      "pt": "URL ou JSON do Positron MCP",
+      "it": "URL o JSON Positron MCP",
+      "ja": "Positron MCP の URL または JSON",
+      "ko": "Positron MCP URL 또는 JSON",
+      "cn": "Positron MCP URL 或 JSON"
+    },
+    {
+      "en": "Bearer token (optional if in JSON)",
+      "es": "Token Bearer (opcional si está en el JSON)",
+      "fr": "Jeton Bearer (optionnel si dans le JSON)",
+      "de": "Bearer-Token (optional, falls im JSON)",
+      "pt": "Token Bearer (opcional se estiver no JSON)",
+      "it": "Token Bearer (opzionale se nel JSON)",
+      "ja": "Bearer トークン（JSON に含まれる場合は不要）",
+      "ko": "Bearer 토큰 (JSON에 포함된 경우 선택 사항)",
+      "cn": "Bearer 令牌（若 JSON 中已包含则可选）"
+    },
+    {
+      "en": "Connect Positron MCP",
+      "es": "Conectar Positron MCP",
+      "fr": "Connecter Positron MCP",
+      "de": "Positron MCP verbinden",
+      "pt": "Conectar Positron MCP",
+      "it": "Connetti Positron MCP",
+      "ja": "Positron MCP に接続",
+      "ko": "Positron MCP 연결",
+      "cn": "连接 Positron MCP"
+    },
+    {
+      "en": "Connected to Positron MCP.",
+      "es": "Conectado a Positron MCP.",
+      "fr": "Connecté à Positron MCP.",
+      "de": "Mit Positron MCP verbunden.",
+      "pt": "Conectado ao Positron MCP.",
+      "it": "Connesso a Positron MCP.",
+      "ja": "Positron MCP に接続しました。",
+      "ko": "Positron MCP에 연결되었습니다.",
+      "cn": "已连接到 Positron MCP。"
+    },
+    {
+      "en": "External MCP Servers",
+      "es": "Servidores MCP externos",
+      "fr": "Serveurs MCP externes",
+      "de": "Externe MCP-Server",
+      "pt": "Servidores MCP externos",
+      "it": "Server MCP esterni",
+      "ja": "外部 MCP サーバー",
+      "ko": "외부 MCP 서버",
+      "cn": "外部 MCP 服务器"
+    },
+    {
+      "en": "Connect to external MCP servers defined in ~/.config/mcptools/config.json or a custom JSON file.",
+      "es": "Conecta con servidores MCP externos definidos en ~/.config/mcptools/config.json o en un archivo JSON personalizado.",
+      "fr": "Connectez-vous aux serveurs MCP externes définis dans ~/.config/mcptools/config.json ou un fichier JSON personnalisé.",
+      "de": "Verbindet mit externen MCP-Servern aus ~/.config/mcptools/config.json oder einer benutzerdefinierten JSON-Datei.",
+      "pt": "Conecte-se a servidores MCP externos definidos em ~/.config/mcptools/config.json ou em um arquivo JSON personalizado.",
+      "it": "Connettiti ai server MCP esterni definiti in ~/.config/mcptools/config.json o in un file JSON personalizzato.",
+      "ja": "~/.config/mcptools/config.json またはカスタム JSON ファイルで定義された外部 MCP サーバーに接続します。",
+      "ko": "~/.config/mcptools/config.json 또는 사용자 지정 JSON 파일에 정의된 외부 MCP 서버에 연결합니다.",
+      "cn": "连接到 ~/.config/mcptools/config.json 或自定义 JSON 文件中定义的外部 MCP 服务器。"
     }
   ]
 }

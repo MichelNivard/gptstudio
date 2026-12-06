@@ -8,6 +8,7 @@ gptstudio_chat(
   host = getOption("shiny.host", "127.0.0.1"),
   port = NULL,
   background = TRUE,
+  live_session = FALSE,
   ...
 )
 }
@@ -21,6 +22,12 @@ available port via \code{\link[httpuv:randomPort]{httpuv::randomPort()}}.}
 \item{background}{Logical. If \code{TRUE} (default), launches in a background R
 process so your R console stays free in both RStudio and Positron. Set
 \code{FALSE} to run in the foreground R process.}
+
+\item{live_session}{Logical. If \code{TRUE} (and \code{{mcptools}} is installed),
+starts an \code{mcptools::mcp_session()} in the current interactive R console
+before launching the background chat app so you can opt into \strong{Live R
+Console Session} in the Tools & Context drawer to inspect live objects or
+execute R code in your interactive session. Defaults to \code{FALSE}.}
 
 \item{...}{Additional arguments passed to \code{\link[=gptstudio_app]{gptstudio_app()}}.}
 }
@@ -39,6 +46,7 @@ duplicate processes.
 \examples{
 \dontrun{
 gptstudio_chat()
+gptstudio_chat(live_session = TRUE)
 gptstudio_stop_chat()
 }
 }
