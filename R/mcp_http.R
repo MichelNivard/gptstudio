@@ -442,33 +442,56 @@ http_mcp_call_tool <- function(client, tool_name, arguments = list()) {
   mcp_result_to_ellmer(resp)
 }
 
+as_mcp_json_string <- function(x) {
+  if (is.null(x)) {
+    return("")
+  }
+  if (is.character(x)) {
+    return(paste(x, collapse = "\n"))
+  }
+  as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null"))
+}
+
 mcp_result_to_ellmer <- function(response) {
   result <- response$result
   if (is.null(result$content) && is.null(result$structuredContent)) {
-    return(result)
+    return(as_mcp_json_string(result))
   }
   if (isTRUE(result$isError)) {
-    return(ellmer::ContentToolResult(error = mcp_blocks_to_text(result$content)))
-  }
-
-  blocks <- lapply(result$content %||% list(), mcp_block_to_ellmer)
-  if (!is.null(result$structuredContent)) {
-    if (length(blocks) == 0L) {
-      return(result$structuredContent)
+    err_txt <- mcp_blocks_to_text(result$content)
+    if (!nzchar(err_txt) && !is.null(result$structuredContent)) {
+      err_txt <- as_mcp_json_string(result$structuredContent)
     }
     return(ellmer::ContentToolResult(
-      value = result$structuredContent,
-      extra = list(content = blocks)
+      error = if (nzchar(err_txt)) err_txt else "MCP tool call failed."
     ))
   }
 
-  if (
-    length(result$content) > 0L &&
-      all(vapply(result$content, function(b) identical(b$type, "text"), logical(1)))
-  ) {
-    return(mcp_blocks_to_text(result$content))
+  raw_content <- result$content %||% list()
+  blocks <- lapply(raw_content, mcp_block_to_ellmer)
+  if (!is.null(result$structuredContent)) {
+    structured_json <- as_mcp_json_string(result$structuredContent)
+    is_image <- vapply(
+      raw_content,
+      function(b) identical(b$type, "image"),
+      logical(1)
+    )
+    if (any(is_image)) {
+      return(c(list(ellmer::ContentText(text = structured_json)), blocks[is_image]))
+    }
+    return(structured_json)
   }
 
+  if (
+    length(raw_content) > 0L &&
+      all(vapply(raw_content, function(b) identical(b$type, "text"), logical(1)))
+  ) {
+    return(mcp_blocks_to_text(raw_content))
+  }
+
+  if (length(blocks) == 0L) {
+    return("")
+  }
   if (length(blocks) == 1L) {
     return(blocks[[1L]])
   }

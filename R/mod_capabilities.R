@@ -1,10 +1,12 @@
 mod_capabilities_ui <- function(
   id,
   translator = create_translator(),
-  project_instructions = NULL
+  project_instructions = NULL,
+  saved_tools = default_tools_config()
 ) {
   ns <- shiny::NS(id)
   t_txt <- function(key) safe_translate_text(translator, key)
+  saved <- utils::modifyList(default_tools_config(), saved_tools %||% list())
 
   info_tip <- function(label_key, tip_key) {
     tip_text <- t_txt(tip_key)
@@ -51,7 +53,7 @@ mod_capabilities_ui <- function(
           "R Documentation & Vignettes",
           "Allow the assistant to look up installed R help pages and vignettes via {btw}."
         ),
-        value = FALSE,
+        value = isTRUE(saved$enable_docs),
         width = "100%"
       ),
       bslib::input_switch(
@@ -60,7 +62,7 @@ mod_capabilities_ui <- function(
           "Read Project Files",
           "Allow the assistant to list and read files in your working directory (read-only)."
         ),
-        value = FALSE,
+        value = isTRUE(saved$enable_files),
         width = "100%"
       ),
       bslib::input_switch(
@@ -69,7 +71,7 @@ mod_capabilities_ui <- function(
           "R Session & Installed Packages",
           "Allow the assistant to inspect R version, platform, and installed package versions."
         ),
-        value = FALSE,
+        value = isTRUE(saved$enable_sessioninfo),
         width = "100%"
       ),
       htmltools::h6(
@@ -86,7 +88,7 @@ mod_capabilities_ui <- function(
             "in your working directory via {btw}."
           )
         ),
-        value = FALSE,
+        value = isTRUE(saved$enable_files_write),
         width = "100%"
       ),
       bslib::input_switch(
@@ -98,7 +100,7 @@ mod_capabilities_ui <- function(
             "For your interactive IDE console, enable Live R Console or Positron MCP below."
           )
         ),
-        value = FALSE,
+        value = isTRUE(saved$enable_run_r),
         width = "100%"
       )
     )
@@ -139,7 +141,7 @@ mod_capabilities_ui <- function(
           "and inspect plots in your active Positron consoles."
         )
       ),
-      value = FALSE,
+      value = isTRUE(saved$enable_positron_mcp),
       width = "100%"
     ),
     shiny::conditionalPanel(
@@ -158,7 +160,7 @@ mod_capabilities_ui <- function(
         shiny::textAreaInput(
           inputId = ns("positron_mcp_input"),
           label = t_txt("Positron MCP connection details"),
-          value = "",
+          value = saved$positron_mcp_input %||% "",
           placeholder = paste(
             "export POSITRON_MCP_URL=http://127.0.0.1:.../mcp/...",
             "export POSITRON_MCP_TOKEN=...",
@@ -179,7 +181,7 @@ mod_capabilities_ui <- function(
             shiny::passwordInput(
               inputId = ns("positron_mcp_token"),
               label = NULL,
-              value = "",
+              value = saved$positron_mcp_token %||% "",
               placeholder = t_txt("Paste bearer token"),
               width = "100%"
             )
@@ -209,7 +211,7 @@ mod_capabilities_ui <- function(
             "to inspect live objects, read the active editor, and run R code in place."
           )
         ),
-        value = FALSE,
+        value = isTRUE(saved$enable_live_session),
         width = "100%"
       ),
       shiny::conditionalPanel(
@@ -226,7 +228,7 @@ mod_capabilities_ui <- function(
             "~/.config/mcptools/config.json or a custom JSON file."
           )
         ),
-        value = FALSE,
+        value = isTRUE(saved$enable_mcp),
         width = "100%"
       ),
       shiny::conditionalPanel(
@@ -235,7 +237,7 @@ mod_capabilities_ui <- function(
         shiny::textInput(
           inputId = ns("mcp_config"),
           label = t_txt("MCP config JSON path (optional)"),
-          value = "",
+          value = saved$mcp_config %||% "",
           placeholder = t_txt("Leave blank for default mcptools config"),
           width = "100%"
         )
@@ -275,57 +277,75 @@ mod_capabilities_ui <- function(
 mod_capabilities_server <- function(
   id,
   allow_tools = TRUE,
-  translator = create_translator()
+  translator = create_translator(),
+  mode = "local",
+  saved_tools = NULL
 ) {
   shiny::moduleServer(id, function(input, output, session) {
     t_txt <- function(key) safe_translate_text(translator, key)
 
+    init_tools <- if (isTRUE(allow_tools) && identical(mode, "local")) {
+      utils::modifyList(
+        default_tools_config(),
+        saved_tools %||% read_saved_tools_config(mode = "local")
+      )
+    } else {
+      default_tools_config()
+    }
+
     rv <- shiny::reactiveValues(
-      enable_docs = FALSE,
-      enable_files = FALSE,
-      enable_files_write = FALSE,
-      enable_run_r = FALSE,
-      enable_sessioninfo = FALSE,
-      enable_live_session = FALSE,
-      enable_positron_mcp = FALSE,
-      positron_mcp_input = "",
-      positron_mcp_token = "",
-      last_auto_positron_input = "",
+      enable_docs = isTRUE(init_tools$enable_docs),
+      enable_files = isTRUE(init_tools$enable_files),
+      enable_files_write = isTRUE(init_tools$enable_files_write),
+      enable_run_r = isTRUE(init_tools$enable_run_r),
+      enable_sessioninfo = isTRUE(init_tools$enable_sessioninfo),
+      enable_live_session = isTRUE(init_tools$enable_live_session),
+      enable_positron_mcp = isTRUE(init_tools$enable_positron_mcp),
+      positron_mcp_input = init_tools$positron_mcp_input %||% "",
+      positron_mcp_token = init_tools$positron_mcp_token %||% "",
+      last_auto_positron_input = trimws(init_tools$positron_mcp_input %||% ""),
       positron_connected_url = NULL,
       positron_using_env = FALSE,
-      enable_mcp = FALSE,
-      mcp_config = "",
+      enable_mcp = isTRUE(init_tools$enable_mcp),
+      mcp_config = init_tools$mcp_config %||% "",
       tools = list(),
       active_labels = character(),
       updated = 0L
     )
 
-    refresh_tools <- function(connect_positron = FALSE, auto_connect = FALSE) {
-      rv$enable_docs <- isTRUE(allow_tools) && isTRUE(input$enable_docs)
-      rv$enable_files <- isTRUE(allow_tools) && isTRUE(input$enable_files)
-      rv$enable_files_write <- isTRUE(allow_tools) && isTRUE(input$enable_files_write)
-      rv$enable_run_r <- isTRUE(allow_tools) && isTRUE(input$enable_run_r)
-      rv$enable_sessioninfo <- isTRUE(allow_tools) && isTRUE(input$enable_sessioninfo)
-      rv$enable_live_session <- isTRUE(allow_tools) && isTRUE(input$enable_live_session)
-      rv$enable_positron_mcp <- isTRUE(allow_tools) && isTRUE(input$enable_positron_mcp)
-      rv$enable_mcp <- isTRUE(allow_tools) && isTRUE(input$enable_mcp)
-      rv$mcp_config <- input$mcp_config %||% ""
+    refresh_tools <- function(
+      connect_positron = FALSE,
+      auto_connect = FALSE,
+      persist = TRUE,
+      from_saved = FALSE
+    ) {
+      if (!isTRUE(from_saved)) {
+        rv$enable_docs <- isTRUE(allow_tools) && isTRUE(input$enable_docs)
+        rv$enable_files <- isTRUE(allow_tools) && isTRUE(input$enable_files)
+        rv$enable_files_write <- isTRUE(allow_tools) && isTRUE(input$enable_files_write)
+        rv$enable_run_r <- isTRUE(allow_tools) && isTRUE(input$enable_run_r)
+        rv$enable_sessioninfo <- isTRUE(allow_tools) && isTRUE(input$enable_sessioninfo)
+        rv$enable_live_session <- isTRUE(allow_tools) && isTRUE(input$enable_live_session)
+        rv$enable_positron_mcp <- isTRUE(allow_tools) && isTRUE(input$enable_positron_mcp)
+        rv$enable_mcp <- isTRUE(allow_tools) && isTRUE(input$enable_mcp)
+        rv$mcp_config <- input$mcp_config %||% ""
 
-      if (isTRUE(connect_positron)) {
-        rv$positron_mcp_input <- input$positron_mcp_input %||% ""
-        rv$positron_mcp_token <- if (isTRUE(auto_connect)) {
-          ""
-        } else {
-          input$positron_mcp_token %||% ""
+        if (isTRUE(connect_positron)) {
+          rv$positron_mcp_input <- input$positron_mcp_input %||% ""
+          rv$positron_mcp_token <- if (isTRUE(auto_connect)) {
+            ""
+          } else {
+            input$positron_mcp_token %||% ""
+          }
+        } else if (
+          isTRUE(rv$enable_positron_mcp) &&
+            !nzchar(trimws(rv$positron_mcp_input)) &&
+            is_complete_positron_mcp_paste(input$positron_mcp_input)
+        ) {
+          rv$positron_mcp_input <- input$positron_mcp_input %||% ""
+          rv$positron_mcp_token <- ""
+          connect_positron <- TRUE
         }
-      } else if (
-        isTRUE(rv$enable_positron_mcp) &&
-          !nzchar(trimws(rv$positron_mcp_input)) &&
-          is_complete_positron_mcp_paste(input$positron_mcp_input)
-      ) {
-        rv$positron_mcp_input <- input$positron_mcp_input %||% ""
-        rv$positron_mcp_token <- ""
-        connect_positron <- TRUE
       }
 
       has_input <- nzchar(trimws(rv$positron_mcp_input))
@@ -436,7 +456,49 @@ mod_capabilities_server <- function(
         allow_tools = allow_tools
       )
 
+      if (isTRUE(persist) && isTRUE(allow_tools) && identical(mode, "local")) {
+        save_user_config(
+          tools = list(
+            enable_docs = rv$enable_docs,
+            enable_files = rv$enable_files,
+            enable_files_write = rv$enable_files_write,
+            enable_run_r = rv$enable_run_r,
+            enable_sessioninfo = rv$enable_sessioninfo,
+            enable_live_session = rv$enable_live_session,
+            enable_positron_mcp = rv$enable_positron_mcp,
+            positron_mcp_input = rv$positron_mcp_input,
+            positron_mcp_token = rv$positron_mcp_token,
+            enable_mcp = rv$enable_mcp,
+            mcp_config = rv$mcp_config
+          )
+        )
+      }
+
       rv$updated <- rv$updated + 1L
+    }
+
+    has_saved_active <- isTRUE(allow_tools) && any(c(
+      init_tools$enable_docs,
+      init_tools$enable_files,
+      init_tools$enable_files_write,
+      init_tools$enable_run_r,
+      init_tools$enable_sessioninfo,
+      init_tools$enable_live_session,
+      init_tools$enable_positron_mcp,
+      init_tools$enable_mcp
+    ))
+    if (isTRUE(has_saved_active)) {
+      shiny::observeEvent(
+        TRUE,
+        {
+          refresh_tools(
+            connect_positron = FALSE,
+            persist = FALSE,
+            from_saved = TRUE
+          )
+        },
+        once = TRUE
+      )
     }
 
     shiny::observe({

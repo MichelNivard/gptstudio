@@ -339,7 +339,8 @@ gptstudio_app_ui <- function(client_locked = FALSE,
           mod_capabilities_ui(
             id = "capabilities",
             translator = translator,
-            project_instructions = project_instructions
+            project_instructions = project_instructions,
+            saved_tools = read_saved_tools_config(mode = mode)
           )
         )
       )
@@ -532,7 +533,8 @@ gptstudio_app_server <- function(input,
     mod_capabilities_server(
       id = "capabilities",
       allow_tools = TRUE,
-      translator = translator
+      translator = translator,
+      mode = mode
     )
   } else {
     NULL
@@ -722,6 +724,9 @@ gptstudio_app_server <- function(input,
       )
 
       if (!is.null(new_client)) {
+        if (isTRUE(allow_tools) && !is.null(capabilities)) {
+          apply_tools_to_client(new_client, shiny::isolate(capabilities$tools))
+        }
         chat$set_client(new_client, sync = TRUE)
         if (identical(mode, "local")) {
           save_user_config(service = svc, model = mod)

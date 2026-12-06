@@ -9,6 +9,7 @@ save_user_config <- function(code_style = NULL,
                              read_docs = NULL,
                              audio_input = NULL,
                              use_project_instructions = NULL,
+                             tools = NULL,
                              ...) {
   existing <- read_user_config_file()
 
@@ -19,11 +20,12 @@ save_user_config <- function(code_style = NULL,
     language = language,
     service = if (!is.null(service)) normalize_service_name(service) else NULL,
     model = model,
-    custom_prompt = if (is.null(custom_prompt)) "" else custom_prompt,
+    custom_prompt = custom_prompt,
     stream = stream,
     read_docs = read_docs,
     audio_input = audio_input,
-    use_project_instructions = use_project_instructions
+    use_project_instructions = use_project_instructions,
+    tools = tools
   )
 
   extra <- list(...)
@@ -92,8 +94,59 @@ read_user_config_file <- function() {
 }
 
 write_user_config_file <- function(config) {
-  yaml::write_yaml(config, user_config_file())
+  path <- user_config_file()
+  yaml::write_yaml(config, path)
+  rlang::try_fetch(Sys.chmod(path, mode = "0600"), error = function(cnd) NULL)
   invisible(config)
+}
+
+default_tools_config <- function() {
+  list(
+    enable_docs = FALSE,
+    enable_files = FALSE,
+    enable_files_write = FALSE,
+    enable_run_r = FALSE,
+    enable_sessioninfo = FALSE,
+    enable_live_session = FALSE,
+    enable_positron_mcp = FALSE,
+    positron_mcp_input = "",
+    positron_mcp_token = "",
+    enable_mcp = FALSE,
+    mcp_config = ""
+  )
+}
+
+read_saved_tools_config <- function(mode = "local") {
+  defaults <- default_tools_config()
+  if (!identical(mode, "local")) {
+    return(defaults)
+  }
+  saved <- read_user_config_file()$tools
+  if (!is.list(saved)) {
+    return(defaults)
+  }
+
+  bool_keys <- c(
+    "enable_docs",
+    "enable_files",
+    "enable_files_write",
+    "enable_run_r",
+    "enable_sessioninfo",
+    "enable_live_session",
+    "enable_positron_mcp",
+    "enable_mcp"
+  )
+  for (k in bool_keys) {
+    defaults[[k]] <- isTRUE(saved[[k]])
+  }
+
+  char_keys <- c("positron_mcp_input", "positron_mcp_token", "mcp_config")
+  for (k in char_keys) {
+    val <- as.character(saved[[k]] %||% "")
+    defaults[[k]] <- if (length(val) == 0L || is.na(val[[1L]])) "" else val[[1L]]
+  }
+
+  defaults
 }
 
 set_user_options <- function(config) {

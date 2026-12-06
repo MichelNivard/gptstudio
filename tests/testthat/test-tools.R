@@ -370,6 +370,7 @@ test_that("active_capability_labels() reflects all enabled capabilities cleanly"
 
 test_that("mod_capabilities_server() starts privacy-off and toggles tools reactively", {
   withr::local_envvar(POSITRON_MCP_URL = "", POSITRON_MCP_TOKEN = "")
+  withr::local_options(gptstudio.config_dir = withr::local_tempdir())
 
   local_mocked_bindings(
     fetch_btw_tools = function(groups) as.list(paste0("btw_", groups)),
@@ -427,50 +428,53 @@ test_that("mod_capabilities_server() auto-connects on pasted export snippet and 
   )
 
   # 1. Pasting export POSITRON_MCP_URL / POSITRON_MCP_TOKEN auto-connects without button click
-  withr::with_envvar(
-    c(POSITRON_MCP_URL = "", POSITRON_MCP_TOKEN = ""),
-    shiny::testServer(
-      mod_capabilities_server,
-      args = list(allow_tools = TRUE, translator = create_translator("en")),
-      {
-        session$setInputs(
-          enable_docs = FALSE,
-          enable_files = FALSE,
-          enable_files_write = FALSE,
-          enable_run_r = FALSE,
-          enable_sessioninfo = FALSE,
-          enable_live_session = FALSE,
-          enable_positron_mcp = FALSE,
-          positron_mcp_input = "",
-          positron_mcp_token = "",
-          enable_mcp = FALSE,
-          mcp_config = ""
-        )
-
-        session$setInputs(enable_positron_mcp = TRUE)
-        expect_equal(session$returned$active_labels, character())
-
-        session$setInputs(
-          positron_mcp_input = paste(
-            "export POSITRON_MCP_URL=http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs",
-            "export POSITRON_MCP_TOKEN=pasted-secret",
-            sep = "\n"
+  withr::with_options(
+    list(gptstudio.config_dir = withr::local_tempdir()),
+    withr::with_envvar(
+      c(POSITRON_MCP_URL = "", POSITRON_MCP_TOKEN = ""),
+      shiny::testServer(
+        mod_capabilities_server,
+        args = list(allow_tools = TRUE, translator = create_translator("en")),
+        {
+          session$setInputs(
+            enable_docs = FALSE,
+            enable_files = FALSE,
+            enable_files_write = FALSE,
+            enable_run_r = FALSE,
+            enable_sessioninfo = FALSE,
+            enable_live_session = FALSE,
+            enable_positron_mcp = FALSE,
+            positron_mcp_input = "",
+            positron_mcp_token = "",
+            enable_mcp = FALSE,
+            mcp_config = ""
           )
-        )
-        expect_equal(session$returned$active_labels, "Positron MCP")
-        expect_equal(session$returned$tools, list("mcp_positron"))
-        expect_equal(
-          session$returned$positron_connected_url,
-          "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs"
-        )
-        status_html <- as.character(output$positron_mcp_status$html)
-        expect_true(grepl("Connected to Positron MCP", status_html, fixed = TRUE))
-        expect_true(grepl(
-          "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs",
-          status_html,
-          fixed = TRUE
-        ))
-      }
+
+          session$setInputs(enable_positron_mcp = TRUE)
+          expect_equal(session$returned$active_labels, character())
+
+          session$setInputs(
+            positron_mcp_input = paste(
+              "export POSITRON_MCP_URL=http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs",
+              "export POSITRON_MCP_TOKEN=pasted-secret",
+              sep = "\n"
+            )
+          )
+          expect_equal(session$returned$active_labels, "Positron MCP")
+          expect_equal(session$returned$tools, list("mcp_positron"))
+          expect_equal(
+            session$returned$positron_connected_url,
+            "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs"
+          )
+          status_html <- as.character(output$positron_mcp_status$html)
+          expect_true(grepl("Connected to Positron MCP", status_html, fixed = TRUE))
+          expect_true(grepl(
+            "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs",
+            status_html,
+            fixed = TRUE
+          ))
+        }
+      )
     )
   )
 
@@ -478,44 +482,47 @@ test_that("mod_capabilities_server() auto-connects on pasted export snippet and 
   expect_equal(seen_http[[1L]]$headers$Authorization, "Bearer pasted-secret")
 
   # 2. Env vars start off by default, then connect immediately when toggled ON
-  withr::with_envvar(
-    c(
-      POSITRON_MCP_URL = "http://127.0.0.1:65055/mcp/w/env-ws",
-      POSITRON_MCP_TOKEN = "env-secret"
-    ),
-    shiny::testServer(
-      mod_capabilities_server,
-      args = list(allow_tools = TRUE, translator = create_translator("en")),
-      {
-        expect_equal(session$returned$tools, list())
-        expect_equal(session$returned$active_labels, character())
+  withr::with_options(
+    list(gptstudio.config_dir = withr::local_tempdir()),
+    withr::with_envvar(
+      c(
+        POSITRON_MCP_URL = "http://127.0.0.1:65055/mcp/w/env-ws",
+        POSITRON_MCP_TOKEN = "env-secret"
+      ),
+      shiny::testServer(
+        mod_capabilities_server,
+        args = list(allow_tools = TRUE, translator = create_translator("en")),
+        {
+          expect_equal(session$returned$tools, list())
+          expect_equal(session$returned$active_labels, character())
 
-        session$setInputs(
-          enable_docs = FALSE,
-          enable_files = FALSE,
-          enable_files_write = FALSE,
-          enable_run_r = FALSE,
-          enable_sessioninfo = FALSE,
-          enable_live_session = FALSE,
-          enable_positron_mcp = FALSE,
-          positron_mcp_input = "",
-          positron_mcp_token = "",
-          enable_mcp = FALSE,
-          mcp_config = ""
-        )
+          session$setInputs(
+            enable_docs = FALSE,
+            enable_files = FALSE,
+            enable_files_write = FALSE,
+            enable_run_r = FALSE,
+            enable_sessioninfo = FALSE,
+            enable_live_session = FALSE,
+            enable_positron_mcp = FALSE,
+            positron_mcp_input = "",
+            positron_mcp_token = "",
+            enable_mcp = FALSE,
+            mcp_config = ""
+          )
 
-        session$setInputs(enable_positron_mcp = TRUE)
-        expect_equal(session$returned$active_labels, "Positron MCP")
-        expect_equal(session$returned$tools, list("mcp_positron"))
-        expect_true(session$returned$positron_using_env)
-        expect_equal(
-          session$returned$positron_connected_url,
-          "http://127.0.0.1:65055/mcp/w/env-ws"
-        )
-        status_html <- as.character(output$positron_mcp_status$html)
-        expect_true(grepl("Using POSITRON_MCP_URL from environment", status_html, fixed = TRUE))
-        expect_true(grepl("http://127.0.0.1:65055/mcp/w/env-ws", status_html, fixed = TRUE))
-      }
+          session$setInputs(enable_positron_mcp = TRUE)
+          expect_equal(session$returned$active_labels, "Positron MCP")
+          expect_equal(session$returned$tools, list("mcp_positron"))
+          expect_true(session$returned$positron_using_env)
+          expect_equal(
+            session$returned$positron_connected_url,
+            "http://127.0.0.1:65055/mcp/w/env-ws"
+          )
+          status_html <- as.character(output$positron_mcp_status$html)
+          expect_true(grepl("Using POSITRON_MCP_URL from environment", status_html, fixed = TRUE))
+          expect_true(grepl("http://127.0.0.1:65055/mcp/w/env-ws", status_html, fixed = TRUE))
+        }
+      )
     )
   )
 
@@ -775,4 +782,202 @@ test_that("mcp_tool_to_ellmer() unwraps nullable schemas into native ellmer type
   expect_s3_class(props$opts@properties$timeout, "ellmer::TypeBasic")
   expect_false(props$opts@properties$timeout@required)
   expect_equal(props$opts@properties$timeout@type, "integer")
+})
+
+test_that("mcp_tool_to_ellmer() avoids raw TypeJsonSchema on empty items and untyped props", {
+  tool_def <- list(
+    name = "run_positron_command",
+    description = "Run a Positron command",
+    inputSchema = list(
+      type = "object",
+      properties = list(
+        command = list(type = "string"),
+        args = list(type = "array", items = list()),
+        blank = list(),
+        any_val = list(description = "Any"),
+        multi = list(anyOf = list(list(type = "string"), list(type = "number"))),
+        empty_obj = list(type = "object", properties = list())
+      ),
+      required = list("command")
+    )
+  )
+
+  tool <- mcp_tool_to_ellmer(tool_def, client = new.env(parent = emptyenv()))
+  props <- tool@arguments@properties
+
+  expect_s3_class(props$args, "ellmer::TypeArray")
+  expect_s3_class(props$args@items, "ellmer::TypeBasic")
+  expect_equal(props$args@items@type, "string")
+
+  expect_s3_class(props$blank, "ellmer::TypeBasic")
+  expect_equal(props$blank@type, "string")
+
+  expect_s3_class(props$any_val, "ellmer::TypeBasic")
+  expect_equal(props$any_val@type, "string")
+  expect_equal(props$any_val@description, "Any")
+
+  expect_s3_class(props$multi, "ellmer::TypeBasic")
+  expect_equal(props$multi@type, "string")
+
+  expect_s3_class(props$empty_obj, "ellmer::TypeObject")
+})
+
+test_that("mcp_result_to_ellmer() always returns string-safe outputs for providers", {
+  # structuredContent without content blocks -> scalar JSON string
+  res_struct_only <- mcp_result_to_ellmer(list(
+    result = list(structuredContent = list(stdout = "hi", exit_code = 0L))
+  ))
+  expect_type(res_struct_only, "character")
+  expect_length(res_struct_only, 1L)
+  expect_equal(jsonlite::fromJSON(res_struct_only), list(stdout = "hi", exit_code = 0L))
+
+  # structuredContent with text content blocks -> scalar JSON string (no S7 extra)
+  res_struct_text <- mcp_result_to_ellmer(list(
+    result = list(
+      content = list(list(type = "text", text = "hi")),
+      structuredContent = list(stdout = "hi", exit_code = 0L)
+    )
+  ))
+  expect_type(res_struct_text, "character")
+  expect_length(res_struct_text, 1L)
+  expect_equal(jsonlite::fromJSON(res_struct_text), list(stdout = "hi", exit_code = 0L))
+
+  # structuredContent with image content block -> list(ContentText, ContentImageInline)
+  res_struct_img <- mcp_result_to_ellmer(list(
+    result = list(
+      content = list(
+        list(type = "text", text = "plot ready"),
+        list(type = "image", mimeType = "image/png", data = "iVBORw0KGgo=")
+      ),
+      structuredContent = list(plotted = TRUE)
+    )
+  ))
+  expect_type(res_struct_img, "list")
+  expect_length(res_struct_img, 2L)
+  expect_true(inherits(res_struct_img[[1L]], "ellmer::ContentText"))
+  expect_true(inherits(res_struct_img[[2L]], "ellmer::ContentImageInline"))
+  expect_equal(res_struct_img[[2L]]@data, "iVBORw0KGgo=")
+
+  # Bare result without content/structuredContent -> scalar JSON string
+  res_bare <- mcp_result_to_ellmer(list(result = list(ok = TRUE)))
+  expect_type(res_bare, "character")
+  expect_length(res_bare, 1L)
+  expect_equal(jsonlite::fromJSON(res_bare), list(ok = TRUE))
+
+  # isError = TRUE -> ContentToolResult with non-empty @error string
+  res_err <- mcp_result_to_ellmer(list(
+    result = list(isError = TRUE, structuredContent = list(message = "boom"))
+  ))
+  expect_true(inherits(res_err, "ellmer::ContentToolResult"))
+  expect_type(res_err@error, "character")
+  expect_true(grepl("boom", res_err@error, fixed = TRUE))
+
+  # Round-trip serialization matching shinychat::FileConversationStore$put()
+  req <- ellmer::ContentToolRequest(
+    id = "call_1",
+    name = "evaluate_code",
+    arguments = list(code = "1+1")
+  )
+  for (val in list(res_struct_only, res_struct_text, res_struct_img, res_bare, res_err)) {
+    ctr <- if (inherits(val, "ellmer::ContentToolResult")) {
+      ellmer::ContentToolResult(error = val@error, request = req)
+    } else {
+      ellmer::ContentToolResult(value = val, request = req)
+    }
+    rec <- ellmer::contents_record(ellmer::UserTurn(list(ctr)))
+    expect_no_error(jsonlite::serializeJSON(rec, digits = 17))
+  }
+})
+
+test_that("mod_capabilities_server() persists and restores tools only in local mode", {
+  tmp_dir <- withr::local_tempdir()
+  withr::local_options(gptstudio.config_dir = tmp_dir)
+  withr::local_envvar(POSITRON_MCP_URL = "", POSITRON_MCP_TOKEN = "")
+
+  seen_http <- list()
+  local_mocked_bindings(
+    fetch_btw_tools = function(groups) as.list(paste0("btw_", groups)),
+    fetch_http_mcp_tools = function(url, headers = list(), timeout = 60) {
+      seen_http[[length(seen_http) + 1L]] <<- list(url = url, headers = headers)
+      list("mcp_positron")
+    }
+  )
+
+  # Hosted mode never writes config.yml
+  shiny::testServer(
+    mod_capabilities_server,
+    args = list(allow_tools = TRUE, mode = "hosted", translator = create_translator("en")),
+    {
+      session$setInputs(
+        enable_docs = FALSE,
+        enable_files = FALSE,
+        enable_files_write = FALSE,
+        enable_run_r = FALSE,
+        enable_sessioninfo = FALSE,
+        enable_live_session = FALSE,
+        enable_positron_mcp = FALSE,
+        positron_mcp_input = "",
+        positron_mcp_token = "",
+        enable_mcp = FALSE,
+        mcp_config = ""
+      )
+      session$setInputs(enable_docs = TRUE)
+      expect_equal(session$returned$active_labels, "R Docs")
+      expect_false(file.exists(file.path(tmp_dir, "config.yml")))
+    }
+  )
+
+  # Local mode persists enabled tools and Positron MCP snippet to config.yml
+  shiny::testServer(
+    mod_capabilities_server,
+    args = list(allow_tools = TRUE, mode = "local", translator = create_translator("en")),
+    {
+      session$setInputs(
+        enable_docs = FALSE,
+        enable_files = FALSE,
+        enable_files_write = FALSE,
+        enable_run_r = FALSE,
+        enable_sessioninfo = FALSE,
+        enable_live_session = FALSE,
+        enable_positron_mcp = FALSE,
+        positron_mcp_input = "",
+        positron_mcp_token = "",
+        enable_mcp = FALSE,
+        mcp_config = ""
+      )
+
+      session$setInputs(enable_docs = TRUE, enable_positron_mcp = TRUE)
+      session$setInputs(
+        positron_mcp_input = paste(
+          "export POSITRON_MCP_URL=http://127.0.0.1:65055/mcp/w/saved-ws",
+          "export POSITRON_MCP_TOKEN=saved-secret",
+          sep = "\n"
+        )
+      )
+      expect_equal(session$returned$active_labels, c("R Docs", "Positron MCP"))
+    }
+  )
+
+  saved <- read_saved_tools_config(mode = "local")
+  expect_true(saved$enable_docs)
+  expect_true(saved$enable_positron_mcp)
+  expect_true(grepl("saved-secret", saved$positron_mcp_input, fixed = TRUE))
+
+  # New session in local mode automatically restores and reconnects saved tools
+  shiny::testServer(
+    mod_capabilities_server,
+    args = list(allow_tools = TRUE, mode = "local", translator = create_translator("en")),
+    {
+      session$flushReact()
+      expect_equal(session$returned$active_labels, c("R Docs", "Positron MCP"))
+      expect_equal(session$returned$tools, list("btw_docs", "mcp_positron"))
+      expect_equal(
+        session$returned$positron_connected_url,
+        "http://127.0.0.1:65055/mcp/w/saved-ws"
+      )
+    }
+  )
+
+  expect_length(seen_http, 2L)
+  expect_equal(seen_http[[2L]]$headers$Authorization, "Bearer saved-secret")
 })
