@@ -14,32 +14,31 @@ knitr::opts_chunk$set(
 )
 ```
 
-### Creating an Perplexity Account
+## Creating a Perplexity API Key
 
-- Go to the [Perplexity website](https://www.perplexity.ai/) and sign up.
-- Verify your account as instructed.
+1. Go to the [Perplexity website](https://www.perplexity.ai/) and sign in or create an account.
+2. Follow the [Perplexity API documentation](https://docs.perplexity.ai/) to generate an API key.
 
-### Creating an Perplexity API Key
+## Setting the Perplexity API Key in `.Renviron`
 
-- Log into your Perplexity account and navigate to the [API documentation](https://docs.perplexity.ai/).
-- Create an API key following their guidelines. Check Perplexity's API documentation for more details.
-
-### Setting the Perplexity API Key in .Renviron
-
-To modify the `.Renviron` file:
+Open your `.Renviron` file:
 
 ```{r}
 #| eval: false
-require(usethis)
-edit_r_environ()
+usethis::edit_r_environ()
 ```
 
-For a persistent setting, add the following line to `.Renviron`, replacing `"<APIKEY>"` with your actual Perplexity API key:
+Add `PERPLEXITY_API_KEY`, replacing `"<APIKEY>"` with your actual key:
 
 ```bash
 PERPLEXITY_API_KEY="<APIKEY>"
 ```
 
-Save the file and restart your R session for the changes to take effect.
+Save `.Renviron`, restart your R session, and verify your setup:
 
-**Caution:** Ensure `.Renviron` is not exposed if using version control systems.
+```{r}
+#| eval: false
+gptstudio::gptstudio_sitrep()
+```
+
+**Caution:** Ensure `.Renviron` is never committed to version control.

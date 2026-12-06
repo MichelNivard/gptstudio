@@ -12,16 +12,16 @@ navbar:
       text: Addins
       menu:
       - text: Chat
-        href: articles/chat.html
+        href: articles/no-build/chat.html
       - text: Chat in Source
-        href: articles/chat-in-source.html
+        href: articles/no-build/chat-in-source.html
     services:
       text: Services
       menu:
       - text: OpenAI
         href: articles/openai.html
       - text: Ollama for Local Models
-        href: articles/ollama.html
+        href: articles/no-build/ollama.html
       - text: HuggingFace
         href: articles/huggingface.html
       - text: Anthropic
