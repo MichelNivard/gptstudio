@@ -12,122 +12,135 @@ status](https://www.r-pkg.org/badges/version/gptstudio)](https://CRAN.R-project.
 [![R-CMD-check](https://github.com/MichelNivard/gptstudio/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/MichelNivard/gptstudio/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-`gptstudio` is an open-source, pure-R chat application and IDE addin
-suite built on **`{ellmer}`** and **`{shinychat}`**. It runs in
-**Positron**, **RStudio**, plain browser sessions, and hosted **Posit
-Connect / Shiny Server** deployments.
+`gptstudio` brings a friendly AI chat app into your R workflow. Built on
+[`{ellmer}`](https://ellmer.tidyverse.org/) and
+[`{shinychat}`](https://posit-dev.github.io/shinychat/), it runs in
+RStudio, Positron, a plain browser, or deployed as a Shiny app for a
+team or classroom.
 
-> **Looking for an everyday AI assistant in RStudio or Positron?**
-> Consider trying **[Posit Assistant](https://assistant.posit.co/)**
-> first! Posit Assistant is built natively into Positron and RStudio
-> with inline Next Edit Suggestions, Plan Mode, zero-setup live R and
-> Python console/data/plot context, Zero Data Retention agreements, and
-> broad provider support (including Posit AI Pass, BYOK cloud/enterprise
-> providers, and local Ollama/LM Studio models).
+<figure>
+<img src="man/figures/readme-chat-demo.gif"
+alt="Asking gptstudio about the difference between the base R and magrittr pipes. The reply streams into the main chat pane with a short comparison and an R code example." />
+<figcaption aria-hidden="true">Asking gptstudio about the difference
+between the base R and magrittr pipes. The reply streams into the main
+chat pane with a short comparison and an R code example.</figcaption>
+</figure>
 
-## When `gptstudio` Shines
+> **Looking for an everyday AI assistant in RStudio or Positron?** Check
+> out **[Posit Assistant](https://assistant.posit.co/)** first. It lives
+> directly inside Positron and RStudio with inline code suggestions,
+> live workspace context, and broad provider support—for day-to-day solo
+> coding in your IDE, it is usually the smoothest place to start.
 
-`gptstudio` remains a great fit—and complements Posit Assistant—when you
-want capabilities specific to an R/Shiny package:
+## Where `gptstudio` fits best
 
-- **Deployable Multi-User Shiny App
-  (`gptstudio_app(mode = "hosted")`):** Publish a governed internal chat
-  app to **Posit Connect** or **Shiny Server** for teammates, analysts,
-  or students who don’t live inside an IDE—with `session$user`-scoped
-  history, admin-curated `allowed_models`, and `on_turn` audit/logging
-  hooks.
-- **One-Line UI for Custom `{ellmer}` Clients
-  (`gptstudio_app(client = ...)`):** Pass any pre-configured
-  `ellmer::Chat` object (custom R tools, `{ragnar}` RAG stores, domain
-  system prompts, or internal auth) and immediately get a full chat
-  interface.
-- **9-Language Localized UI (`shiny.i18n`):** Switch the interface live
-  across English, Spanish, French, German, Portuguese, Italian,
-  Japanese, Korean, and Chinese—handy for international classrooms and
-  workshops.
-- **Built-In Voice Input:** Dictate prompts directly inside the chat
-  composer microphone button with live recording controls and editable
-  OpenAI transcription.
-- **Teaching & Learning Presets:** Beginner-friendly *Task / Tidyverse
-  vs. Base R / Skill* personas paired with a live **Active system
-  prompt** inspector so learners and instructors can see the exact
-  prompt sent to the model.
-- **Zero IDE-Version or License Requirements:** A lean CRAN package
-  (`R >= 4.1`) that works in older RStudio versions, RStudio Server Open
-  Source, Positron, or a standalone browser, plus quick in-source
-  editing addins (*Chat in Source*, *Comment Your Code*, *Spelling &
-  Grammar*).
+Because `gptstudio` is a regular R and Shiny package, it shines in a few
+places an IDE-only assistant does not cover:
 
-## Highlights
+- **Share a chat app with your team or class.** Deploy
+  `gptstudio_app(mode = "hosted")` to Posit Connect or Shiny Server so
+  colleagues or students can chat in a browser—with per-user history, an
+  allowlist of approved models, and an optional `on_turn` hook for usage
+  logging.
+- **Put a UI on any `{ellmer}` client.** Already have a custom
+  `ellmer::Chat` with your own tools, prompts, or `{ragnar}` knowledge
+  store? Pass it to `gptstudio_app(client = my_chat)` to get a full chat
+  interface in one line.
+- **Teach and learn R in 9 languages.** Switch the interface live across
+  English, Spanish, French, German, Portuguese, Italian, Japanese,
+  Korean, and Chinese, pick beginner-friendly R style and skill presets,
+  and inspect the exact system prompt sent to the model.
+- **Keep working anywhere R runs.** Use it in older RStudio installs,
+  Positron, or a standalone browser, dictate prompts with the inline
+  microphone button, or run quick in-source editing addins (*Chat in
+  Source*, *Comment Your Code*, *Spelling and Grammar*).
 
-- **Built on `{ellmer}` & `{shinychat}` (`>= 0.5.0`):** Stateful
-  conversations, native `{shinychat}` conversation history
-  (`FileConversationStore`), non-blocking async streaming with
-  stop/cancel, collapsible reasoning panels, offline syntax
-  highlighting, and image/PDF/text attachments.
-- **Non-Blocking IDE Launcher:** `gptstudio_chat()` launches in a
-  background R process (`callr::r_bg()` + `httpuv::randomPort()`) so
-  your R console stays free in both Positron and RStudio, and stops
-  cleanly with `gptstudio_stop_chat()`.
-- **Multi-Provider & Hot-Swappable:** Auto-detects 17 `{ellmer}`
-  backends (OpenAI, Anthropic/Claude, Google Gemini, Azure OpenAI, AWS
-  Bedrock, Databricks, Ollama, GitHub Models, Groq, Mistral, OpenRouter,
-  Perplexity, Hugging Face, Snowflake, Cohere, and OpenAI-compatible
-  gateways), discovers models dynamically via `ellmer::models_*()`, and
-  switches models mid-conversation without losing turns.
-- **Privacy-First Opt-In Tools (`{btw}` & `{mcptools}`):** All tools
-  start **off** by default. Opt in via the **Tools & Context** drawer
-  for read-only R docs, project file reading, and session info
-  (`{btw}`), explicit opt-in file editing and background R execution
-  (`{btw}`), a **Live R Console Session** bridge
-  (`gptstudio_chat(live_session = TRUE)` / `mcptools::mcp_session()`),
-  **Positron MCP** quick-connect, or external MCP servers. Automatically
-  detects project `btw.md` or `AGENTS.md` instructions in local mode.
+## What the chat app can do
 
-## Installation
+### Switch providers and models mid-conversation
+
+`gptstudio` spots API keys you already have in `.Renviron` (across 17
+`{ellmer}` providers, including OpenAI, Anthropic, Google Gemini, Azure
+OpenAI, AWS Bedrock, Databricks, and local
+[Ollama](https://ollama.com/)) and lists available models automatically.
+Click the model pill in the footer to change providers or models without
+losing your conversation.
+
+<figure>
+<img src="man/figures/readme-chat-model.gif"
+alt="Clicking the model pill in the footer opens the Model drawer. Choosing gpt-4.1 switches the active model and updates the footer pill without clearing the chat." />
+<figcaption aria-hidden="true">Clicking the model pill in the footer
+opens the Model drawer. Choosing gpt-4.1 switches the active model and
+updates the footer pill without clearing the chat.</figcaption>
+</figure>
+
+### Turn on R tools, file editing, code execution, and MCP only when you want them
+
+Every tool starts off for privacy. When you want the model to see more
+of your project, open the **Tools** drawer to opt in:
+
+- **Read-only `{btw}` tools** for R help pages, project files, and
+  session info.
+- **Write and execution `{btw}` tools** to edit project files or run R
+  code (with inline plots) in `gptstudio`’s background R session.
+- **Live console and MCP (`{mcptools}`)** to bridge into your
+  interactive RStudio or Positron R console
+  (`gptstudio_chat(live_session = TRUE)`), connect to Positron’s
+  built-in MCP server, or attach external MCP servers.
+
+In local mode, `gptstudio` also picks up project instructions from
+`btw.md` or `AGENTS.md` automatically.
+
+<figure>
+<img src="man/figures/readme-chat-tools.png"
+alt="The Tools &amp; Context drawer in gptstudio. Switches for read-only Local R Tools, Write &amp; Execute tools, and Live IDE Console &amp; MCP (Positron MCP, Live R Console Session, and External MCP Servers) all start off." />
+<figcaption aria-hidden="true">The Tools &amp; Context drawer in
+gptstudio. Switches for read-only Local R Tools, Write &amp; Execute
+tools, and Live IDE Console &amp; MCP (Positron MCP, Live R Console
+Session, and External MCP Servers) all start off.</figcaption>
+</figure>
+
+## Getting started
+
+Install `gptstudio` from CRAN (or the development version from GitHub):
 
 ``` r
 install.packages("gptstudio")
 
-# Or install the development version:
+# Development version:
 # pak::pak("MichelNivard/gptstudio")
 ```
 
-Optional capabilities for local R tools, live console bridging, and MCP
-servers:
+If you plan to use local R tools, live console bridging, or MCP servers,
+install `{btw}` and `{mcptools}` as well:
 
 ``` r
 install.packages(c("btw", "mcptools"))
 ```
 
-## Quick Start
-
-1.  Set an API key in `~/.Renviron` (for example `OPENAI_API_KEY`,
-    `ANTHROPIC_API_KEY`, or `GOOGLE_API_KEY`) or run local models with
-    [Ollama](https://ollama.com/).
-2.  Run a zero-cost diagnostic check:
+Add an API key to `~/.Renviron` (such as `OPENAI_API_KEY`,
+`ANTHROPIC_API_KEY`, or `GOOGLE_API_KEY`), or start
+[Ollama](https://ollama.com/) locally. Then check your setup and launch
+the chat app:
 
 ``` r
 gptstudio::gptstudio_sitrep()
-```
-
-3.  Launch the chat app (in Positron, RStudio, or terminal R):
-
-``` r
 gptstudio::gptstudio_chat()
-
-# Optional: also start a live R console bridge (requires {mcptools})
-gptstudio::gptstudio_chat(live_session = TRUE)
-
-# Stop the background server anytime:
-gptstudio::gptstudio_stop_chat()
 ```
 
-4.  Host a governed chat app on Posit Connect / Shiny Server or wrap a
-    custom `{ellmer}` client:
+`gptstudio_chat()` starts the app in a background R process so your
+console stays free. Pass `live_session = TRUE` to bridge your
+interactive R console, and call `gptstudio::gptstudio_stop_chat()`
+whenever you want to shut the server down.
+
+## Hosting for a team or wrapping a custom chat
+
+To publish a governed chat app on Posit Connect or Shiny Server, or put
+a chat UI on a custom `{ellmer}` client, pass your configuration
+straight to `gptstudio_app()`:
 
 ``` r
-# Curated enterprise deployment
+# Hosted app with a curated model list
 gptstudio::gptstudio_app(
   mode = "hosted",
   allowed_models = list(
@@ -136,20 +149,19 @@ gptstudio::gptstudio_app(
   )
 )
 
-# Locked to a pre-configured ellmer::Chat object
+# Turnkey UI around a pre-configured ellmer::Chat client
 gptstudio::gptstudio_app(
   client = ellmer::chat_anthropic(model = "claude-sonnet-4-5")
 )
 ```
 
-## Privacy Notice
+## Privacy
 
-When you send a prompt, highlight text in an in-source addin, or attach
-a file, that content is sent to your selected AI provider according to
-that provider’s terms and privacy policy. **No R environment objects,
-files, code execution, or MCP tools are shared unless you explicitly opt
-in** through the Tools & Context drawer (or run locally with a project
-`btw.md` / `AGENTS.md` file).
+Prompts, attached files, and text you highlight for in-source addins are
+sent to whichever AI provider you choose under that provider’s terms.
+`gptstudio` never shares your R objects, project files, code execution,
+or MCP tools unless you turn them on in the Tools drawer (or keep a
+`btw.md` / `AGENTS.md` file in your local project).
 
 ## Code of Conduct
 

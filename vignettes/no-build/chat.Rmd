@@ -63,10 +63,10 @@ Click the tools icon in the top-right toolbar to open the **Tools** tab. **Every
 - **Write & Execute `{btw}` tools:** Explicit opt-in switches for **Edit & Write Project Files** (`edit`, `replace`, `patch`, `write`) and **Run R Code (Background R)** (executes R code and renders plots inline inside `gptstudio`'s background R session).
 - **Live IDE Console & MCP** ([`{mcptools}`](https://posit-dev.github.io/mcptools/)):
   - **Live R Console Session:** Launch with `gptstudio::gptstudio_chat(live_session = TRUE)` (or run `mcptools::mcp_session()` in RStudio/Positron) to bridge directly into your interactive R console—inspect live objects, read the active editor, and run R code in place.
-  - **Positron MCP:** Paste the URL/token or connection JSON from Positron's Command Palette (`Positron MCP: Show Connected Agents -> Copy Connection Details`) to run R or Python code and inspect plots directly in your active Positron consoles.
+  - **Positron MCP:** Paste the `export POSITRON_MCP_URL=...` / `export POSITRON_MCP_TOKEN=...` details directly from Positron's Command Palette (`Positron MCP: Show Connected Agents -> Copy Connection Details`)—or enable the switch when `POSITRON_MCP_URL` is already detected in your environment—to run R or Python code and inspect plots in your active Positron consoles.
   - **External MCP Servers:** Connect to any MCP servers configured in `~/.config/mcptools/config.json` or a custom JSON file.
 
-![The Tools & Context drawer. Switches for R Documentation & Vignettes, Project Files, and R Session & Installed Packages sit under Local R Tools, and a switch for MCP Servers & Live IDE Session sits under Model Context Protocol. All are off.](figures/chat-tools.png){width=700px}
+![The Tools & Context drawer. Switches for read-only Local R Tools, Write & Execute tools (Edit & Write Project Files and Run R Code), and Live IDE Console & MCP (Positron MCP, Live R Console Session, and External MCP Servers) all start off.](figures/chat-tools.png){width=700px}
 
 ## Hosting on Posit Connect or Shiny Server
 
