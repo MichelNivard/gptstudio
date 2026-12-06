@@ -1,8 +1,8 @@
 # Get IDE Theme Information
 
-Retrieves the current RStudio IDE theme information including whether it
-is a dark theme, and the background and foreground colors in hexadecimal
-format.
+Retrieves the current RStudio or Positron IDE theme information
+including whether it is a dark theme and the background and foreground
+colors in hexadecimal format.
 
 ## Usage
 
@@ -12,23 +12,8 @@ get_ide_theme_info()
 
 ## Value
 
-A list with the following components:
-
-- is_dark:
-
-  A logical indicating whether the current IDE theme is dark.
-
-- bg:
-
-  A character string representing the background color of the IDE theme
-  in hex format.
-
-- fg:
-
-  A character string representing the foreground color of the IDE theme
-  in hex format.
-
-If RStudio is unavailable, returns the fallback theme details.
+A list with components `is_dark`, `bg`, and `fg`. If IDE theme metadata
+is unavailable, returns fallback dark-mode defaults.
 
 ## Examples
 

@@ -1,31 +1,39 @@
-# Current Configuration for gptstudio
+# Current Configuration and Diagnostics for gptstudio
 
-This function prints out the current configuration settings for
-gptstudio and checks API connections if verbose is TRUE.
+Prints an instant, zero-cost diagnostic report covering your IDE
+environment (RStudio / Positron), configuration paths, current settings,
+active `allowed_models` policies, detected project instructions
+(`btw.md` / `AGENTS.md`), configured `{ellmer}` providers, and optional
+ecosystem packages (`{btw}`, `{mcptools}`, `{ragnar}`).
 
 ## Usage
 
 ``` r
-gptstudio_sitrep(verbose = TRUE)
+gptstudio_sitrep(verbose = TRUE, test_connections = FALSE)
 ```
 
 ## Arguments
 
 - verbose:
 
-  Logical value indicating whether to output additional information,
-  such as API connection checks. Defaults to TRUE.
+  Logical. If `TRUE` (default), displays detected provider credentials
+  and optional ecosystem package readiness. No billable LLM API calls
+  are made unless `test_connections = TRUE`.
+
+- test_connections:
+
+  Logical. If `TRUE`, runs live minimal test requests against configured
+  providers (may incur tiny API charges). Defaults to `FALSE`.
 
 ## Value
 
-Invisibly returns NULL, as the primary purpose of this function is to
-print to the console.
+Invisibly returns a list summarizing the diagnostic findings.
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
-gptstudio_sitrep(verbose = FALSE) # Print basic settings, no API checks
-gptstudio_sitrep() # Print settings and check API connections
+gptstudio_sitrep()
+gptstudio_sitrep(test_connections = TRUE)
 } # }
 ```

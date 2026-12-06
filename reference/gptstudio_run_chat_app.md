@@ -1,16 +1,18 @@
-# Run the ChatGPT app
+# Run the gptstudio Chat App
 
-This starts the chatgpt app. It is exported to be able to run it from an
-R script.
+Backwards-compatible wrapper around
+[`gptstudio_app()`](gptstudio_app.md) that returns the `gptstudio` Shiny
+app object.
 
 ## Usage
 
 ``` r
 gptstudio_run_chat_app(
   ide_colors = get_ide_theme_info(),
-  code_theme_url = get_highlightjs_theme(),
+  code_theme_url = lifecycle::deprecated(),
   host = getOption("shiny.host", "127.0.0.1"),
-  port = getOption("shiny.port")
+  port = getOption("shiny.port"),
+  ...
 )
 ```
 
@@ -22,7 +24,8 @@ gptstudio_run_chat_app(
 
 - code_theme_url:
 
-  URL to the highlight.js theme
+  **\[deprecated\]** No longer used; `{shinychat}` handles offline
+  syntax highlighting automatically.
 
 - host:
 
@@ -39,6 +42,18 @@ gptstudio_run_chat_app(
   6000, 6566, 6665:6669 and 6697. Up to twenty random ports will be
   tried.
 
+- ...:
+
+  Additional arguments passed to [`gptstudio_app()`](gptstudio_app.md).
+
 ## Value
 
-Nothing.
+A `shiny.appobj` object.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+gptstudio_run_chat_app()
+} # }
+```

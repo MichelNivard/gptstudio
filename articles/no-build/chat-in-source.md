@@ -2,81 +2,57 @@
 
 ## Quick Start
 
-The Chat in Source addin can be accessed from the RStudio Addins menu.
-The addin allows you to send selected code to the OpenAI API and insert
-the response into your .Rmd file.
+The **Chat in Source** addin lets you highlight code or prose in an
+`.R`, `.Rmd`, or `.qmd` file, send it to your active
+[ellmer](https://ellmer.tidyverse.org) provider, and insert the response
+directly in your editor.
+
+> **Tip:** For inline autocomplete and multi-file edits directly in
+> Positron or RStudio, also consider **[Posit
+> Assistant](https://assistant.posit.co/)**, which provides built-in
+> Next Edit Suggestions and Plan Mode.
 
 **Usage:**
 
-1.  Select the R code in your .Rmd file that you want to send to OpenAI.
-2.  Go to the RStudio Addins menu and choose “Chat in Source”.
-3.  The response from OpenAI will be inserted at the location of your
-    selected code.
+1.  Select the code or text you want to edit or expand in your script, R
+    Markdown, or Quarto document.
+2.  Open **Addins \> gptstudio \> Chat in Source**.
+3.  The model’s response is inserted into your document at the
+    selection.
 
-**Optional:**
+You can also use the companion **Comment Your Code** and **Spelling and
+Grammar** addins from the same menu.
 
-To set a keyboard shortcut for the “Chat in Source” addin, follow these
-steps:
+**Optional keyboard shortcut (RStudio):**
 
-- Go to Tools \> Modify Keyboard Shortcuts in RStudio.
-- Search for “Chat in Source” in the list of addins.
-- Assign a custom keyboard shortcut to the addin for quick access.
-
-## What is Chat in Source?
-
-The `Chat in Source` addin will modify your files directly. You can
-access it from the RStudio Addins menu. To use the addin, you first need
-to select the code you want to modify. Then, you can call the addin. The
-addin will send the selected code to the OpenAI API and insert the
-response in your file.
-
-For convenience, you may want to map the addin to a keyboard shortcut.
-You can do this by going to Tools \> Modify Keyboard Shortcuts and
-searching for “Chat in Source”. You can then assign a custom keyboard
-shortcut to the addin.
+- Go to **Tools \> Modify Keyboard Shortcuts**.
+- Search for **Chat in Source**.
+- Assign a custom keyboard shortcut for fast access.
 
 ## Changing the Service & Model
 
-The `Chat in Source` addin allows you to customize the model and API
-service used by the app. Like the `Chat` addin, the default service is
-OpenAI. To change this, you need to change the settings in the `Chat`
-app. This will change the model for both the `Chat` and `Chat in Source`
-addins.
+**Chat in Source** uses the same [ellmer](https://ellmer.tidyverse.org)
+provider and model configured in the [`Chat`](chat.md) app (defaulting
+to OpenAI if configured, or your first detected provider).
 
-![](https://raw.githubusercontent.com/MichelNivard/gptstudio/main/media/gptstudio-change-model.gif)
+To change providers or models, click the model pill in the footer of the
+Chat app to open the **Model** drawer—your selection automatically saves
+and applies to both the Chat app and all in-source addins.
+
+![Clicking the model name in the footer of the Chat app opens the Model
+& Provider drawer, where gpt-4.1 is chosen from the Chat Model
+list.](figures/chat-model.gif)
+
+Clicking the model name in the footer of the Chat app opens the Model &
+Provider drawer, where gpt-4.1 is chosen from the Chat Model list.
 
 ## Examples and Use Cases
 
-The “Chat in Source” addin can augment your R workflow in many creative
-ways. Below are some practical examples:
-
-**Documentation Assistance**
-
-- Generate insightful comments explaining complex code
-- Summarize plots and statistical output
-- Clarify ambiguous variable names or logic flow
-
-**Code Improvement**
-
-- Suggest optimizations for slow functions
-- Identify potential bugs and edge cases
-- Propose simplifications and refactoring ideas
-
-**Code Generation**
-
-- Provide code snippets for common data tasks like joins, visualizations
-  etc.
-- Translate pseudo-code outlines into runnable R scripts
-- Convert code from Python/SQL into equivalent R code
-
-**Education and Learning**
-
-- Explain unfamiliar R concepts and packages
-- Provide examples demonstrating R techniques
-- Generate mini-tutorials tailored to knowledge gaps
-
-**Collaboration**
-
-- Review code before sharing, suggest improvements
-- Clarify code logic for smoother peer review
-- Standardize style to align with project conventions
+- **Documentation assistance:** Add comments explaining unfamiliar code,
+  draft roxygen2 blocks, or summarize analytical steps.
+- **Code improvement:** Spot edge cases, refactor repetitive code, or
+  translate between base R and tidyverse idioms.
+- **Code generation:** Turn a short comment outline into runnable R code
+  or translate SQL/Python snippets into R.
+- **Writing polish:** Run **Spelling and Grammar** on manuscript
+  paragraphs, README sections, or Quarto prose.

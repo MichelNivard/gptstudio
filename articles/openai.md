@@ -1,40 +1,40 @@
 # OpenAI API Service
 
-## Creating an OpenAI Account
-
-- Visit [OpenAI’s website](https://openai.com/) and sign up for an
-  account.
-- Follow the instructions to verify your account.
-
 ## Creating an OpenAI API Key
 
-- Once logged in, navigate to the API section in your account settings.
-- Follow the instructions to create a new API key. More detailed steps
-  can be found in OpenAI’s [API
-  documentation](https://platform.openai.com/docs/).
+1.  Visit [OpenAI’s website](https://openai.com/) and sign in or create
+    an account.
+2.  Create an API key in the [OpenAI API documentation &
+    dashboard](https://platform.openai.com/docs/).
 
-## Setting the OpenAI API Key in .Renviron
+## Setting the OpenAI API Key in `.Renviron`
 
-To modify the `.Renviron` file:
+Open your `.Renviron` file:
 
 ``` r
-require(usethis)
-edit_r_environ()
+
+usethis::edit_r_environ()
 ```
 
-For a persistent setting, add the following line to `.Renviron`,
-replacing `"<APIKEY>"` with your actual API key:
+Add your API key (replacing `"<APIKEY>"` with your actual key):
 
 ``` bash
 OPENAI_API_KEY="<APIKEY>"
 ```
 
-Save the file and restart your R session for the changes to take effect.
+If you use an OpenAI-compatible gateway (such as LiteLLM, DeepSeek, or
+an internal enterprise proxy), you can also set `OPENAI_API_URL`:
 
-**Caution:** Ensure `.Renviron` is included in your `.gitignore` file to
-avoid exposing your API key with version control systems like GitHub or
-GitLab.
+``` bash
+OPENAI_API_URL="https://your-gateway.example.com/v1"
+```
 
-**Important Note:** OpenAI API requires valid payment details in your
-OpenAI account to function. This is a restriction imposed by OpenAI and
-is unrelated to this package.
+Save `.Renviron`, restart your R session, and verify your setup without
+spending API credits:
+
+``` r
+
+gptstudio::gptstudio_sitrep()
+```
+
+**Caution:** Never commit `.Renviron` to version control.

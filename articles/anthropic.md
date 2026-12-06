@@ -1,33 +1,33 @@
 # Anthropic API Service
 
-### Creating an Anthropic Account
+## Creating an Anthropic API Key
 
-- Go to the [Anthropic website](https://www.anthropic.com/) and sign up.
-- Verify your account as instructed.
+1.  Visit the [Anthropic website](https://www.anthropic.com/) and sign
+    up or log in.
+2.  Navigate to the API keys section of your Anthropic account and
+    generate a new API key.
 
-### Creating an Anthropic API Key
+## Setting the Anthropic API Key in `.Renviron`
 
-- Log into your Anthropic account and navigate to the API section.
-- Create an API key following their guidelines. Check Anthropic’s API
-  documentation for more details.
-
-### Setting the Anthropic API Key in .Renviron
-
-To modify the `.Renviron` file:
+Open your `.Renviron` file:
 
 ``` r
-require(usethis)
-edit_r_environ()
+
+usethis::edit_r_environ()
 ```
 
-For a persistent setting, add the following line to `.Renviron`,
-replacing `"<APIKEY>"` with your actual Anthropic API key:
+Add your API key (replacing `"<APIKEY>"` with your actual key):
 
 ``` bash
 ANTHROPIC_API_KEY="<APIKEY>"
 ```
 
-Save the file and restart your R session for the changes to take effect.
+Save `.Renviron`, restart your R session, and confirm `gptstudio`
+detects Anthropic cleanly:
 
-**Caution:** Ensure `.Renviron` is not exposed if using version control
-systems.
+``` r
+
+gptstudio::gptstudio_sitrep()
+```
+
+**Caution:** Ensure `.Renviron` is never committed to version control.

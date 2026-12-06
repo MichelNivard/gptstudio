@@ -1,6 +1,11 @@
 # Generate text using Azure OpenAI's API
 
-Use this function to generate text completions using OpenAI's API.
+**\[deprecated\]**
+
+`create_completion_azure_openai()` was deprecated in gptstudio 0.5.0.
+Use
+[`ellmer::chat_azure_openai()`](https://ellmer.tidyverse.org/reference/chat_azure_openai.html)
+directly instead.
 
 ## Usage
 
@@ -19,35 +24,29 @@ create_completion_azure_openai(
 
 - prompt:
 
-  a list to use as the prompt for generating completions
+  A character string prompt.
 
 - task:
 
-  a character string for the API task (e.g. "completions"). Defaults to
-  the Azure OpenAI task from environment variables if not specified.
+  Unused; kept for backwards compatibility.
 
 - base_url:
 
-  a character string for the base url. It defaults to the Azure OpenAI
-  endpoint from environment variables if not specified.
+  Azure OpenAI endpoint URL.
 
 - deployment_name:
 
-  a character string for the deployment name. It will default to the
-  Azure OpenAI deployment name from environment variables if not
-  specified.
+  Azure OpenAI deployment/model name.
 
 - api_key:
 
-  a character string for the API key. It will default to the Azure
-  OpenAI API key from your environment variables if not specified.
+  Azure OpenAI API key.
 
 - api_version:
 
-  a character string for the API version. It will default to the Azure
-  OpenAI API version from your environment variables if not specified.
+  Azure OpenAI API version.
 
 ## Value
 
-a list with the generated completions and other information returned by
-the API
+A list matching the decoded Azure OpenAI completion response (including
+`choices` and `usage`).

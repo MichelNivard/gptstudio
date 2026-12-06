@@ -7,8 +7,8 @@
 - [Chat in Source](no-build/chat-in-source.md):
 - [Chat](no-build/chat.md):
 - [Cohere](cohere.md):
-- [Google's AI Studio API Service](google.md):
-- [HuggingFace API Service](huggingface.md):
+- [Google AI Studio (Gemini)](google.md):
+- [Hugging Face API Service](huggingface.md):
 - [Local Models with Ollama](no-build/ollama.md):
 - [OpenAI API Service](openai.md):
 - [Perplexity](perplexity.md):

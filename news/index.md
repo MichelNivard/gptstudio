@@ -2,6 +2,101 @@
 
 ## gptstudio (development version)
 
+### Major 0.5.0 Modernization (“The ellmerverse Edition”)
+
+#### Architecture & Chat Application
+
+- Rebuilt the interactive chat application
+  ([`gptstudio_app()`](../reference/gptstudio_app.md)) on top of
+  **[shinychat](https://posit-dev.github.io/shinychat/r/) (\>= 0.5.0)**
+  (`page_chat()`, `chat_sidebar()`, `chat_drawer()`, `chat_server()`)
+  and stateful **[ellmer](https://ellmer.tidyverse.org) (\>= 0.4.0)**
+  `Chat` clients, removing custom `htmlwidgets`, jQuery streaming hacks,
+  and external CDN dependencies (syntax highlighting now works fully
+  offline).
+- Added native non-blocking async streaming with stop/cancel support,
+  collapsible reasoning panels, tool-call disclosure cards, and built-in
+  file/image/PDF attachments via
+  [shinychat](https://posit-dev.github.io/shinychat/r/) and
+  [ellmer](https://ellmer.tidyverse.org).
+- Added explicit **Local IDE vs. Hosted Multi-User** (`Posit Connect` /
+  `Shiny Server`) deployment support in
+  [`gptstudio_app()`](../reference/gptstudio_app.md) with
+  auto-detection, pluggable
+  [`shinychat::ConversationStore`](https://posit-dev.github.io/shinychat/r/reference/ConversationStore.html)
+  scoping by `session$user`, safe read-only session settings, and host
+  tools disabled by default in hosted deployments.
+- Added non-destructive mid-conversation model/provider hot-swapping via
+  a unified 3-tab `chat_drawer()` (`Model`, `Tools`, `Settings`) with
+  searchable `selectizeInput` pickers and interactive footer status
+  pills backed by `chat$set_client(..., sync = TRUE)`, plus Bootstrap 5
+  toast notifications
+  ([`bslib::show_toast()`](https://rstudio.github.io/bslib/reference/show_toast.html)),
+  progressive disclosure + live active system-prompt preview in
+  Settings, and in-place prompt updates without wiping conversation
+  history.
+- Expanded UI internationalization (`shiny.i18n`) from 4 to 9 languages
+  (`en`, `es`, `fr`, `de`, `pt`, `it`, `ja`, `ko`, `cn`) with complete
+  translations for all Settings, Capabilities, greeting, and voice
+  strings plus live in-session language switching.
+- Added optional pre-configured `client` passthrough
+  (`gptstudio_app(client = ellmer::chat_*(...))`) and enterprise
+  `on_turn` logging hooks alongside subtle session token/cost
+  visibility.
+- Added automatic, non-destructive migration of legacy `0.4`
+  `conversation_history.json` into
+  [shinychat](https://posit-dev.github.io/shinychat/r/)’s
+  `FileConversationStore` (preserving a `.bak` backup) and safe
+  `config.yml` upgrades that preserve `allowed_models`.
+
+#### Providers, Context, Tools & IDE Support
+
+- Expanded provider support to all major
+  [ellmer](https://ellmer.tidyverse.org) backends with automatic
+  credential detection, dynamic `ellmer::models_*()` discovery, and
+  hierarchical `allowed_models` governance (`allowed_models` arg \>
+  `GPTSTUDIO_ALLOWED_MODELS` env var \> `gptstudio.allowed_models`
+  option \> `config.yml`).
+- Replaced brittle regex help-page scraping (`read_docs.R` / `rvest`)
+  with a privacy-first opt-in **Tools & Context** drawer
+  (`chat_drawer()`) powered by [btw](https://github.com/posit-dev/btw)
+  (separate read-only R Docs, Read Project Files, and R Session toggles
+  plus explicit opt-in Edit & Write Project Files and Run R Code
+  toggles) and [mcptools](https://github.com/posit-dev/mcptools)
+  (1-click **Live R Console Session** bridge via
+  `gptstudio_chat(live_session = TRUE)` /
+  [`mcptools::mcp_session()`](https://posit-dev.github.io/mcptools/reference/server.html),
+  **Positron MCP** HTTP quick-connect, and external MCP servers).
+- Added automatic detection and loading of project-level `btw.md` or
+  `AGENTS.md` instruction files in Local IDE mode (with a clear UI badge
+  and toggle), plus reusable named custom prompt presets.
+- Replaced RStudio-only
+  [`rstudioapi::jobRunScript()`](https://rstudio.github.io/rstudioapi/reference/jobRunScript.html)
+  launching with
+  [`callr::r_bg()`](https://callr.r-lib.org/reference/r_bg.html) +
+  [`httpuv::randomPort()`](https://rstudio.github.io/httpuv/reference/randomPort.html)
+  in [`gptstudio_chat()`](../reference/gptstudio_chat.md) so background
+  launching works seamlessly in both **Positron** and **RStudio**; added
+  [`gptstudio_stop_chat()`](../reference/gptstudio_stop_chat.md) and
+  process reuse to prevent orphan background processes.
+- Modernized [`transcribe_audio()`](../reference/transcribe_audio.md)
+  and voice input to upload browser `.webm` audio directly without
+  requiring `ffmpeg`, respect `OPENAI_API_URL`, default to
+  `gpt-4o-mini-transcribe`, clean up temporary files reliably, run
+  asynchronously inside the Shiny app, and render an inline composer
+  microphone control with lazy permissions, live recording timer/cancel,
+  and editable transcript insertion.
+- Redesigned [`gptstudio_sitrep()`](../reference/gptstudio_sitrep.md) to
+  be instant and zero-cost by default (no live billable API calls unless
+  `test_connections = TRUE`).
+- Lifecycle-deprecated legacy
+  [`ellmer_chat()`](../reference/ellmer_chat.md) and
+  [`create_completion_azure_openai()`](../reference/create_completion_azure_openai.md)
+  in favor of [ellmer](https://ellmer.tidyverse.org) directly, and
+  deprecated `gptstudio_run_chat_app(code_theme_url = )`.
+
+#### Previous Development Changes
+
 - Fixed a bug in Azure OpenAI service that prevented the chat app from
   working. [\#260](https://github.com/MichelNivard/gptstudio/issues/260)
 - Added Chinese translation for all the text elements of the UI.

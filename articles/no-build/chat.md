@@ -1,118 +1,192 @@
 # Chat
 
-The “Chat” app in `gptstudio` is an interactive Shiny app that can be
-launched directly from RStudio. It serves as a powerful tool to converse
-with various AI models, similar to ChatGPT and GitHub Copilot Chat, but
-integrated within your R environment.
+The `gptstudio` Chat app is an interactive Shiny application built on
+[`{ellmer}`](https://ellmer.tidyverse.org/) and
+[`{shinychat}`](https://posit-dev.github.io/shinychat/). It runs in
+**Positron**, **RStudio**, plain browser sessions, or hosted **Posit
+Connect / Shiny Server** deployments—and keeps your R console free by
+running in a non-blocking background R process.
 
-![Chat App from
-gptstudio](https://raw.githubusercontent.com/MichelNivard/gptstudio/main/media/gptstudio-chat-app.png)
+> **Tip for IDE users:** If you want native inline completions (Next
+> Edit Suggestions), Plan Mode, and zero-setup workspace integration
+> inside Positron or RStudio, we encourage you to also check out
+> **[Posit Assistant](https://assistant.posit.co/)**. `gptstudio` shines
+> when you want a publishable Shiny app on Posit Connect, a one-line UI
+> wrapper for a custom
+> [`ellmer::Chat`](https://ellmer.tidyverse.org/reference/Chat.html)
+> object, a 9-language localized interface, voice input, or
+> beginner-oriented R teaching presets.
+
+![The gptstudio chat app. A conversation list is on the left; the main
+pane shows a request for a ggplot2 scatter plot of mtcars and the reply,
+with an R code block and an explanation.](figures/chat-app.png)
 
 Chat App from gptstudio
 
-**Usage:**
+## Launching the Chat App
 
-1.  Open the RStudio Addins menu and select “Chat”.
-2.  A Shiny app window will appear, providing an interface to interact
-    with the AI.
-3.  Type your questions, code snippets, or text in the provided input
-    box.
-4.  The AI model, such as OpenAI’s GPT, will process your input and
-    display the response within the app.
+You can launch the Chat app from the **Addins** menu (**Addins \>
+gptstudio \> Chat**) or directly from the R console in Positron,
+RStudio, or terminal R:
 
-This app is ideal for a range of tasks, including querying AI for coding
-advice, explanations of complex concepts, or generating code snippets.
+``` r
 
-**Optional:**
+gptstudio::gptstudio_chat()
 
-While “Chat” does not modify your files directly like “Chat in Source”,
-it’s an invaluable tool for interactive learning and coding assistance.
-You can easily copy the responses from the “Chat” app and paste them
-into your R scripts or .Rmd files.
+# Stop the background app anytime:
+gptstudio::gptstudio_stop_chat()
+```
 
-## What is Chat?
+Re-running [`gptstudio_chat()`](../../reference/gptstudio_chat.md) while
+the background server is active simply reopens your existing session
+rather than spawning duplicate processes. Conversation history is
+managed natively by
+[shinychat](https://posit-dev.github.io/shinychat/r/)
+(`FileConversationStore`) in the left sidebar—you can search past chats,
+start new ones, and switch conversations seamlessly.
 
-The `Chat` app in `gptstudio` is your interactive AI assistant within
-RStudio. Unlike [`Chat in Source`](articles/chat-in-source.md), which
-operates directly on your source code, `Chat` provides a separate
-interface where you can engage in a two-way conversation with AI models.
-This setup is especially useful for:
+![Asking the chat app about the difference between the base R and
+magrittr pipes. The reply streams in with a bulleted comparison and a
+code example.](figures/chat-demo.gif)
 
-- Exploring ideas or seeking advice on R coding problems.
-- Getting quick explanations or clarifications on programming concepts.
-- Experimenting with AI-generated code or text before incorporating it
-  into your projects.
-- Using it as a learning tool to enhance your understanding of R and
-  data science topics.
+Asking the chat app about the difference between the base R and magrittr
+pipes. The reply streams in with a bulleted comparison and a code
+example.
 
-Remember, while `Chat` is a powerful tool, it’s always important to
-critically evaluate the AI’s responses and ensure they align with your
-project’s requirements and standards.
+Unlike [`Chat in Source`](chat-in-source.md), which edits highlighted
+code directly in your active editor, the Chat app gives you a
+persistent, multi-turn workspace with streaming responses, collapsible
+reasoning panels, file/image/PDF attachments, and opt-in tools.
 
-## Usage
+## Switching Providers & Models Mid-Conversation
 
-Some examples of how to use the package are below.
+`gptstudio` auto-detects configured
+[ellmer](https://ellmer.tidyverse.org) providers—including OpenAI,
+Anthropic (Claude), Google Gemini, Azure OpenAI, AWS Bedrock,
+Databricks, Ollama, GitHub Models, Groq, Mistral, OpenRouter,
+Perplexity, Hugging Face, Snowflake, Cohere, and OpenAI-compatible
+gateways.
 
-### Chat in RStudio
+Click the active model pill in the footer (for example
+`OpenAI · gpt-4.1-mini`) to open the **Model** tab in the right drawer.
+Pick any provider and model using the searchable dropdowns—changes
+hot-swap the active [ellmer](https://ellmer.tidyverse.org) client
+cleanly without clearing your conversation history.
 
-1.  **Addins \> gptstudio \> Chat**
-2.  Type your question.
-3.  Click “Send” button or press “Enter”
-4.  Ask more questions
-5.  Copy and try code
+![Clicking the model name in the footer opens the Model & Provider
+drawer. Choosing gpt-4.1 from the Chat Model list updates the footer to
+OpenAI · gpt-4.1.](figures/chat-model.gif)
 
-![](https://raw.githubusercontent.com/MichelNivard/gptstudio/main/media/gptstudio-ggplot2-example.gif)
+Clicking the model name in the footer opens the Model & Provider drawer.
+Choosing gpt-4.1 from the Chat Model list updates the footer to OpenAI ·
+gpt-4.1.
 
-The Chat addin supports internationalization. You can set the
-“GPTSTUDIO_LANGUAGE” environmental variable to the language of your
-preference (i.e. `GPTSTUDIO_LANGUAGE="es"` for spanish). See the full
-list of supported languages in the translation file
-(`"inst/translations/translation.json"`).
+## Settings, Personas, Language & Voice Input
 
-#### Using Other Models
+Click the gear icon in the top-right toolbar to open the **Settings**
+tab. All changes auto-save to your user config file in local mode:
 
-We’re excited to announce that our service now includes models from
-HuggingFace’s inference API, Anthropic’s claude models, and Google’s AI
-Studio, Azure OpenAI, and local models with Ollama broadening the range
-of AI solutions you can use. You can set the model using the setting
-(gear) button in the Chat addin app.
+- **Assistant behavior:** Choose a task (`Coding`, `General`,
+  `Advanced developer`, or `Custom`), preferred R style (`Tidyverse`,
+  `Base R`, or `No preference`), and skill level (`Beginner` through
+  `Genius`), or save reusable custom prompt presets.
+- **Project instructions:** In local mode, `gptstudio` automatically
+  detects `btw.md` or `AGENTS.md` in your project directory (shown as a
+  clickable footer pill) and lets you toggle it on or off.
+- **Active system prompt:** Expand the **Active system prompt**
+  accordion to inspect the exact system instructions sent to the model.
+- **UI & Input:** Switch the UI language live across 9 languages
+  (English, Español, Français, Deutsch, Português, Italiano, 日本語,
+  한국어, 中文), or toggle **Audio as Input** to add an inline
+  microphone icon right inside the chat composer for voice dictation.
 
-![](https://raw.githubusercontent.com/MichelNivard/gptstudio/main/media/gptstudio-change-model.gif)
+![The Settings drawer, with the Assistant behavior section open: task,
+programming style, programming skill and the auto-load project
+instructions switch.](figures/chat-settings.png)
 
-  
+The Settings drawer, with the Assistant behavior section open: task,
+programming style, programming skill and the auto-load project
+instructions switch.
 
-#### Persistent User Settings & Custom Prompt
+## Opt-In Tools, File Editing, Code Execution & MCP
 
-You can now save your app settings across sessions. These are saved in a
-user config file. The easiest way to change these settings is the “Save
-as Default” button in the add-in app. This also allows you to specify
-your own custom prompt to pass to the model as instructions.
+Click the tools icon in the top-right toolbar to open the **Tools** tab.
+**Every tool starts off by default for privacy**—only what you
+explicitly enable is registered on the active chat:
 
-  
+- **Read-only [btw](https://github.com/posit-dev/btw) tools**
+  ([`{btw}`](https://posit-dev.github.io/btw/)): R Documentation &
+  Vignettes, Read Project Files (strictly list & read), and R Session &
+  Installed Packages.
+- **Write & Execute [btw](https://github.com/posit-dev/btw) tools:**
+  Explicit opt-in switches for **Edit & Write Project Files** (`edit`,
+  `replace`, `patch`, `write`) and **Run R Code (Background R)**
+  (executes R code and renders plots inline inside `gptstudio`’s
+  background R session).
+- **Live IDE Console & MCP**
+  ([`{mcptools}`](https://posit-dev.github.io/mcptools/)):
+  - **Live R Console Session:** Launch with
+    `gptstudio::gptstudio_chat(live_session = TRUE)` (or run
+    [`mcptools::mcp_session()`](https://posit-dev.github.io/mcptools/reference/server.html)
+    in RStudio/Positron) to bridge directly into your interactive R
+    console—inspect live objects, read the active editor, and run R code
+    in place.
+  - **Positron MCP:** Paste the `export POSITRON_MCP_URL=...` /
+    `export POSITRON_MCP_TOKEN=...` details directly from Positron’s
+    Command Palette
+    (`Positron MCP: Show Connected Agents -> Copy Connection Details`)—or
+    enable the switch when `POSITRON_MCP_URL` is already detected in
+    your environment—to run R or Python code and inspect plots in your
+    active Positron consoles.
+  - **External MCP Servers:** Connect to any MCP servers configured in
+    `~/.config/mcptools/config.json` or a custom JSON file.
 
-### Provide your own instructions in R, R Markdown, or Quarto files
+![The Tools & Context drawer. Switches for read-only Local R Tools,
+Write & Execute tools (Edit & Write Project Files and Run R Code), and
+Live IDE Console & MCP (Positron MCP, Live R Console Session, and
+External MCP Servers) all start off.](figures/chat-tools.png)
 
-**Addins \> GPTSTUDIO \> Chat in Source:** Apply any edit what YOU
-desire or can dream up to a selection of code or text.
+The Tools & Context drawer. Switches for read-only Local R Tools, Write
+& Execute tools (Edit & Write Project Files and Run R Code), and Live
+IDE Console & MCP (Positron MCP, Live R Console Session, and External
+MCP Servers) all start off.
 
-  
+## Hosting on Posit Connect or Shiny Server
 
-### Spelling ang grammar check
+Use [`gptstudio_app()`](../../reference/gptstudio_app.md) to deploy a
+multi-user chat application on Posit Connect or Shiny Server. In
+`"hosted"` mode (detected automatically on Connect/Shiny Server),
+per-user settings stay isolated in memory, host tools are disabled by
+default, and admins can govern models or wrap a custom
+[`ellmer::Chat`](https://ellmer.tidyverse.org/reference/Chat.html)
+client:
 
-**Addins \> GPTSTUDIO \> Spelling and Grammar:** Takes the selected text
-sends it to OpenAI’s best model and instructs it to return a spelling
-and grammar checked version.
+``` r
 
-![spelling](https://raw.githubusercontent.com/MichelNivard/gptstudio/main/media/spelling.gif)  
+# Governed multi-user deployment with curated models
+gptstudio::gptstudio_app(
+  mode = "hosted",
+  allowed_models = list(
+    openai = c("gpt-4.1-mini", "gpt-4.1"),
+    anthropic = c("claude-sonnet-4-5")
+  )
+)
 
-### Comment your code:
+# Turnkey UI wrapped around a pre-configured ellmer::Chat client
+gptstudio::gptstudio_app(
+  client = ellmer::chat_anthropic(model = "claude-sonnet-4-5")
+)
+```
 
-**Addins \> GPTSTUDIO \> Comment your code:** Takes the selected text
-sends it to OpenAI as a prompt for a code specific model to work with,
-asks for a version with a comment added explaining the code line by
-line.
+## In-Source Editing Addins
 
-![add comments to
-code](https://raw.githubusercontent.com/MichelNivard/gptstudio/main/media/comments.gif)
+Alongside the Chat app, `gptstudio` includes three quick in-source
+addins for `.R`, `.Rmd`, and `.qmd` files (all powered by
+[ellmer](https://ellmer.tidyverse.org) using your active provider and
+model):
 
-add comments to code
+- **Chat in Source:** Apply custom edits to highlighted code or text in
+  place.
+- **Spelling and Grammar:** Proofread and refine selected prose.
+- **Comment Your Code:** Add concise explanatory comments to selected R
+  code.

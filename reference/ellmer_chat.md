@@ -1,26 +1,32 @@
 # Create Chat Client for Different API Providers
 
-This function provides a generic interface for creating chat clients for
-different API providers (e.g., OpenAI, HuggingFace, Google AI Studio).
-It dispatches the actual client creation to the relevant method based on
-the `class` of the `skeleton` argument.
+**\[deprecated\]**
+
+`ellmer_chat()` was deprecated in gptstudio 0.5.0 because `gptstudio`
+now uses stateful `{ellmer}` chat clients directly. Use
+[`ellmer::chat()`](https://ellmer.tidyverse.org/reference/chat-any.html)
+or a provider constructor such as
+[`ellmer::chat_openai()`](https://ellmer.tidyverse.org/reference/chat_openai.html)
+directly instead.
 
 ## Usage
 
 ``` r
-ellmer_chat(skeleton, all_turns)
+ellmer_chat(skeleton, all_turns = NULL)
 ```
 
 ## Arguments
 
 - skeleton:
 
-  A `gptstudio_request_skeleton` object containing API configuration
+  A legacy `gptstudio_request_skeleton` list containing `model`,
+  optional `api_key` or `credentials`, and optional `class` metadata.
 
 - all_turns:
 
-  A list of conversation turns formatted for the ellmer package
+  Optional list of `ellmer` turns to apply via `$set_turns()`.
 
 ## Value
 
-An ellmer chat client object for the specific API provider
+An [`ellmer::Chat`](https://ellmer.tidyverse.org/reference/Chat.html)
+client object.

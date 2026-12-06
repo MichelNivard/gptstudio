@@ -1,7 +1,8 @@
-# ChatGPT in Source
+# Chat in Source Addin
 
-Call this function as a Rstudio addin to ask GPT to improve spelling and
-grammar of selected text.
+Call this function as an RStudio addin or directly from the R console in
+Positron / RStudio to send selected text to your configured `{ellmer}`
+model and insert the response directly in your source file.
 
 ## Usage
 
@@ -11,14 +12,12 @@ gptstudio_chat_in_source_addin()
 
 ## Value
 
-This function has no return value.
+Invisibly returns `NULL`.
 
 ## Examples
 
 ``` r
-# Select some text in a source file
-# Then call the function as an RStudio addin
 if (FALSE) { # \dontrun{
-gptstudio_chat_in_source()
+gptstudio_chat_in_source_addin()
 } # }
 ```
