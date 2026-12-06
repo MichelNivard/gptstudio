@@ -190,12 +190,87 @@ load_live_session_mcp_tools <- function() {
   )
 }
 
+detect_positron_mcp_env <- function() {
+  url <- trimws(Sys.getenv("POSITRON_MCP_URL", unset = ""))
+  if (!nzchar(url)) {
+    return(NULL)
+  }
+  token <- trimws(Sys.getenv("POSITRON_MCP_TOKEN", unset = ""))
+  list(url = url, token = token)
+}
+
+extract_env_var_value <- function(text, var_name) {
+  pattern <- paste0(
+    "(?:^|[\\r\\n; \\t])",
+    "(?:export[ \\t]+|set[ \\t]+(?:-[a-zA-Z]+[ \\t]+)*|\\$env:)?",
+    var_name,
+    "(?:[ \\t]*=[ \\t]*|[ \\t]+)",
+    "(?:\"([^\"\\r\\n]*)\"|'([^'\\r\\n]*)'|([^\\s;\\r\\n]+))"
+  )
+  m <- regexec(pattern, text, perl = TRUE, ignore.case = TRUE)
+  parts <- regmatches(text, m)[[1L]]
+  if (length(parts) < 4L) {
+    return("")
+  }
+  vals <- parts[2:4]
+  non_empty <- vals[nzchar(vals)]
+  if (length(non_empty) == 0L) {
+    return("")
+  }
+  trimws(non_empty[[1L]])
+}
+
+parse_positron_mcp_env_block <- function(raw) {
+  if (!grepl("\\bPOSITRON_MCP_(?:URL|TOKEN)\\b", raw, perl = TRUE, ignore.case = TRUE)) {
+    return(NULL)
+  }
+  lines <- unlist(strsplit(raw, "\\r?\\n", perl = TRUE), use.names = FALSE)
+  lines <- lines[!grepl("^\\s*#", lines, perl = TRUE)]
+  clean <- paste(lines, collapse = "\n")
+  list(
+    url = extract_env_var_value(clean, "POSITRON_MCP_URL"),
+    token = extract_env_var_value(clean, "POSITRON_MCP_TOKEN")
+  )
+}
+
+is_complete_positron_mcp_paste <- function(connection_input) {
+  raw <- trimws(as.character(connection_input %||% ""))
+  if (!nzchar(raw)) {
+    return(FALSE)
+  }
+  if (startsWith(raw, "{") && endsWith(raw, "}")) {
+    parsed <- rlang::try_fetch(
+      parse_positron_mcp_config(raw),
+      error = function(cnd) NULL
+    )
+    return(!is.null(parsed))
+  }
+  env_block <- parse_positron_mcp_env_block(raw)
+  !is.null(env_block) &&
+    nzchar(env_block$url) &&
+    grepl("^https?://", env_block$url, ignore.case = TRUE) &&
+    nzchar(env_block$token)
+}
+
+extract_positron_mcp_display_url <- function(cfg) {
+  servers <- cfg$mcpServers
+  if (!is.list(servers) || length(servers) == 0L) {
+    return(NULL)
+  }
+  url <- servers[[1L]]$url
+  if (!rlang::is_scalar_character(url) || !nzchar(trimws(url))) {
+    return(NULL)
+  }
+  sub("\\?.*$", "", trimws(url))
+}
+
 parse_positron_mcp_config <- function(connection_input, token = NULL) {
   raw <- trimws(as.character(connection_input %||% ""))
   if (!nzchar(raw)) {
-    cli::cli_abort(
-      "Enter a Positron MCP URL or paste the connection JSON from Positron."
-    )
+    cli::cli_abort(paste(
+      "Paste Positron MCP connection details (export POSITRON_MCP_URL=...),",
+      "a Positron MCP URL, or JSON."
+    ))
   }
 
   tok <- trimws(as.character(token %||% ""))
@@ -233,10 +308,30 @@ parse_positron_mcp_config <- function(connection_input, token = NULL) {
     ))
   }
 
+  env_block <- parse_positron_mcp_env_block(raw)
+  if (!is.null(env_block)) {
+    if (!nzchar(env_block$url)) {
+      cli::cli_abort(
+        "Positron MCP connection details must include {.envvar POSITRON_MCP_URL}."
+      )
+    }
+    if (!grepl("^https?://", env_block$url, ignore.case = TRUE)) {
+      cli::cli_abort(
+        "{.envvar POSITRON_MCP_URL} must be an {.code http(s)://} URL."
+      )
+    }
+    eff_tok <- if (nzchar(tok)) tok else env_block$token
+    server_cfg <- list(url = env_block$url)
+    if (nzchar(eff_tok)) {
+      server_cfg <- attach_bearer_header(server_cfg, eff_tok)
+    }
+    return(list(mcpServers = list(positron = server_cfg)))
+  }
+
   if (!grepl("^https?://", raw, ignore.case = TRUE)) {
     cli::cli_abort(paste(
-      "Positron MCP connection must be an {.code http(s)://} URL",
-      "or a JSON object copied from Positron."
+      "Positron MCP connection must be pasted {.code export POSITRON_MCP_URL=...}",
+      "details, an {.code http(s)://} URL, or a JSON object."
     ))
   }
 
@@ -272,17 +367,16 @@ write_temp_mcp_config <- function(config, prefix = "gptstudio_mcp_") {
 }
 
 load_positron_mcp_tools <- function(connection_input = NULL, token = NULL) {
-  if (!rlang::is_installed("mcptools")) {
-    cli::cli_warn(paste(
-      "Install {.pkg mcptools} ({.code install.packages(\"mcptools\")})",
-      "to connect to Positron MCP."
-    ))
-    return(list())
-  }
-
   raw <- trimws(as.character(connection_input %||% ""))
   if (!nzchar(raw)) {
-    return(list())
+    env_cfg <- detect_positron_mcp_env()
+    if (is.null(env_cfg)) {
+      return(list())
+    }
+    raw <- env_cfg$url
+    if (!nzchar(trimws(as.character(token %||% "")))) {
+      token <- env_cfg$token
+    }
   }
 
   cfg <- rlang::try_fetch(
@@ -297,16 +391,52 @@ load_positron_mcp_tools <- function(connection_input = NULL, token = NULL) {
     return(list())
   }
 
-  cfg_path <- write_temp_mcp_config(cfg, prefix = "gptstudio_positron_mcp_")
-  on.exit(unlink(cfg_path), add = TRUE)
+  servers <- cfg$mcpServers %||% list()
+  is_http <- vapply(servers, function(srv) !is.null(srv$url), logical(1))
+  http_servers <- servers[is_http]
+  stdio_servers <- servers[!is_http]
 
-  rlang::try_fetch(
-    fetch_mcp_tools(config = cfg_path),
-    error = function(cnd) {
-      cli::cli_warn("Could not connect to Positron MCP: {conditionMessage(cnd)}")
-      list()
+  tools <- list()
+
+  for (srv in http_servers) {
+    loaded <- rlang::try_fetch(
+      fetch_http_mcp_tools(
+        url = srv$url,
+        headers = srv$headers %||% list()
+      ),
+      error = function(cnd) {
+        cli::cli_warn("Could not connect to Positron MCP: {conditionMessage(cnd)}")
+        list()
+      }
+    )
+    tools <- c(tools, loaded)
+  }
+
+  if (length(stdio_servers) > 0L) {
+    if (!rlang::is_installed("mcptools")) {
+      cli::cli_warn(paste(
+        "Install {.pkg mcptools} ({.code install.packages(\"mcptools\")})",
+        "to connect to Positron MCP."
+      ))
+      return(tools)
     }
-  )
+    cfg_path <- write_temp_mcp_config(
+      list(mcpServers = stdio_servers),
+      prefix = "gptstudio_positron_mcp_"
+    )
+    on.exit(unlink(cfg_path), add = TRUE)
+
+    loaded_stdio <- rlang::try_fetch(
+      fetch_mcp_tools(config = cfg_path),
+      error = function(cnd) {
+        cli::cli_warn("Could not connect to Positron MCP: {conditionMessage(cnd)}")
+        list()
+      }
+    )
+    tools <- c(tools, loaded_stdio)
+  }
+
+  tools
 }
 
 apply_tools_to_client <- function(client, tools) {

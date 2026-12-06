@@ -1,6 +1,7 @@
 test_that("build_capability_tools() enforces allow_tools = FALSE hard gate", {
   btw_called <- FALSE
   mcp_called <- FALSE
+  http_mcp_called <- FALSE
 
   local_mocked_bindings(
     fetch_btw_tools = function(groups) {
@@ -10,6 +11,10 @@ test_that("build_capability_tools() enforces allow_tools = FALSE hard gate", {
     fetch_mcp_tools = function(config = NULL) {
       mcp_called <<- TRUE
       list("fake_mcp_tool")
+    },
+    fetch_http_mcp_tools = function(url, headers = list(), timeout = 60) {
+      http_mcp_called <<- TRUE
+      list("fake_http_mcp_tool")
     }
   )
 
@@ -28,6 +33,7 @@ test_that("build_capability_tools() enforces allow_tools = FALSE hard gate", {
   expect_equal(res, list())
   expect_false(btw_called)
   expect_false(mcp_called)
+  expect_false(http_mcp_called)
 })
 
 test_that("build_capability_tools() separates read-only files from edit/write and run_r", {
@@ -135,14 +141,172 @@ test_that("parse_positron_mcp_config() handles URL, Bearer token, and JSON forma
   expect_error(parse_positron_mcp_config('{"foo": 1}'), "mcpServers")
 })
 
-test_that("load_positron_mcp_tools() and load_live_session_mcp_tools() clean up temp files", {
+test_that("parse_positron_mcp_config() handles env export, PowerShell, CMD, and Fish snippets", {
+  # Exact Positron Copy Connection Details snippet
+  snippet <- paste(
+    "export POSITRON_MCP_URL=http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs",
+    "export POSITRON_MCP_TOKEN=abc+def/123==",
+    sep = "\n"
+  )
+  cfg <- parse_positron_mcp_config(snippet)
+  expect_equal(
+    cfg$mcpServers$positron$url,
+    "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs"
+  )
+  expect_equal(cfg$mcpServers$positron$headers$Authorization, "Bearer abc+def/123==")
+
+  # Quoted values, CRLF line endings, comments, and single-line semicolon-separated
+  cfg_q <- parse_positron_mcp_config(
+    paste(
+      "# Positron MCP",
+      "export POSITRON_MCP_URL=\"http://127.0.0.1:5000/mcp/w/abc\"",
+      "export POSITRON_MCP_TOKEN='tok with spaces'",
+      sep = "\r\n"
+    )
+  )
+  expect_equal(cfg_q$mcpServers$positron$url, "http://127.0.0.1:5000/mcp/w/abc")
+  expect_equal(cfg_q$mcpServers$positron$headers$Authorization, "Bearer tok with spaces")
+
+  cfg_semi <- parse_positron_mcp_config(
+    "export POSITRON_MCP_URL=http://127.0.0.1:5000/mcp; export POSITRON_MCP_TOKEN=tok1"
+  )
+  expect_equal(cfg_semi$mcpServers$positron$url, "http://127.0.0.1:5000/mcp")
+  expect_equal(cfg_semi$mcpServers$positron$headers$Authorization, "Bearer tok1")
+
+  # PowerShell, CMD, Fish, and bare KEY=VALUE
+  cfg_ps <- parse_positron_mcp_config(paste(
+    "$env:POSITRON_MCP_URL=\"http://127.0.0.1:5001/mcp\"",
+    "$env:POSITRON_MCP_TOKEN=\"pstok\"",
+    sep = "\n"
+  ))
+  expect_equal(cfg_ps$mcpServers$positron$url, "http://127.0.0.1:5001/mcp")
+  expect_equal(cfg_ps$mcpServers$positron$headers$Authorization, "Bearer pstok")
+
+  cfg_cmd <- parse_positron_mcp_config(paste(
+    "set POSITRON_MCP_URL=http://127.0.0.1:5002/mcp",
+    "set POSITRON_MCP_TOKEN=cmdtok",
+    sep = "\n"
+  ))
+  expect_equal(cfg_cmd$mcpServers$positron$url, "http://127.0.0.1:5002/mcp")
+  expect_equal(cfg_cmd$mcpServers$positron$headers$Authorization, "Bearer cmdtok")
+
+  cfg_fish <- parse_positron_mcp_config(paste(
+    "set -gx POSITRON_MCP_URL http://127.0.0.1:5003/mcp",
+    "set -gx POSITRON_MCP_TOKEN fishtok",
+    sep = "\n"
+  ))
+  expect_equal(cfg_fish$mcpServers$positron$url, "http://127.0.0.1:5003/mcp")
+  expect_equal(cfg_fish$mcpServers$positron$headers$Authorization, "Bearer fishtok")
+
+  cfg_bare <- parse_positron_mcp_config(paste(
+    "POSITRON_MCP_URL=http://127.0.0.1:5004/mcp",
+    "POSITRON_MCP_TOKEN=baretok",
+    sep = "\n"
+  ))
+  expect_equal(cfg_bare$mcpServers$positron$url, "http://127.0.0.1:5004/mcp")
+  expect_equal(cfg_bare$mcpServers$positron$headers$Authorization, "Bearer baretok")
+
+  # Empty token assignment must not capture across newline
+  cfg_empty_tok <- parse_positron_mcp_config(paste(
+    "export POSITRON_MCP_TOKEN=",
+    "export POSITRON_MCP_URL=http://127.0.0.1:5005/mcp",
+    sep = "\n"
+  ))
+  expect_equal(cfg_empty_tok$mcpServers$positron$url, "http://127.0.0.1:5005/mcp")
+  expect_null(cfg_empty_tok$mcpServers$positron$headers)
+
+  # URL-only export with separate token argument, and explicit token override
+  cfg_url_only <- parse_positron_mcp_config(
+    "export POSITRON_MCP_URL=http://127.0.0.1:5006/mcp",
+    token = "sep-tok"
+  )
+  expect_equal(cfg_url_only$mcpServers$positron$headers$Authorization, "Bearer sep-tok")
+
+  cfg_override <- parse_positron_mcp_config(snippet, token = "override-tok")
+  expect_equal(cfg_override$mcpServers$positron$headers$Authorization, "Bearer override-tok")
+
+  # Existing Bearer prefix inside POSITRON_MCP_TOKEN is not doubled
+  cfg_bearer <- parse_positron_mcp_config(paste(
+    "export POSITRON_MCP_URL=http://127.0.0.1:5007/mcp",
+    "export POSITRON_MCP_TOKEN=\"Bearer already-prefixed\"",
+    sep = "\n"
+  ))
+  expect_equal(cfg_bearer$mcpServers$positron$headers$Authorization, "Bearer already-prefixed")
+
+  # Errors cleanly when URL is missing or non-http(s)
+  expect_error(
+    parse_positron_mcp_config("export POSITRON_MCP_TOKEN=only"),
+    "POSITRON_MCP_URL"
+  )
+  expect_error(
+    parse_positron_mcp_config("export POSITRON_MCP_URL=ftp://bad"),
+    "http\\(s\\)://"
+  )
+})
+
+test_that("is_complete_positron_mcp_paste() distinguishes complete pastes from partials", {
+  expect_false(is_complete_positron_mcp_paste(""))
+  expect_false(is_complete_positron_mcp_paste("http://127.0.0.1:65055/mcp"))
+  expect_false(is_complete_positron_mcp_paste("export POSITRON_MCP_URL=http://127.0.0.1:65055/mcp"))
+  expect_false(is_complete_positron_mcp_paste("export POSITRON_MCP_TOKEN=tok"))
+  expect_false(is_complete_positron_mcp_paste("{bad json}"))
+  expect_false(is_complete_positron_mcp_paste('{"foo": 1}'))
+
+  expect_true(is_complete_positron_mcp_paste(paste(
+    "export POSITRON_MCP_URL=http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs",
+    "export POSITRON_MCP_TOKEN=tok123",
+    sep = "\n"
+  )))
+  expect_true(is_complete_positron_mcp_paste('{"url": "http://127.0.0.1:5000/mcp"}'))
+  expect_true(
+    is_complete_positron_mcp_paste('{"mcpServers": {"pos": {"url": "http://127.0.0.1:5000/mcp"}}}')
+  )
+})
+
+test_that("detect_positron_mcp_env() and load_positron_mcp_tools() pick up env vars", {
+  withr::local_envvar(POSITRON_MCP_URL = "", POSITRON_MCP_TOKEN = "")
+  expect_null(detect_positron_mcp_env())
+
+  withr::local_envvar(
+    POSITRON_MCP_URL = "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs",
+    POSITRON_MCP_TOKEN = "env-tok"
+  )
+  env_cfg <- detect_positron_mcp_env()
+  expect_equal(env_cfg$url, "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs")
+  expect_equal(env_cfg$token, "env-tok")
+
+  seen_url <- NULL
+  seen_headers <- NULL
+  local_mocked_bindings(
+    fetch_http_mcp_tools = function(url, headers = list(), timeout = 60) {
+      seen_url <<- url
+      seen_headers <<- headers
+      list("env_mcp_tool")
+    }
+  )
+
+  tools <- load_positron_mcp_tools()
+  expect_equal(tools, list("env_mcp_tool"))
+  expect_equal(seen_url, "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs")
+  expect_equal(seen_headers$Authorization, "Bearer env-tok")
+})
+
+test_that("load_positron_mcp_tools() routes HTTP directly and cleans stdio temp files", {
+  seen_http <- NULL
   seen_paths <- character()
   seen_parsed <- list()
 
   local_mocked_bindings(
+    fetch_http_mcp_tools = function(url, headers = list(), timeout = 60) {
+      seen_http <<- list(url = url, headers = headers)
+      list("mock_http_tool")
+    },
     fetch_mcp_tools = function(config = NULL) {
       seen_paths <<- c(seen_paths, config)
-      seen_parsed[[length(seen_parsed) + 1L]] <<- jsonlite::fromJSON(config, simplifyVector = FALSE)
+      seen_parsed[[length(seen_parsed) + 1L]] <<- jsonlite::fromJSON(
+        config,
+        simplifyVector = FALSE
+      )
       list("mock_tool")
     }
   )
@@ -151,8 +315,16 @@ test_that("load_positron_mcp_tools() and load_live_session_mcp_tools() clean up 
     connection_input = "http://127.0.0.1:41234/mcp",
     token = "tok123"
   )
-  expect_equal(pos_tools, list("mock_tool"))
-  expect_equal(seen_parsed[[1L]]$mcpServers$positron$headers$Authorization, "Bearer tok123")
+  expect_equal(pos_tools, list("mock_http_tool"))
+  expect_equal(seen_http$url, "http://127.0.0.1:41234/mcp")
+  expect_equal(seen_http$headers$Authorization, "Bearer tok123")
+  expect_length(seen_paths, 0L)
+
+  skip_if_not_installed("mcptools")
+
+  stdio_tools <- load_positron_mcp_tools(connection_input = '{"command": "echo"}')
+  expect_equal(stdio_tools, list("mock_tool"))
+  expect_equal(seen_parsed[[1L]]$mcpServers$positron$command, "echo")
   expect_false(file.exists(seen_paths[[1L]]))
 
   live_tools <- load_live_session_mcp_tools()
@@ -197,9 +369,12 @@ test_that("active_capability_labels() reflects all enabled capabilities cleanly"
 })
 
 test_that("mod_capabilities_server() starts privacy-off and toggles tools reactively", {
+  withr::local_envvar(POSITRON_MCP_URL = "", POSITRON_MCP_TOKEN = "")
+
   local_mocked_bindings(
     fetch_btw_tools = function(groups) as.list(paste0("btw_", groups)),
-    fetch_mcp_tools = function(config = NULL) list("mcp_positron")
+    fetch_http_mcp_tools = function(url, headers = list(), timeout = 60) list("mcp_positron"),
+    fetch_mcp_tools = function(config = NULL) list("mcp_other")
   )
 
   shiny::testServer(
@@ -239,4 +414,365 @@ test_that("mod_capabilities_server() starts privacy-off and toggles tools reacti
       expect_length(session$returned$tools, 3L)
     }
   )
+})
+
+test_that("mod_capabilities_server() auto-connects on pasted export snippet and env vars", {
+  seen_http <- list()
+
+  local_mocked_bindings(
+    fetch_http_mcp_tools = function(url, headers = list(), timeout = 60) {
+      seen_http[[length(seen_http) + 1L]] <<- list(url = url, headers = headers)
+      list("mcp_positron")
+    }
+  )
+
+  # 1. Pasting export POSITRON_MCP_URL / POSITRON_MCP_TOKEN auto-connects without button click
+  withr::with_envvar(
+    c(POSITRON_MCP_URL = "", POSITRON_MCP_TOKEN = ""),
+    shiny::testServer(
+      mod_capabilities_server,
+      args = list(allow_tools = TRUE, translator = create_translator("en")),
+      {
+        session$setInputs(
+          enable_docs = FALSE,
+          enable_files = FALSE,
+          enable_files_write = FALSE,
+          enable_run_r = FALSE,
+          enable_sessioninfo = FALSE,
+          enable_live_session = FALSE,
+          enable_positron_mcp = FALSE,
+          positron_mcp_input = "",
+          positron_mcp_token = "",
+          enable_mcp = FALSE,
+          mcp_config = ""
+        )
+
+        session$setInputs(enable_positron_mcp = TRUE)
+        expect_equal(session$returned$active_labels, character())
+
+        session$setInputs(
+          positron_mcp_input = paste(
+            "export POSITRON_MCP_URL=http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs",
+            "export POSITRON_MCP_TOKEN=pasted-secret",
+            sep = "\n"
+          )
+        )
+        expect_equal(session$returned$active_labels, "Positron MCP")
+        expect_equal(session$returned$tools, list("mcp_positron"))
+        expect_equal(
+          session$returned$positron_connected_url,
+          "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs"
+        )
+        status_html <- as.character(output$positron_mcp_status$html)
+        expect_true(grepl("Connected to Positron MCP", status_html, fixed = TRUE))
+        expect_true(grepl(
+          "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs",
+          status_html,
+          fixed = TRUE
+        ))
+      }
+    )
+  )
+
+  expect_equal(seen_http[[1L]]$url, "http://127.0.0.1:65055/mcp/w/gptstudio-u2e2rs")
+  expect_equal(seen_http[[1L]]$headers$Authorization, "Bearer pasted-secret")
+
+  # 2. Env vars start off by default, then connect immediately when toggled ON
+  withr::with_envvar(
+    c(
+      POSITRON_MCP_URL = "http://127.0.0.1:65055/mcp/w/env-ws",
+      POSITRON_MCP_TOKEN = "env-secret"
+    ),
+    shiny::testServer(
+      mod_capabilities_server,
+      args = list(allow_tools = TRUE, translator = create_translator("en")),
+      {
+        expect_equal(session$returned$tools, list())
+        expect_equal(session$returned$active_labels, character())
+
+        session$setInputs(
+          enable_docs = FALSE,
+          enable_files = FALSE,
+          enable_files_write = FALSE,
+          enable_run_r = FALSE,
+          enable_sessioninfo = FALSE,
+          enable_live_session = FALSE,
+          enable_positron_mcp = FALSE,
+          positron_mcp_input = "",
+          positron_mcp_token = "",
+          enable_mcp = FALSE,
+          mcp_config = ""
+        )
+
+        session$setInputs(enable_positron_mcp = TRUE)
+        expect_equal(session$returned$active_labels, "Positron MCP")
+        expect_equal(session$returned$tools, list("mcp_positron"))
+        expect_true(session$returned$positron_using_env)
+        expect_equal(
+          session$returned$positron_connected_url,
+          "http://127.0.0.1:65055/mcp/w/env-ws"
+        )
+        status_html <- as.character(output$positron_mcp_status$html)
+        expect_true(grepl("Using POSITRON_MCP_URL from environment", status_html, fixed = TRUE))
+        expect_true(grepl("http://127.0.0.1:65055/mcp/w/env-ws", status_html, fixed = TRUE))
+      }
+    )
+  )
+
+  expect_equal(seen_http[[2L]]$url, "http://127.0.0.1:65055/mcp/w/env-ws")
+  expect_equal(seen_http[[2L]]$headers$Authorization, "Bearer env-secret")
+})
+
+test_that("fetch_http_mcp_tools() handles JSON and SSE with null fields and auth errors", {
+  start_mock_mcp_server <- function(mode = "json") {
+    port <- httpuv::randomPort()
+    srv <- callr::r_bg(
+      function(port, mode) {
+        app <- list(
+          call = function(req) {
+            auth <- req$HTTP_AUTHORIZATION %||% ""
+            if (!identical(auth, "Bearer expected-tok")) {
+              return(list(
+                status = 401L,
+                headers = list("Content-Type" = "text/plain"),
+                body = "Unauthorized"
+              ))
+            }
+            body <- paste(req$rook.input$read_lines(), collapse = "\n")
+            msg <- jsonlite::fromJSON(body, simplifyVector = FALSE)
+            reply <- function(payload, extra_headers = list()) {
+              json_str <- as.character(
+                jsonlite::toJSON(payload, auto_unbox = TRUE, null = "null")
+              )
+              if (identical(mode, "sse")) {
+                return(list(
+                  status = 200L,
+                  headers = c(
+                    list("Content-Type" = "text/event-stream"),
+                    extra_headers
+                  ),
+                  body = paste0("event: message\ndata: ", json_str, "\n\n")
+                ))
+              }
+              list(
+                status = 200L,
+                headers = c(
+                  list("Content-Type" = "application/json"),
+                  extra_headers
+                ),
+                body = json_str
+              )
+            }
+            if (identical(msg$method, "initialize")) {
+              return(reply(
+                list(
+                  jsonrpc = "2.0",
+                  id = msg$id,
+                  result = list(
+                    protocolVersion = "2025-03-26",
+                    capabilities = list(tools = stats::setNames(list(), character())),
+                    serverInfo = list(name = "mock-positron", version = NULL)
+                  )
+                ),
+                extra_headers = list("Mcp-Session-Id" = "sess-xyz")
+              ))
+            }
+            if (identical(msg$method, "notifications/initialized")) {
+              return(list(status = 202L, headers = list(), body = ""))
+            }
+            if (identical(msg$method, "tools/list")) {
+              return(reply(list(
+                jsonrpc = "2.0",
+                id = msg$id,
+                result = list(
+                  nextCursor = NULL,
+                  tools = list(
+                    list(
+                      name = "run_code",
+                      title = NULL,
+                      description = "Run code in Positron",
+                      inputSchema = list(
+                        type = "object",
+                        properties = list(
+                          code = list(type = "string", description = "Code", default = NULL),
+                          opt = list(type = "string", description = "Optional")
+                        ),
+                        required = list("code")
+                      )
+                    ),
+                    list(
+                      name = "get_plot",
+                      description = "Return plot image",
+                      inputSchema = list(
+                        type = "object",
+                        properties = stats::setNames(list(), character())
+                      )
+                    )
+                  )
+                )
+              )))
+            }
+            if (identical(msg$method, "tools/call")) {
+              if (identical(msg$params$name, "run_code")) {
+                has_opt <- "opt" %in% names(msg$params$arguments)
+                txt <- paste0("ran:", msg$params$arguments$code, "|opt:", has_opt)
+                return(reply(list(
+                  jsonrpc = "2.0",
+                  id = msg$id,
+                  result = list(
+                    content = list(list(type = "text", text = txt)),
+                    isError = FALSE
+                  )
+                )))
+              }
+              if (identical(msg$params$name, "get_plot")) {
+                return(reply(list(
+                  jsonrpc = "2.0",
+                  id = msg$id,
+                  result = list(
+                    content = list(
+                      list(type = "image", mimeType = "image/png", data = "iVBORw0KGgo=")
+                    )
+                  )
+                )))
+              }
+            }
+            list(status = 404L, headers = list(), body = "")
+          }
+        )
+        httpuv::runServer("127.0.0.1", port, app)
+      },
+      args = list(port = port, mode = mode),
+      supervise = TRUE
+    )
+    url <- sprintf("http://127.0.0.1:%d/mcp/w/test", port)
+    deadline <- Sys.time() + 5
+    ready <- FALSE
+    while (Sys.time() < deadline) {
+      ok <- rlang::try_fetch(
+        {
+          httr2::request(url) |>
+            httr2::req_error(is_error = function(resp) FALSE) |>
+            httr2::req_timeout(1) |>
+            httr2::req_perform()
+          TRUE
+        },
+        error = function(cnd) FALSE
+      )
+      if (isTRUE(ok)) {
+        ready <- TRUE
+        break
+      }
+      Sys.sleep(0.1)
+    }
+    expect_true(ready)
+    list(srv = srv, url = url)
+  }
+
+  # 1. JSON mode with null fields, optional arg omission, text + image tool calls, and 401
+  json_srv <- start_mock_mcp_server("json")
+  withr::defer(json_srv$srv$kill())
+
+  snippet <- paste(
+    paste0("export POSITRON_MCP_URL=", json_srv$url),
+    "export POSITRON_MCP_TOKEN=expected-tok",
+    sep = "\n"
+  )
+  tools <- load_positron_mcp_tools(connection_input = snippet)
+  expect_length(tools, 2L)
+  expect_equal(tools[[1L]]@name, "run_code")
+  expect_equal(tools[[1L]](code = "1 + 1"), "ran:1 + 1|opt:FALSE")
+  img <- tools[[2L]]()
+  expect_true(inherits(img, "ellmer::ContentImageInline"))
+  expect_equal(img@data, "iVBORw0KGgo=")
+
+  bad_snippet <- paste(
+    paste0("export POSITRON_MCP_URL=", json_srv$url),
+    "export POSITRON_MCP_TOKEN=wrong-tok",
+    sep = "\n"
+  )
+  expect_warning(
+    bad_tools <- load_positron_mcp_tools(connection_input = bad_snippet),
+    "Authorization failed \\(HTTP 401\\)"
+  )
+  expect_equal(bad_tools, list())
+
+  # 2. SSE mode with null fields and Mcp-Session-Id
+  sse_srv <- start_mock_mcp_server("sse")
+  withr::defer(sse_srv$srv$kill())
+
+  sse_snippet <- paste(
+    paste0("export POSITRON_MCP_URL=", sse_srv$url),
+    "export POSITRON_MCP_TOKEN=expected-tok",
+    sep = "\n"
+  )
+  sse_tools <- load_positron_mcp_tools(connection_input = sse_snippet)
+  expect_length(sse_tools, 2L)
+  expect_equal(sse_tools[[1L]](code = "2 + 2", opt = "hi"), "ran:2 + 2|opt:TRUE")
+})
+
+test_that("mcp_tool_to_ellmer() unwraps nullable schemas into native ellmer types", {
+  tool_def <- list(
+    name = "evaluate_code",
+    description = "Evaluate code in Positron",
+    inputSchema = list(
+      type = "object",
+      properties = list(
+        code = list(type = "string", description = "Code"),
+        session_id = list(
+          type = list("string", "null"),
+          description = "Optional session ID"
+        ),
+        runtime = list(
+          description = "Optional runtime",
+          anyOf = list(
+            list(type = "string"),
+            list(type = "null")
+          )
+        ),
+        lang = list(
+          type = "string",
+          enum = list("r", "python"),
+          description = "Language"
+        ),
+        tags = list(
+          type = "array",
+          items = list(type = "string")
+        ),
+        opts = list(
+          type = "object",
+          properties = list(
+            timeout = list(type = list("integer", "null"))
+          )
+        )
+      ),
+      required = list("code", "session_id", "runtime")
+    )
+  )
+
+  tool <- mcp_tool_to_ellmer(tool_def, client = new.env(parent = emptyenv()))
+  props <- tool@arguments@properties
+
+  expect_s3_class(props$code, "ellmer::TypeBasic")
+  expect_true(props$code@required)
+  expect_equal(props$code@type, "string")
+
+  expect_s3_class(props$session_id, "ellmer::TypeBasic")
+  expect_false(props$session_id@required)
+  expect_equal(props$session_id@type, "string")
+
+  expect_s3_class(props$runtime, "ellmer::TypeBasic")
+  expect_false(props$runtime@required)
+  expect_equal(props$runtime@type, "string")
+  expect_equal(props$runtime@description, "Optional runtime")
+
+  expect_s3_class(props$lang, "ellmer::TypeEnum")
+  expect_false(props$lang@required)
+  expect_equal(props$lang@values, c("r", "python"))
+
+  expect_s3_class(props$tags, "ellmer::TypeArray")
+  expect_s3_class(props$opts, "ellmer::TypeObject")
+  expect_s3_class(props$opts@properties$timeout, "ellmer::TypeBasic")
+  expect_false(props$opts@properties$timeout@required)
+  expect_equal(props$opts@properties$timeout@type, "integer")
 })

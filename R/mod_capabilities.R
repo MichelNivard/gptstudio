@@ -129,6 +129,75 @@ mod_capabilities_ui <- function(
     )
   }
 
+  positron_mcp_section <- htmltools::tagList(
+    bslib::input_switch(
+      id = ns("enable_positron_mcp"),
+      label = info_tip(
+        "Positron MCP",
+        paste(
+          "Connect to Positron's built-in MCP server to run R/Python code",
+          "and inspect plots in your active Positron consoles."
+        )
+      ),
+      value = FALSE,
+      width = "100%"
+    ),
+    shiny::conditionalPanel(
+      condition = "input.enable_positron_mcp == true",
+      ns = ns,
+      htmltools::div(
+        class = "ps-2 border-start mb-3",
+        htmltools::div(
+          class = "small text-muted mb-2",
+          t_txt(paste(
+            "In Positron, enable ai.mcp.enabled, run",
+            "Positron MCP: Show Connected Agents -> Copy Connection Details,",
+            "and paste it below."
+          ))
+        ),
+        shiny::textAreaInput(
+          inputId = ns("positron_mcp_input"),
+          label = t_txt("Positron MCP connection details"),
+          value = "",
+          placeholder = paste(
+            "export POSITRON_MCP_URL=http://127.0.0.1:.../mcp/...",
+            "export POSITRON_MCP_TOKEN=...",
+            sep = "\n"
+          ),
+          rows = 3,
+          width = "100%"
+        ),
+        shiny::uiOutput(ns("positron_mcp_status")),
+        htmltools::tags$details(
+          class = "mb-2",
+          htmltools::tags$summary(
+            class = "small text-muted",
+            t_txt("Separate bearer token (optional, for plain URLs)")
+          ),
+          htmltools::div(
+            class = "mt-2",
+            shiny::passwordInput(
+              inputId = ns("positron_mcp_token"),
+              label = NULL,
+              value = "",
+              placeholder = t_txt("Paste bearer token"),
+              width = "100%"
+            )
+          )
+        ),
+        shiny::actionButton(
+          inputId = ns("connect_positron_mcp"),
+          label = htmltools::tagList(
+            bsicons::bs_icon("plug"),
+            " ",
+            t_txt("Connect Positron MCP")
+          ),
+          class = "btn-sm gptstudio-btn-subtle w-100"
+        )
+      )
+    )
+  )
+
   mcp_section <- if (has_mcp) {
     htmltools::tagList(
       bslib::input_switch(
@@ -147,56 +216,6 @@ mod_capabilities_ui <- function(
         condition = "input.enable_live_session == true",
         ns = ns,
         live_status_hint
-      ),
-      bslib::input_switch(
-        id = ns("enable_positron_mcp"),
-        label = info_tip(
-          "Positron MCP",
-          paste(
-            "Connect to Positron's built-in MCP server to run R/Python code",
-            "and inspect plots in your active Positron consoles."
-          )
-        ),
-        value = FALSE,
-        width = "100%"
-      ),
-      shiny::conditionalPanel(
-        condition = "input.enable_positron_mcp == true",
-        ns = ns,
-        htmltools::div(
-          class = "ps-2 border-start mb-3",
-          htmltools::div(
-            class = "small text-muted mb-2",
-            t_txt(paste(
-              "In Positron, enable ai.mcp.enabled, run",
-              "Positron MCP: Show Connected Agents -> Copy Connection Details,",
-              "and paste the URL or JSON below."
-            ))
-          ),
-          shiny::textAreaInput(
-            inputId = ns("positron_mcp_input"),
-            label = t_txt("Positron MCP URL or JSON"),
-            value = "",
-            placeholder = "http://127.0.0.1:<port>/mcp  or  { \"url\": ... }",
-            rows = 3,
-            width = "100%"
-          ),
-          shiny::passwordInput(
-            inputId = ns("positron_mcp_token"),
-            label = t_txt("Bearer token (optional if in JSON)"),
-            value = "",
-            width = "100%"
-          ),
-          shiny::actionButton(
-            inputId = ns("connect_positron_mcp"),
-            label = htmltools::tagList(
-              bsicons::bs_icon("plug"),
-              " ",
-              t_txt("Connect Positron MCP")
-            ),
-            class = "btn-sm gptstudio-btn-subtle w-100"
-          )
-        )
       ),
       bslib::input_switch(
         id = ns("enable_mcp"),
@@ -247,6 +266,7 @@ mod_capabilities_ui <- function(
     btw_section,
     htmltools::tags$hr(class = "my-3"),
     htmltools::h6(class = "fw-semibold mb-2", t_txt("Live IDE Console & MCP ({mcptools})")),
+    positron_mcp_section,
     mcp_section,
     shiny::uiOutput(ns("tools_summary"))
   )
@@ -258,6 +278,8 @@ mod_capabilities_server <- function(
   translator = create_translator()
 ) {
   shiny::moduleServer(id, function(input, output, session) {
+    t_txt <- function(key) safe_translate_text(translator, key)
+
     rv <- shiny::reactiveValues(
       enable_docs = FALSE,
       enable_files = FALSE,
@@ -268,6 +290,9 @@ mod_capabilities_server <- function(
       enable_positron_mcp = FALSE,
       positron_mcp_input = "",
       positron_mcp_token = "",
+      last_auto_positron_input = "",
+      positron_connected_url = NULL,
+      positron_using_env = FALSE,
       enable_mcp = FALSE,
       mcp_config = "",
       tools = list(),
@@ -275,7 +300,7 @@ mod_capabilities_server <- function(
       updated = 0L
     )
 
-    refresh_tools <- function(connect_positron = FALSE) {
+    refresh_tools <- function(connect_positron = FALSE, auto_connect = FALSE) {
       rv$enable_docs <- isTRUE(allow_tools) && isTRUE(input$enable_docs)
       rv$enable_files <- isTRUE(allow_tools) && isTRUE(input$enable_files)
       rv$enable_files_write <- isTRUE(allow_tools) && isTRUE(input$enable_files_write)
@@ -288,20 +313,54 @@ mod_capabilities_server <- function(
 
       if (isTRUE(connect_positron)) {
         rv$positron_mcp_input <- input$positron_mcp_input %||% ""
-        rv$positron_mcp_token <- input$positron_mcp_token %||% ""
-        if (!nzchar(trimws(rv$positron_mcp_input))) {
-          gptstudio_toast(
-            safe_translate_text(translator, "Positron MCP URL or JSON"),
-            header = safe_translate_text(translator, "Positron MCP"),
-            type = "warning",
-            duration_s = 4,
-            id = "positron_mcp_status",
-            session = session
-          )
+        rv$positron_mcp_token <- if (isTRUE(auto_connect)) {
+          ""
+        } else {
+          input$positron_mcp_token %||% ""
         }
+      } else if (
+        isTRUE(rv$enable_positron_mcp) &&
+          !nzchar(trimws(rv$positron_mcp_input)) &&
+          is_complete_positron_mcp_paste(input$positron_mcp_input)
+      ) {
+        rv$positron_mcp_input <- input$positron_mcp_input %||% ""
+        rv$positron_mcp_token <- ""
+        connect_positron <- TRUE
       }
 
-      pos_active <- isTRUE(rv$enable_positron_mcp) && nzchar(trimws(rv$positron_mcp_input))
+      has_input <- nzchar(trimws(rv$positron_mcp_input))
+      env_cfg <- if (!has_input) detect_positron_mcp_env() else NULL
+      using_env <- !has_input && !is.null(env_cfg)
+      eff_input <- if (has_input) {
+        rv$positron_mcp_input
+      } else if (using_env) {
+        env_cfg$url
+      } else {
+        ""
+      }
+      eff_token <- if (has_input) {
+        rv$positron_mcp_token
+      } else if (using_env) {
+        env_cfg$token
+      } else {
+        ""
+      }
+
+      if (isTRUE(connect_positron) && !nzchar(trimws(eff_input))) {
+        gptstudio_toast(
+          safe_translate_text(
+            translator,
+            "Paste Positron MCP connection details or a URL first."
+          ),
+          header = safe_translate_text(translator, "Positron MCP"),
+          type = "warning",
+          duration_s = 4,
+          id = "positron_mcp_status",
+          session = session
+        )
+      }
+
+      pos_active <- isTRUE(rv$enable_positron_mcp) && nzchar(trimws(eff_input))
 
       warnings_seen <- character()
       rv$tools <- withCallingHandlers(
@@ -313,8 +372,8 @@ mod_capabilities_server <- function(
           enable_sessioninfo = rv$enable_sessioninfo,
           enable_live_session = rv$enable_live_session,
           enable_positron_mcp = pos_active,
-          positron_mcp_input = rv$positron_mcp_input,
-          positron_mcp_token = rv$positron_mcp_token,
+          positron_mcp_input = eff_input,
+          positron_mcp_token = eff_token,
           enable_mcp = rv$enable_mcp,
           mcp_config = rv$mcp_config,
           allow_tools = allow_tools
@@ -325,6 +384,22 @@ mod_capabilities_server <- function(
         }
       )
 
+      pos_warned <- any(grepl("Positron MCP", warnings_seen, fixed = TRUE))
+      prev_connected <- !is.null(rv$positron_connected_url)
+      if (isTRUE(pos_active) && !pos_warned) {
+        display_url <- rlang::try_fetch(
+          extract_positron_mcp_display_url(
+            parse_positron_mcp_config(eff_input, token = eff_token)
+          ),
+          error = function(cnd) NULL
+        )
+        rv$positron_connected_url <- display_url %||% eff_input
+        rv$positron_using_env <- using_env
+      } else {
+        rv$positron_connected_url <- NULL
+        rv$positron_using_env <- FALSE
+      }
+
       if (length(warnings_seen) > 0L) {
         gptstudio_toast(
           paste(unique(warnings_seen), collapse = "\n"),
@@ -334,7 +409,11 @@ mod_capabilities_server <- function(
           id = "tools_warning",
           session = session
         )
-      } else if (isTRUE(connect_positron) && isTRUE(pos_active) && length(rv$tools) > 0L) {
+      } else if (
+        !is.null(rv$positron_connected_url) &&
+          length(rv$tools) > 0L &&
+          (isTRUE(connect_positron) || (!prev_connected && isTRUE(using_env)))
+      ) {
         gptstudio_toast(
           safe_translate_text(translator, "Connected to Positron MCP."),
           header = safe_translate_text(translator, "Positron MCP"),
@@ -352,7 +431,7 @@ mod_capabilities_server <- function(
         enable_run_r = rv$enable_run_r,
         enable_sessioninfo = rv$enable_sessioninfo,
         enable_live_session = rv$enable_live_session,
-        enable_positron_mcp = pos_active,
+        enable_positron_mcp = !is.null(rv$positron_connected_url),
         enable_mcp = rv$enable_mcp,
         allow_tools = allow_tools
       )
@@ -377,9 +456,62 @@ mod_capabilities_server <- function(
       )
 
     shiny::observe({
+      if (!isTRUE(allow_tools) || !isTRUE(input$enable_positron_mcp)) {
+        return()
+      }
+      trimmed <- trimws(input$positron_mcp_input %||% "")
+      if (
+        !identical(trimmed, rv$last_auto_positron_input) &&
+          is_complete_positron_mcp_paste(trimmed)
+      ) {
+        rv$last_auto_positron_input <- trimmed
+        refresh_tools(connect_positron = TRUE, auto_connect = TRUE)
+      }
+    }) |>
+      shiny::bindEvent(input$positron_mcp_input, ignoreInit = TRUE)
+
+    shiny::observe({
       refresh_tools(connect_positron = TRUE)
     }) |>
       shiny::bindEvent(input$connect_positron_mcp, ignoreInit = TRUE)
+
+    output$positron_mcp_status <- shiny::renderUI({
+      if (!is.null(rv$positron_connected_url)) {
+        msg <- if (isTRUE(rv$positron_using_env)) {
+          t_txt("Using POSITRON_MCP_URL from environment.")
+        } else {
+          t_txt("Connected to Positron MCP.")
+        }
+        return(
+          htmltools::div(
+            class = "small text-success mb-2",
+            htmltools::div(
+              class = "d-flex align-items-center gap-1",
+              bsicons::bs_icon("check-circle-fill", size = "0.85em"),
+              htmltools::tags$span(msg)
+            ),
+            htmltools::tags$code(
+              class = "d-block text-truncate mt-1",
+              rv$positron_connected_url
+            )
+          )
+        )
+      }
+
+      if (!is.null(detect_positron_mcp_env())) {
+        return(
+          htmltools::div(
+            class = "small text-success mb-2 d-flex align-items-center gap-1",
+            bsicons::bs_icon("check-circle-fill", size = "0.85em"),
+            htmltools::tags$span(
+              t_txt("Detected POSITRON_MCP_URL in your environment.")
+            )
+          )
+        )
+      }
+
+      NULL
+    })
 
     output$tools_summary <- shiny::renderUI({
       n_tools <- length(rv$tools)
