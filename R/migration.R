@@ -93,7 +93,7 @@ migrate_legacy_history <- function(legacy_file = legacy_history_file(),
         migrated <- migrated + 1L
       },
       error = function(cnd) {
-        conv_id <- conv$id %||% "unknown"
+        conv_id <- conv$id %||% "unknown" # nolint: object_usage_linter
         cli::cli_warn(
           "Skipped migrating legacy conversation {.val {conv_id}}: {conditionMessage(cnd)}"
         )
@@ -101,7 +101,7 @@ migrate_legacy_history <- function(legacy_file = legacy_history_file(),
     )
   }
 
-  backup_path <- backup_legacy_file(legacy_file)
+  backup_path <- backup_legacy_file(legacy_file) # nolint: object_usage_linter
   if (migrated > 0L) {
     cli::cli_inform(c(
       "v" = "Migrated {migrated} legacy conversation{?s} to gptstudio 0.5 history store.",

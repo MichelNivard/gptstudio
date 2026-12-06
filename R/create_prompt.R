@@ -7,13 +7,14 @@
 #'
 #' @noRd
 chat_create_system_prompt <- function(
-    style = getOption("gptstudio.code_style"),
-    skill = getOption("gptstudio.skill"),
-    task = getOption("gptstudio.task"),
-    custom_prompt = getOption("gptstudio.custom_prompt"),
-    in_source = FALSE,
-    project_dir = NULL,
-    include_project_instructions = FALSE) {
+  style = getOption("gptstudio.code_style"),
+  skill = getOption("gptstudio.skill"),
+  task = getOption("gptstudio.task"),
+  custom_prompt = getOption("gptstudio.custom_prompt"),
+  in_source = FALSE,
+  project_dir = NULL,
+  include_project_instructions = FALSE
+) {
   if (!is.null(style)) {
     rlang::arg_match(style, values = c("tidyverse", "base", "no preference"))
   }
@@ -223,11 +224,12 @@ delete_custom_prompt <- function(name) {
 }
 
 prepare_chat_history <- function(
-    history = list(list(role = "system", content = "You are an R chat assistant")),
-    style = getOption("gptstudio.code_style"),
-    skill = getOption("gptstudio.skill"),
-    task = getOption("gptstudio.task", "coding"),
-    custom_prompt = NULL) {
+  history = list(list(role = "system", content = "You are an R chat assistant")),
+  style = getOption("gptstudio.code_style"),
+  skill = getOption("gptstudio.skill"),
+  task = getOption("gptstudio.task", "coding"),
+  custom_prompt = NULL
+) {
   instructions <- list(
     list(
       role = "system",

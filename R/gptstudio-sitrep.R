@@ -108,7 +108,7 @@ gptstudio_sitrep <- function(verbose = TRUE, test_connections = FALSE) {
 
   cli::cli_h2("Current Settings")
   policy <- get_allowed_models_policy()
-  policy_summary <- if (is.null(policy)) {
+  policy_summary <- if (is.null(policy)) { # nolint: object_usage_linter
     "unrestricted"
   } else {
     paste(names(policy), collapse = ", ")
@@ -134,9 +134,9 @@ gptstudio_sitrep <- function(verbose = TRUE, test_connections = FALSE) {
 
     if (nrow(configured) > 0L) {
       for (i in seq_len(nrow(configured))) {
-        lbl <- configured$label[i]
+        lbl <- configured$label[i] # nolint: object_usage_linter
         svc <- configured$service[i]
-        src <- configured$source[i]
+        src <- configured$source[i] # nolint: object_usage_linter
         cli::cli_alert_success("{lbl} ({.val {svc}}) via {.code {src}}")
       }
     } else {
@@ -165,7 +165,7 @@ gptstudio_sitrep <- function(verbose = TRUE, test_connections = FALSE) {
 
     for (pkg in names(optional_pkgs)) {
       if (isTRUE(optional_pkgs[[pkg]])) {
-        ver <- as.character(utils::packageVersion(pkg))
+        ver <- as.character(utils::packageVersion(pkg)) # nolint: object_usage_linter
         cli::cli_alert_success("{.pkg {pkg}} ({ver}) installed")
       } else {
         cli::cli_alert_info(

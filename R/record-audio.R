@@ -34,15 +34,16 @@
 #' @importFrom htmltools tag tags tagList div
 #' @importFrom shiny icon
 input_audio_clip <- function(
-    id,
-    record_label = "Record",
-    stop_label = "Stop",
-    reset_on_record = TRUE,
-    mime_type = NULL,
-    audio_bits_per_second = NULL,
-    show_mic_settings = TRUE,
-    compact = FALSE,
-    ...) {
+  id,
+  record_label = "Record",
+  stop_label = "Stop",
+  reset_on_record = TRUE,
+  mime_type = NULL,
+  audio_bits_per_second = NULL,
+  show_mic_settings = TRUE,
+  compact = FALSE,
+  ...
+) {
   settings_menu <- if (isTRUE(show_mic_settings) && !isTRUE(compact)) {
     tag("av-settings-menu", list(
       slot = "settings",

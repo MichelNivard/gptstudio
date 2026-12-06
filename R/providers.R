@@ -612,7 +612,7 @@ resolve_initial_provider_model <- function(service = getOption("gptstudio.servic
 
   is_allowed_service <- function(svc) {
     if (is.null(policy) || !isTRUE(attr(policy, "restrict_providers")) ||
-        !is.list(policy) || is.null(names(policy)) || length(policy) == 0L) {
+          !is.list(policy) || is.null(names(policy)) || length(policy) == 0L) {
       return(TRUE)
     }
     svc %in% names(policy)

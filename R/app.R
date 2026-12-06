@@ -226,7 +226,7 @@ build_provider_choices <- function(allowed_models = NULL, check_local = FALSE) {
   policy <- get_allowed_models_policy(allowed_models = allowed_models)
 
   if (is.list(policy) && isTRUE(attr(policy, "restrict_providers")) &&
-      !is.null(names(policy)) && length(policy) > 0L) {
+        !is.null(names(policy)) && length(policy) > 0L) {
     detected <- detected[detected$service %in% names(policy), , drop = FALSE]
   }
 

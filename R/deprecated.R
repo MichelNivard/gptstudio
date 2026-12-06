@@ -67,12 +67,13 @@ infer_service_from_skeleton <- function(skeleton) {
 #' @keywords internal
 #' @export
 create_completion_azure_openai <- function(
-    prompt,
-    task = Sys.getenv("AZURE_OPENAI_TASK"),
-    base_url = Sys.getenv("AZURE_OPENAI_ENDPOINT"),
-    deployment_name = Sys.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"),
-    api_key = Sys.getenv("AZURE_OPENAI_API_KEY"),
-    api_version = Sys.getenv("AZURE_OPENAI_API_VERSION")) {
+  prompt,
+  task = Sys.getenv("AZURE_OPENAI_TASK"),
+  base_url = Sys.getenv("AZURE_OPENAI_ENDPOINT"),
+  deployment_name = Sys.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"),
+  api_key = Sys.getenv("AZURE_OPENAI_API_KEY"),
+  api_version = Sys.getenv("AZURE_OPENAI_API_VERSION")
+) {
   lifecycle::deprecate_warn(
     when = "0.5.0",
     what = "create_completion_azure_openai()",
