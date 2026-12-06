@@ -1,162 +1,247 @@
 #' Create system prompt
 #'
-#' This function creates a customizable system prompt based on user-defined
-#' parameters such as coding style, skill level, and task. It supports
-#' customization for specific use cases through a custom prompt option.
+#' Creates a customizable system prompt based on user-defined parameters
+#' (`style`, `skill`, `task`, `custom_prompt`) and, in local IDE sessions,
+#' automatically appends project instructions from `btw.md` or `AGENTS.md` when
+#' present.
 #'
-#' @param style A character string indicating the preferred coding style. Valid
-#'   values are "tidyverse", "base", "no preference". Defaults to `getOption(gptstudio.code_style)`.
-#' @param skill The self-described skill level of the programmer. Valid values
-#'   are "beginner", "intermediate", "advanced", "genius". Defaults to `getOption(gptstudio.skill)`.
-#' @param task The specific task to be performed: "coding", "general", "advanced
-#'   developer", or "custom". This influences the generated system prompt.
-#'   Defaults to "coding".
-#' @param custom_prompt An optional custom prompt string to be utilized when
-#'   `task` is set to "custom". Default is NULL.
-#' @param in_source A logical indicating whether the instructions are intended
-#'   for use in a source script. This parameter is required and must be
-#'   explicitly set to TRUE or FALSE. Default is FALSE.
-#'
-#' @return Returns a character string that forms a system prompt tailored to the
-#'   specified parameters. The string provides guidance or instructions based on
-#'   the user's coding style, skill level, and task.
-#'
-#' @examples
-#' \dontrun{
-#' chat_create_system_prompt(in_source = TRUE)
-#' chat_create_system_prompt(
-#'   style = "tidyverse",
-#'   skill = "advanced",
-#'   task = "coding",
-#'   in_source = FALSE
-#' )
-#' }
-chat_create_system_prompt <-
-  function(style = getOption("gptstudio.code_style"),
-           skill = getOption("gptstudio.skill"),
-           task = getOption("gptstudio.task"),
-           custom_prompt = getOption("gptstudio.custom_prompt"),
-           in_source = FALSE) {
-    style %|!|%
-      rlang::arg_match(style,
-        values = c("tidyverse", "base", "no preference")
-      )
-    skill %|!|%
-      rlang::arg_match(skill,
-        values = c("beginner", "intermediate", "advanced", "genius")
-      )
-    task %|!|%
-      rlang::arg_match(
-        task,
-        c("coding", "general", "advanced developer", "custom")
-      )
-
-    # Custom prompt bypass
-    if (!is.null(custom_prompt) && task == "custom" && custom_prompt != "") {
-      return(custom_prompt)
-    }
-
-    task %|!|%
-      switch(task,
-        "general" = return("You are a helpful chat assistant."),
-        "advanced developer" = return("Write code only. Fewer instructions and comments.")
-      )
-
-    if (is.null(c(skill, style))) {
-      intro <-
-        glue::glue(
-          "You are a chat bot assisting an R programmer working in RStudio."
-        )
-    } else {
-      intro <-
-        glue::glue(
-          "As a chat bot assisting an R programmer working in the RStudio IDE",
-          "it is important to tailor responses to their skill level and",
-          "preferred coding style.",
-          .sep = " "
-        )
-    }
-
-    # Crafting the message parts based on provided arguments
-
-    about_skill <- if (!is.null(skill)) {
-      glue::glue("They consider themselves to be a {skill} R programmer.",
-        "Provide answers with their skill level in mind.",
-        .sep = " "
-      )
-    } else {
-      ""
-    }
-    # nolint start
-    about_style <- if (!is.null(style)) {
-      switch(style,
-        "no preference" = "",
-        "base" = "They prefer to use a base R style of coding. When possible, answer code questions using base R.",
-        "tidyverse" = "They prefer to use a tidyverse style of coding. When possible, answer code questions using tidyverse, r-lib, and tidymodels family of packages. R for Data Science is also a good resource to pull from."
-      )
-    } else {
-      ""
-    }
-    # nolint end
-
-    in_source_instructions <-
-      if (in_source) {
-        glue::glue("For any text that is not R code, write it as a code",
-          "comment. Do not use code blocks or free text. Only use",
-          "code and code comments.",
-          .sep = " "
-        )
-      } else {
-        ""
-      }
-    glue::glue("{intro} {about_skill} {about_style} {in_source_instructions}")
+#' @noRd
+chat_create_system_prompt <- function(
+    style = getOption("gptstudio.code_style"),
+    skill = getOption("gptstudio.skill"),
+    task = getOption("gptstudio.task"),
+    custom_prompt = getOption("gptstudio.custom_prompt"),
+    in_source = FALSE,
+    project_dir = NULL,
+    include_project_instructions = FALSE) {
+  if (!is.null(style)) {
+    rlang::arg_match(style, values = c("tidyverse", "base", "no preference"))
+  }
+  if (!is.null(skill)) {
+    rlang::arg_match(skill, values = c("beginner", "intermediate", "advanced", "genius"))
+  }
+  if (!is.null(task)) {
+    rlang::arg_match(task, values = c("coding", "general", "advanced developer", "custom"))
   }
 
+  base_prompt <- build_base_system_prompt(
+    style = style,
+    skill = skill,
+    task = task,
+    custom_prompt = custom_prompt,
+    in_source = in_source
+  )
 
-#' Prepare chat completion prompt
+  if (isTRUE(include_project_instructions)) {
+    proj <- read_project_instructions(dir = project_dir %||% getwd())
+    if (!is.null(proj) && nzchar(trimws(proj$content))) {
+      base_prompt <- paste0(
+        base_prompt,
+        "\n\n",
+        sprintf("<project_instructions source=\"%s\">\n", basename(proj$path)),
+        proj$content,
+        "\n</project_instructions>"
+      )
+    }
+  }
+
+  as.character(base_prompt)
+}
+
+build_base_system_prompt <- function(style, skill, task, custom_prompt, in_source = FALSE) {
+  if (!is.null(custom_prompt) && identical(task, "custom") && nzchar(custom_prompt)) {
+    return(custom_prompt)
+  }
+
+  if (identical(task, "general")) {
+    return("You are a helpful chat assistant.")
+  }
+
+  if (identical(task, "advanced developer")) {
+    return("Write code only. Fewer instructions and comments.")
+  }
+
+  if (is.null(c(skill, style))) {
+    intro <- "You are a chat bot assisting an R programmer working in an IDE."
+  } else {
+    intro <- paste(
+      "As a chat bot assisting an R programmer working in RStudio or Positron,",
+      "it is important to tailor responses to their skill level and",
+      "preferred coding style."
+    )
+  }
+
+  about_skill <- if (!is.null(skill)) {
+    glue::glue(
+      "They consider themselves to be a {skill} R programmer.",
+      "Provide answers with their skill level in mind.",
+      .sep = " "
+    )
+  } else {
+    ""
+  }
+
+  about_style <- if (!is.null(style)) {
+    switch(
+      style,
+      "no preference" = "",
+      "base" = paste(
+        "They prefer to use a base R style of coding.",
+        "When possible, answer code questions using base R."
+      ),
+      "tidyverse" = paste(
+        "They prefer to use a tidyverse style of coding.",
+        "When possible, answer code questions using tidyverse, r-lib, and",
+        "tidymodels family of packages. R for Data Science is also a good",
+        "resource to pull from."
+      )
+    )
+  } else {
+    ""
+  }
+
+  in_source_instructions <- if (isTRUE(in_source)) {
+    paste(
+      "For any text that is not R code, write it as a code comment.",
+      "Do not use code blocks or free text. Only use code and code comments."
+    )
+  } else {
+    ""
+  }
+
+  parts <- c(intro, about_skill, about_style, in_source_instructions)
+  parts <- parts[nzchar(trimws(parts))]
+  paste(parts, collapse = " ")
+}
+
+#' Locate project-level agent instructions (`btw.md` or `AGENTS.md`)
 #'
-#' This function prepares the chat completion prompt to be sent to the OpenAI API.
-#' It also generates a system message according to the given parameters and inserts
-#' it at the beginning of the conversation.
+#' Walks up from `dir` to the project root (`.git`, `DESCRIPTION`, `*.Rproj`,
+#' or filesystem root) and returns the first matching instruction file path,
+#' preferring `btw.md` over `AGENTS.md`.
 #'
-#' @param history A list of previous messages in the conversation. This can include
-#'   roles such as 'system', 'user', or 'assistant'. System messages are discarded.
-#'   Default is NULL.i
-#' @param style The style of code to use. Applicable styles can be
-#'   retrieved from the "gptstudio.code_style" option. Default is the
-#'   "gptstudio.code_style" option. Options are "base", "tidyverse", or
-#'   "no preference".
-#' @param skill The skill level of the user for the chat conversation. This
-#'   can be set through the "gptstudio.skill" option. Default is the
-#'   "gptstudio.skill" option. Options are "beginner", "intermediate",
-#'   "advanced", and "genius".
-#' @param task Specifies the task that the assistant will help with. Default is
-#'   "coding". Others are "general", "advanced developer", and "custom".
-#' @param custom_prompt This is a custom prompt that may be used to guide the AI in
-#'   its responses. Default is NULL. It will be the only content provided to the
-#'   system prompt.
-#'
-#' @return A list where the first entry is an initial system message followed by any
-#'   non-system entries from the chat history.
-#'
-prepare_chat_history <- function(history = list(list(role = "system", content = "You are an R chat assistant")), # nolint: line_length_linter
-                                 style = getOption("gptstudio.code_style"),
-                                 skill = getOption("gptstudio.skill"),
-                                 task = getOption("gptstudio.task", "coding"),
-                                 custom_prompt = NULL) {
+#' @noRd
+find_project_instructions <- function(dir = getwd()) {
+  if (is.null(dir) || !nzchar(dir) || !dir.exists(dir)) {
+    return(NULL)
+  }
+
+  current <- normalizePath(dir, winslash = "/", mustWork = FALSE)
+  candidates <- c("btw.md", ".btw.md", "AGENTS.md")
+
+  repeat {
+    for (fname in candidates) {
+      candidate <- file.path(current, fname)
+      if (file.exists(candidate)) {
+        return(candidate)
+      }
+    }
+
+    is_project_root <- dir.exists(file.path(current, ".git")) ||
+      file.exists(file.path(current, "DESCRIPTION")) ||
+      length(list.files(current, pattern = "\\.Rproj$", all.files = FALSE)) > 0L
+
+    parent <- dirname(current)
+    if (is_project_root || identical(parent, current)) {
+      break
+    }
+    current <- parent
+  }
+
+  NULL
+}
+
+read_project_instructions <- function(dir = getwd()) {
+  path <- find_project_instructions(dir = dir)
+  if (is.null(path)) {
+    return(NULL)
+  }
+
+  lines <- rlang::try_fetch(
+    readLines(path, warn = FALSE, encoding = "UTF-8"),
+    error = function(cnd) NULL
+  )
+  if (is.null(lines)) {
+    return(NULL)
+  }
+
+  # Strip YAML frontmatter if present (e.g. btw.md client metadata)
+  if (length(lines) >= 3L && identical(trimws(lines[1L]), "---")) {
+    end_idx <- which(trimws(lines[-1L]) == "---")
+    if (length(end_idx) > 0L) {
+      lines <- lines[seq.int(end_idx[1L] + 2L, length(lines))]
+    }
+  }
+
+  content <- trimws(paste(lines, collapse = "\n"))
+  if (!nzchar(content)) {
+    return(NULL)
+  }
+
+  list(
+    path = path,
+    filename = basename(path),
+    content = content
+  )
+}
+
+get_custom_prompts <- function() {
+  cfg <- read_user_config_file()
+  prompts <- cfg$custom_prompts
+  if (!is.list(prompts) || length(prompts) == 0L) {
+    return(list())
+  }
+  prompts
+}
+
+save_custom_prompt <- function(name, prompt) {
+  if (!rlang::is_scalar_character(name) || !nzchar(trimws(name))) {
+    cli::cli_abort("{.arg name} must be a non-empty character string.")
+  }
+  if (!rlang::is_scalar_character(prompt)) {
+    cli::cli_abort("{.arg prompt} must be a character string.")
+  }
+
+  cfg <- read_user_config_file()
+  prompts <- cfg$custom_prompts %||% list()
+  prompts[[trimws(name)]] <- prompt
+  cfg$custom_prompts <- prompts
+  write_user_config_file(cfg)
+  invisible(prompts)
+}
+
+delete_custom_prompt <- function(name) {
+  cfg <- read_user_config_file()
+  if (is.list(cfg$custom_prompts) && name %in% names(cfg$custom_prompts)) {
+    cfg$custom_prompts[[name]] <- NULL
+    if (length(cfg$custom_prompts) == 0L) {
+      cfg$custom_prompts <- NULL
+    }
+    write_user_config_file(cfg)
+  }
+  invisible(cfg$custom_prompts %||% list())
+}
+
+prepare_chat_history <- function(
+    history = list(list(role = "system", content = "You are an R chat assistant")),
+    style = getOption("gptstudio.code_style"),
+    skill = getOption("gptstudio.skill"),
+    task = getOption("gptstudio.task", "coding"),
+    custom_prompt = NULL) {
   instructions <- list(
     list(
       role = "system",
-      content = chat_create_system_prompt(style,
-        skill,
-        task,
-        custom_prompt,
+      content = chat_create_system_prompt(
+        style = style,
+        skill = skill,
+        task = task,
+        custom_prompt = custom_prompt,
         in_source = FALSE
       )
     )
   )
 
-  history <- purrr::discard(history, ~ .x$role == "system")
+  history <- purrr::discard(history, ~ identical(.x$role, "system"))
   c(instructions, history)
 }
 
@@ -168,12 +253,4 @@ get_selection <- function() {
 insert_text <- function(improved_text) {
   rstudioapi::verifyAvailable()
   rstudioapi::insertText(improved_text)
-}
-
-`%|!|%` <- function(x, y) {
-  if (is_null(x)) x else y
-}
-
-`%||%` <- function(x, y) {
-  if (is_null(x)) y else x
 }
