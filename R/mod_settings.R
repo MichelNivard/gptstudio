@@ -191,7 +191,8 @@ mod_settings_server <- function(id,
       language_updated = 0L
     )
 
-    inputs_initialized <- FALSE
+    init_state <- new.env(parent = emptyenv())
+    init_state$done <- FALSE
 
     shiny::observe({
       prev_lang <- rv$language
@@ -211,8 +212,8 @@ mod_settings_server <- function(id,
         rv$use_project_instructions <- isTRUE(input$use_project_instructions)
       }
 
-      if (!inputs_initialized) {
-        inputs_initialized <<- TRUE
+      if (!isTRUE(init_state$done)) {
+        init_state$done <- TRUE
         return()
       }
 

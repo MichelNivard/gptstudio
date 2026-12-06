@@ -805,15 +805,16 @@ gptstudio_app_server <- function(input,
       NULL
     }
 
-    service_initialized <- FALSE
+    service_init_state <- new.env(parent = emptyenv())
+    service_init_state$done <- FALSE
 
     shiny::observe({
       svc <- input$service
       shiny::req(svc)
-      is_initial <- !service_initialized &&
+      is_initial <- !isTRUE(service_init_state$done) &&
         identical(svc, shiny::isolate(active_service())) &&
         !isTRUE(input$refresh_models > 0L)
-      service_initialized <<- TRUE
+      service_init_state$done <- TRUE
       selected_service(svc)
       chosen_model <- load_models_for_service(svc)
       if (!is.null(chosen_model) && nzchar(chosen_model)) {

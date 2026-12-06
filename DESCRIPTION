@@ -47,6 +47,7 @@ Suggests:
     btw,
     grDevices,
     knitr,
+    later,
     mcptools,
     pkgload,
     promises,
