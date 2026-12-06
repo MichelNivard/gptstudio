@@ -16,7 +16,7 @@ knitr::opts_chunk$set(
 
 ### Creating an Perplexity Account
 
-- Go to the [Perplexity website](https://perplexity.ai/) and sign up.
+- Go to the [Perplexity website](https://www.perplexity.ai/) and sign up.
 - Verify your account as instructed.
 
 ### Creating an Perplexity API Key

@@ -2,28 +2,40 @@
 % Please edit documentation in R/api-transcribe-audio.R
 \name{transcribe_audio}
 \alias{transcribe_audio}
-\title{Transcribe Audio from Data URI Using OpenAI's Whisper Model}
+\title{Transcribe Audio from Data URI Using OpenAI's Transcription API}
 \usage{
-transcribe_audio(audio_input, api_key = Sys.getenv("OPENAI_API_KEY"))
+transcribe_audio(
+  audio_input,
+  api_key = Sys.getenv("OPENAI_API_KEY"),
+  model = getOption("gptstudio.transcription_model", "gpt-4o-mini-transcribe"),
+  base_url = get_openai_base_url()
+)
 }
 \arguments{
-\item{audio_input}{A string. The audio data in data URI format.}
+\item{audio_input}{A single character string containing the audio data URI.}
 
-\item{api_key}{A string. Your OpenAI API key. Defaults to the OPENAI_API_KEY
-environment variable.}
+\item{api_key}{Your OpenAI (or OpenAI-compatible) API key. Defaults to
+\code{Sys.getenv("OPENAI_API_KEY")}.}
+
+\item{model}{Transcription model ID. Defaults to
+\code{getOption("gptstudio.transcription_model", "gpt-4o-mini-transcribe")}.}
+
+\item{base_url}{Base API URL. Defaults to \code{getOption("gptstudio.openai_url")}
+or \code{OPENAI_API_URL} (\code{"https://api.openai.com/v1"}).}
 }
 \value{
-A string containing the transcribed text.
+A character string containing the transcribed text (returned
+invisibly).
 }
 \description{
-This function takes an audio file in data URI format, converts it to WAV, and
-sends it to OpenAI's transcription API to get the transcribed text.
+Decodes a base64 audio data URI (such as \code{audio/webm} recorded by
+\code{\link[=input_audio_clip]{input_audio_clip()}}) and sends it directly to the configured OpenAI
+\verb{/audio/transcriptions} endpoint—no \code{ffmpeg} installation is required for
+standard browser formats (\code{webm}, \code{mp4}, \code{mp3}, \code{wav}, \code{ogg}).
 }
 \examples{
 \dontrun{
-audio_uri <- "data:audio/webm;base64,SGVsbG8gV29ybGQ=" # Example data URI
+audio_uri <- "data:audio/webm;base64,SGVsbG8gV29ybGQ="
 transcription <- transcribe_audio(audio_uri)
-print(transcription)
 }
-
 }

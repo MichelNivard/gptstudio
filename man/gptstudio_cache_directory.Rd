@@ -2,10 +2,17 @@
 % Please edit documentation in R/cache.R
 \name{gptstudio_cache_directory}
 \alias{gptstudio_cache_directory}
-\title{a function that determines the appropriate directory to cache a token}
+\title{Get the gptstudio Cache Directory}
 \usage{
 gptstudio_cache_directory()
 }
+\value{
+A character scalar path to the \code{gptstudio} user directory.
+}
 \description{
-a function that determines the appropriate directory to cache a token
+Returns the user-specific directory used by \code{gptstudio} for caching data.
+}
+\examples{
+gptstudio_cache_directory()
+
 }

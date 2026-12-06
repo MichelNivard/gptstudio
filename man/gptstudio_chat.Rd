@@ -2,37 +2,46 @@
 % Please edit documentation in R/addin_chatgpt.R
 \name{gptstudio_chat}
 \alias{gptstudio_chat}
-\title{Run GPTStudio Chat App}
+\title{Run the gptstudio Chat App}
 \usage{
-gptstudio_chat(host = getOption("shiny.host", "127.0.0.1"))
+gptstudio_chat(
+  host = getOption("shiny.host", "127.0.0.1"),
+  port = NULL,
+  background = TRUE,
+  ...
+)
 }
 \arguments{
-\item{host}{A character string specifying the host on which to run the app.
-Defaults to the value of \code{getOption("shiny.host", "127.0.0.1")}.}
+\item{host}{Character string specifying the host interface. Defaults to
+\code{getOption("shiny.host", "127.0.0.1")}.}
+
+\item{port}{Optional integer port. When \code{NULL} (default), selects a verified
+available port via \code{\link[httpuv:randomPort]{httpuv::randomPort()}}.}
+
+\item{background}{Logical. If \code{TRUE} (default), launches in a background R
+process so your R console stays free in both RStudio and Positron. Set
+\code{FALSE} to run in the foreground R process.}
+
+\item{...}{Additional arguments passed to \code{\link[=gptstudio_app]{gptstudio_app()}}.}
 }
 \value{
-This function does not return a value. It runs the Shiny app as a side effect.
+Invisibly returns the app URL when \code{background = TRUE}, or runs the
+Shiny app in the foreground when \code{background = FALSE}.
 }
 \description{
-This function initializes and runs the Chat GPT Shiny App as a background job
-in RStudio and opens it in the viewer pane or browser window.
-}
-\details{
-The function performs the following steps:
-\enumerate{
-\item Verifies that RStudio API is available.
-\item Finds an available port for the Shiny app.
-\item Creates a temporary directory for the app files.
-\item Runs the app as a background job in RStudio.
-\item Opens the app in the RStudio viewer pane or browser window.
-}
-}
-\note{
-This function is designed to work within the RStudio IDE and requires
-the rstudioapi package.
+Launches the \code{gptstudio} Shiny chat application in a non-blocking background
+R process (\code{callr::r_bg()}) on an available local port (\code{httpuv::randomPort()})
+and opens it in the RStudio or Positron Viewer pane (or system browser if
+running outside an IDE). Re-running \code{gptstudio_chat()} while the background
+app is already running re-opens the existing session instead of spawning
+duplicate processes.
 }
 \examples{
 \dontrun{
 gptstudio_chat()
+gptstudio_stop_chat()
 }
+}
+\seealso{
+\code{\link[=gptstudio_app]{gptstudio_app()}}, \code{\link[=gptstudio_stop_chat]{gptstudio_stop_chat()}}
 }

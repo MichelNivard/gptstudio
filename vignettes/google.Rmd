@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 ### Accessing Google AI Studio (Gemini and PALM) API
 
 - In your Google Cloud Console, enable the Google AI Studio API.
-- Create an API key as per the instructions in [Google's API documentation](https://ai.google.dev/docs).
+- Create an API key as per the instructions in [Google's API documentation](https://aistudio.google.com/docs).
 
 ### Setting the Google AI Studio API Key in .Renviron
 

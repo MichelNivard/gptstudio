@@ -2,25 +2,32 @@
 % Please edit documentation in R/gptstudio-sitrep.R
 \name{gptstudio_sitrep}
 \alias{gptstudio_sitrep}
-\title{Current Configuration for gptstudio}
+\title{Current Configuration and Diagnostics for gptstudio}
 \usage{
-gptstudio_sitrep(verbose = TRUE)
+gptstudio_sitrep(verbose = TRUE, test_connections = FALSE)
 }
 \arguments{
-\item{verbose}{Logical value indicating whether to output additional information,
-such as API connection checks. Defaults to TRUE.}
+\item{verbose}{Logical. If \code{TRUE} (default), displays detected provider
+credentials and optional ecosystem package readiness. No billable LLM API
+calls are made unless \code{test_connections = TRUE}.}
+
+\item{test_connections}{Logical. If \code{TRUE}, runs live minimal test requests
+against configured providers (may incur tiny API charges). Defaults to
+\code{FALSE}.}
 }
 \value{
-Invisibly returns NULL, as the primary purpose of this function is to
-print to the console.
+Invisibly returns a list summarizing the diagnostic findings.
 }
 \description{
-This function prints out the current configuration settings for gptstudio and
-checks API connections if verbose is TRUE.
+Prints an instant, zero-cost diagnostic report covering your IDE environment
+(RStudio / Positron), configuration paths, current settings, active
+\code{allowed_models} policies, detected project instructions (\code{btw.md} /
+\code{AGENTS.md}), configured \code{{ellmer}} providers, and optional ecosystem
+packages (\code{{btw}}, \code{{mcptools}}, \code{{ragnar}}).
 }
 \examples{
 \dontrun{
-gptstudio_sitrep(verbose = FALSE) # Print basic settings, no API checks
-gptstudio_sitrep() # Print settings and check API connections
+gptstudio_sitrep()
+gptstudio_sitrep(test_connections = TRUE)
 }
 }

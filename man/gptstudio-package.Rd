@@ -4,11 +4,11 @@
 \name{gptstudio-package}
 \alias{gptstudio}
 \alias{gptstudio-package}
-\title{gptstudio: Use Large Language Models Directly in your Development Environment}
+\title{gptstudio: Use Large Language Models in Your Development Environment}
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Large language models are readily accessible via API. This package lowers the barrier to use the API inside of your development environment. For more on the API, see \url{https://platform.openai.com/docs/introduction}.
+Large language models are readily accessible via application programming interfaces (APIs). Lowers the barrier to using them inside 'RStudio', 'Positron', and hosted 'Shiny' environments on top of 'ellmer' and 'shinychat'. Supports multi-provider model switching, opt-in local tools and Model Context Protocol (MCP) servers, and in-source editing addins.
 }
 \seealso{
 Useful links:
@@ -24,6 +24,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item James Wade \email{github@jameshwade.com} (\href{https://orcid.org/0000-0002-9740-1905}{ORCID}) [copyright holder]
   \item Michel Nivard \email{m.g.nivard@vu.nl} [copyright holder]
   \item Samuel Calderon \email{samuel.calderon@uarm.pe} (\href{https://orcid.org/0000-0001-6847-1210}{ORCID})
 }

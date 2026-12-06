@@ -13,6 +13,7 @@ input_audio_clip(
   mime_type = NULL,
   audio_bits_per_second = NULL,
   show_mic_settings = TRUE,
+  compact = FALSE,
   ...
 )
 }
@@ -23,7 +24,7 @@ input_audio_clip(
 label. Default is 'Record'.}
 
 \item{stop_label}{Display label for the "stop" control, or NULL for no label.
-Default is 'Record'.}
+Default is 'Stop'.}
 
 \item{reset_on_record}{Whether to reset the audio clip input value when
 recording starts. If TRUE, the audio clip input value will become NULL at
@@ -42,6 +43,9 @@ choose a different bitrate.}
 \item{show_mic_settings}{Whether to show the microphone settings in the
 settings menu. Default is TRUE.}
 
+\item{compact}{Logical. If \code{TRUE}, renders a compact inline microphone button
+designed to sit cleanly inside a chat composer toolbar. Defaults to \code{FALSE}.}
+
 \item{...}{Additional parameters to pass to the underlying HTML tag.}
 }
 \value{
@@ -50,4 +54,9 @@ An audio clip input control that can be added to a UI definition.
 \description{
 An audio clip input control that records short audio clips from the
 microphone
+}
+\examples{
+input_audio_clip("voice_clip")
+input_audio_clip("voice_clip", compact = TRUE)
+
 }
