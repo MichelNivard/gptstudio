@@ -1,19 +1,19 @@
 Name: Spelling and Grammar
-Description: Uses OpenAI's GPT to improve spelling and grammar of selected text
+Description: Uses your configured AI model to improve spelling and grammar of selected text
 Binding: gptstudio_spelling_grammar
 Interactive: false
 
 Name: Comment your code
-Description: Uses OpenAI's GPT-3.5 to generate comments for your code
+Description: Uses your configured AI model to generate comments explaining selected code
 Binding: gptstudio_comment_code
 Interactive: false
 
 Name: Chat
-Description: Start a chat session
+Description: Launch the gptstudio interactive chat app
 Binding: gptstudio_chat
 Interactive: true
 
 Name: Chat in Source
-Description: Use ChatGPT in source instead of in a shiny app
+Description: Send selected instructions to your configured AI model and insert into source
 Binding: gptstudio_chat_in_source_addin
 Interactive: false

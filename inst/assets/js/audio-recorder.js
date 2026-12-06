@@ -81,7 +81,7 @@
           };
           this.buttonRecord = findButton(".record-button");
           this.buttonStop = findButton(".stop-button");
-          this.#setEnabledButton();
+          this.#setEnabledButton(this.dataset.compact === "true" ? this.buttonRecord : undefined);
           this.buttonRecord.addEventListener("click", () => {
             this.dispatchEvent(new CustomEvent("recordstart"));
             this.#setEnabledButton(this.buttonStop);
@@ -99,8 +99,9 @@
     disconnectedCallback() {
     }
     #setEnabledButton(btn) {
-      this.buttonRecord.style.display = btn === this.buttonRecord ? "inline-block" : "none";
-      this.buttonStop.style.display = btn === this.buttonStop ? "inline-block" : "none";
+      const activeDisplay = this.dataset.compact === "true" ? "inline-flex" : "inline-block";
+      this.buttonRecord.style.display = btn === this.buttonRecord ? activeDisplay : "none";
+      this.buttonStop.style.display = btn === this.buttonStop ? activeDisplay : "none";
     }
     async setMediaDevices(cameraId, micId) {
       if (this.cameraStream) {
@@ -606,6 +607,20 @@
           margin: 0.5em;
           display: block !important;  /* Force display */
         }
+        :host([data-compact="true"]) {
+          display: inline-flex;
+          align-items: center;
+          width: auto;
+          height: auto;
+        }
+        :host([data-compact="true"]) .panel-settings {
+          display: none;
+        }
+        :host([data-compact="true"]) .panel-buttons {
+          margin: 0;
+          display: inline-flex !important;
+          align-items: center;
+        }
       </style>
       <div class="panel-settings">
         <slot name="settings"></slot>
@@ -617,12 +632,18 @@
   }
 
     connectedCallback() {
+      this._timerInterval = null;
+      this._recordStartedAt = 0;
+      this._cancelled = false;
       (async () => {
         const slotSettings = this.shadowRoot.querySelector(
           "slot[name=settings]"
         );
         slotSettings.addEventListener("slotchange", async () => {
           this.avSettingsMenu = slotSettings.assignedElements()[0];
+          if (this.dataset.compact === "true") {
+            return;
+          }
           await this.#initializeMediaInput();
           if (this.buttonRecord) {
             this.#setEnabledButton(this.buttonRecord);
@@ -632,7 +653,7 @@
           "slot[name=recording-controls]"
         );
         slotControls.addEventListener("slotchange", () => {
-          const findButton = (selector) => {
+          const findEl = (selector) => {
             for (const el of slotControls.assignedElements()) {
               if (el.matches(selector)) {
                 return el;
@@ -644,27 +665,158 @@
             }
             return null;
           };
-          this.buttonRecord = findButton(".record-button");
-          this.buttonStop = findButton(".stop-button");
-          this.#setEnabledButton();
-          this.buttonRecord.addEventListener("click", () => {
-            this.dispatchEvent(new CustomEvent("recordstart"));
-            this.#setEnabledButton(this.buttonStop);
-            this._beginRecord();
-          });
-          this.buttonStop.addEventListener("click", () => {
-            this._endRecord();
-            this.#setEnabledButton(this.buttonRecord);
-          });
+          this.buttonRecord = findEl(".record-button");
+          this.buttonStop = findEl(".stop-button");
+          this.buttonCancel = findEl(".cancel-button");
+          this.recordingBar = findEl(".voice-recording-bar");
+          this.transcribingBar = findEl(".voice-transcribing-bar");
+          this.timerEl = findEl(".voice-timer");
+
+          if (this.dataset.compact === "true") {
+            this.setVoiceState("idle");
+            if (this.buttonRecord) {
+              this.buttonRecord.addEventListener("click", async () => {
+                await this._startCompactRecord();
+              });
+            }
+            if (this.buttonCancel) {
+              this.buttonCancel.addEventListener("click", () => {
+                this._cancelCompactRecord();
+              });
+            }
+            if (this.buttonStop) {
+              this.buttonStop.addEventListener("click", () => {
+                this._stopCompactRecord();
+              });
+            }
+          } else {
+            this.#setEnabledButton();
+            this.buttonRecord.addEventListener("click", () => {
+              this.dispatchEvent(new CustomEvent("recordstart"));
+              this.#setEnabledButton(this.buttonStop);
+              this._beginRecord();
+            });
+            this.buttonStop.addEventListener("click", () => {
+              this._endRecord();
+              this.#setEnabledButton(this.buttonRecord);
+            });
+          }
         });
       })().catch((err) => {
         console.error(err);
       });
     }
 
+    disconnectedCallback() {
+      this._clearTimer();
+      this._releaseStream();
+    }
+
+    setVoiceState(state) {
+      this.dataset.voiceState = state;
+      if (this.buttonRecord) {
+        this.buttonRecord.style.display = state === "idle" ? "inline-flex" : "none";
+      }
+      if (this.recordingBar) {
+        this.recordingBar.style.display = state === "recording" ? "inline-flex" : "none";
+      }
+      if (this.transcribingBar) {
+        this.transcribingBar.style.display = state === "transcribing" ? "inline-flex" : "none";
+      }
+      if (state !== "recording") {
+        this._clearTimer();
+      }
+    }
+
+    _clearTimer() {
+      if (this._timerInterval) {
+        clearInterval(this._timerInterval);
+        this._timerInterval = null;
+      }
+      if (this.timerEl) {
+        this.timerEl.textContent = "0:00";
+      }
+    }
+
+    _startTimer() {
+      this._clearTimer();
+      this._recordStartedAt = Date.now();
+      this._timerInterval = setInterval(() => {
+        const secs = Math.floor((Date.now() - this._recordStartedAt) / 1000);
+        const mins = Math.floor(secs / 60);
+        const rem = secs % 60;
+        if (this.timerEl) {
+          this.timerEl.textContent = `${mins}:${rem < 10 ? "0" : ""}${rem}`;
+        }
+      }, 250);
+    }
+
+    _releaseStream() {
+      if (this.audioStream) {
+        this.audioStream.getTracks().forEach((track) => track.stop());
+        this.audioStream = null;
+      }
+    }
+
+    _reportVoiceError(message) {
+      this.setVoiceState("idle");
+      this._releaseStream();
+      if (window.Shiny && this.id) {
+        window.Shiny.setInputValue(`${this.id}_error`, {
+          message: message || "Microphone unavailable or permission denied.",
+          ts: Date.now()
+        });
+      }
+    }
+
+    async _startCompactRecord() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        this._reportVoiceError("Voice recording is not supported in this browser.");
+        return;
+      }
+      try {
+        const savedMic = window.localStorage.getItem("multimodal-mic");
+        await this.setMediaDevices(savedMic);
+      } catch (err) {
+        const msg = err && err.name === "NotAllowedError"
+          ? "Microphone permission was denied. Allow microphone access in your browser settings."
+          : (err && err.message) || "Could not access microphone.";
+        this._reportVoiceError(msg);
+        return;
+      }
+      this._cancelled = false;
+      this.dispatchEvent(new CustomEvent("recordstart"));
+      this.setVoiceState("recording");
+      this._startTimer();
+      this._beginRecord();
+    }
+
+    _cancelCompactRecord() {
+      this._cancelled = true;
+      if (this.recorder && this.recorder.state !== "inactive") {
+        this.recorder.stop();
+      } else {
+        this._releaseStream();
+      }
+      this.chunks = [];
+      this.setVoiceState("idle");
+    }
+
+    _stopCompactRecord() {
+      this._cancelled = false;
+      this.setVoiceState("transcribing");
+      if (this.recorder && this.recorder.state !== "inactive") {
+        this.recorder.stop();
+      } else {
+        this._releaseStream();
+        this.setVoiceState("idle");
+      }
+    }
+
     #setEnabledButton(btn) {
-      this.buttonRecord.style.display = btn === this.buttonRecord ? "inline-block" : "none";
-      this.buttonStop.style.display = btn === this.buttonStop ? "inline-block" : "none";
+      const activeDisplay = this.dataset.compact === "true" ? "inline-flex" : "inline-block";
+      this.buttonRecord.style.display = btn === this.buttonRecord ? activeDisplay : "none";
+      this.buttonStop.style.display = btn === this.buttonStop ? activeDisplay : "none";
     }
 
     async setMediaDevices(micId) {
@@ -700,24 +852,39 @@
     }
 
     _beginRecord() {
-      this.recorder = new MediaRecorder(this.audioStream, {
-        mimeType: this.dataset.mimeType,
-        audioBitsPerSecond: safeFloat(this.dataset.audioBitsPerSecond)
-      });
+      const options = {};
+      if (this.dataset.mimeType) options.mimeType = this.dataset.mimeType;
+      const bps = safeFloat(this.dataset.audioBitsPerSecond);
+      if (bps !== undefined) options.audioBitsPerSecond = bps;
+      this.recorder = new MediaRecorder(this.audioStream, options);
       this.recorder.addEventListener("error", (e) => {
         console.error("MediaRecorder error:", e.error);
+        if (this.dataset.compact === "true") {
+          this._reportVoiceError(e.error ? e.error.message : "Audio recording error.");
+        }
       });
       this.recorder.addEventListener("dataavailable", (e) => {
-        this.chunks.push(e.data);
+        if (e.data && e.data.size > 0) {
+          this.chunks.push(e.data);
+        }
       });
       this.recorder.addEventListener("start", () => {
       });
       this.recorder.addEventListener("stop", () => {
-        if (this.chunks.length === 0) {
-          console.warn("No data recorded");
+        if (this.dataset.compact === "true") {
+          this._releaseStream();
+        }
+        if (this._cancelled) {
+          this.chunks = [];
           return;
         }
-        const blob = new Blob(this.chunks, { type: this.chunks[0].type });
+        if (this.chunks.length === 0) {
+          if (this.dataset.compact === "true") {
+            this.setVoiceState("idle");
+          }
+          return;
+        }
+        const blob = new Blob(this.chunks, { type: this.chunks[0].type || "audio/webm" });
         const event = new BlobEvent("data", {
           data: blob
         });
@@ -856,6 +1023,13 @@
       new AudioClipperBinding(),
       "audio-clipper"
     );
+
+    window.Shiny.addCustomMessageHandler("gptstudio-voice-state", (msg) => {
+      const el = msg && msg.id ? document.getElementById(msg.id) : document.querySelector("audio-clipper[data-compact='true']");
+      if (el && typeof el.setVoiceState === "function") {
+        el.setVoiceState((msg && msg.state) || "idle");
+      }
+    });
 
     async function base64(blob) {
       const buf = await blob.arrayBuffer();

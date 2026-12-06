@@ -1,17 +1,16 @@
-#' ChatGPT in Source
+#' Chat in Source Addin
 #'
-#' Call this function as a Rstudio addin to ask GPT to improve spelling and
-#' grammar of selected text.
+#' Call this function as an RStudio addin or directly from the R console in
+#' Positron / RStudio to send selected text to your configured `{ellmer}` model
+#' and insert the response directly in your source file.
 #'
 #' @export
 #'
-#' @return This function has no return value.
+#' @return Invisibly returns `NULL`.
 #'
 #' @examples
-#' # Select some text in a source file
-#' # Then call the function as an RStudio addin
 #' \dontrun{
-#' gptstudio_chat_in_source()
+#' gptstudio_chat_in_source_addin()
 #' }
 gptstudio_chat_in_source_addin <- function() {
   gptstudio_chat_in_source()
@@ -19,11 +18,9 @@ gptstudio_chat_in_source_addin <- function() {
 
 gptstudio_chat_in_source <- function(task = NULL, keep_selection = TRUE) {
   selection <- get_selection()
-  service <- getOption("gptstudio.service")
+  service <- getOption("gptstudio.service", "openai")
   model <- getOption("gptstudio.model")
   task <- task %||% create_generic_task()
-
-  instructions <- glue::glue("{task}: {selection}")
 
   cli::cli_progress_step(
     msg = "Sending query to {service}...",
@@ -33,25 +30,22 @@ gptstudio_chat_in_source <- function(task = NULL, keep_selection = TRUE) {
 
   cli::cli_progress_update()
 
-  response <-
-    gptstudio_create_skeleton(
-      service = service,
-      prompt  = instructions,
-      history = list(),
-      stream  = FALSE,
-      model   = model
-    ) |>
-    gptstudio_request_perform()
+  client <- create_ellmer_client(
+    service = service,
+    model = model,
+    system_prompt = task
+  )
 
-  text_to_insert <- as.character(response$response)
+  response_text <- client$chat(selection)
+  text_to_insert <- as.character(response_text)
 
-  if (keep_selection) {
+  if (isTRUE(keep_selection)) {
     text_to_insert <- c(selection, text_to_insert)
   }
 
-  cli_process_done()
-
+  cli::cli_progress_done()
   insert_text(text_to_insert)
+  invisible()
 }
 
 create_generic_task <- function() {
@@ -59,24 +53,24 @@ create_generic_task <- function() {
 
   glue::glue(
     "You are an expert on following instructions without making conversation.",
-    "Do the task specified after the colon.",
+    "Do the task specified in the user's message.",
     "Your response will go directly into an open .{file_ext} file in an IDE",
     "without any post processing.",
-    "Output only plain text. Do not output markdown.",
+    "Output only plain text. Do not output markdown code fences.",
     .sep = " "
   )
 }
 
 get_file_extension <- function() {
-  file_ext <- character(1L)
-
-  tryCatch(expr = {
-    doc_path <- rstudioapi::documentPath()
-    file_ext <<- tools::file_ext(doc_path)
-  }, error = function(e) {
-    cli::cli_alert_warning("Current document is not saved. Assuming .R file extension")
-    file_ext <<- "R"
-  })
-
-  return(file_ext)
+  rlang::try_fetch(
+    {
+      doc_path <- rstudioapi::documentPath()
+      ext <- tools::file_ext(doc_path)
+      if (nzchar(ext)) ext else "R"
+    },
+    error = function(cnd) {
+      cli::cli_alert_warning("Current document is not saved. Assuming .R file extension.")
+      "R"
+    }
+  )
 }
