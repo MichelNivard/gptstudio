@@ -1,5 +1,7 @@
 # Changelog
 
+## gptstudio (development version)
+
 ## gptstudio 0.5.0
 
 This release rebuilds `gptstudio` on top of

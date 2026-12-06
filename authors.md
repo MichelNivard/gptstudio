@@ -12,16 +12,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/MichelNivard/gptstudio/blob/v0.5.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/MichelNivard/gptstudio/blob/main/DESCRIPTION)
 
 Nivard M, Wade J, Calderon S (2026). *gptstudio: Use Large Language
-Models in Your Development Environment*. R package version 0.5.0,
+Models in Your Development Environment*. R package version 0.5.0.9000,
 <https://github.com/MichelNivard/gptstudio>.
 
     @Manual{,
       title = {gptstudio: Use Large Language Models in Your Development Environment},
       author = {Michel Nivard and James Wade and Samuel Calderon},
       year = {2026},
-      note = {R package version 0.5.0},
+      note = {R package version 0.5.0.9000},
       url = {https://github.com/MichelNivard/gptstudio},
     }
