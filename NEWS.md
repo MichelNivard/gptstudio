@@ -1,3 +1,5 @@
+# gptstudio (development version)
+
 # gptstudio 0.5.0
 
 This release rebuilds `gptstudio` on top of [`{ellmer}`](https://ellmer.tidyverse.org/) and [`{shinychat}`](https://posit-dev.github.io/shinychat/), adding multi-provider hot-swapping, opt-in IDE tools and MCP integration, hosted multi-user deployment support, and first-class Positron and RStudio compatibility (#264).
