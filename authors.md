@@ -12,7 +12,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/MichelNivard/gptstudio/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/MichelNivard/gptstudio/blob/v0.5.0/DESCRIPTION)
 
 Nivard M, Wade J, Calderon S (2026). *gptstudio: Use Large Language
 Models in Your Development Environment*. R package version 0.5.0,
