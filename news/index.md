@@ -1,10 +1,16 @@
 # Changelog
 
-## gptstudio (development version)
+## gptstudio 0.5.0
 
-### Major 0.5.0 Modernization (“The ellmerverse Edition”)
+This release rebuilds `gptstudio` on top of
+[`{ellmer}`](https://ellmer.tidyverse.org/) and
+[`{shinychat}`](https://posit-dev.github.io/shinychat/), adding
+multi-provider hot-swapping, opt-in IDE tools and MCP integration,
+hosted multi-user deployment support, and first-class Positron and
+RStudio compatibility
+([\#264](https://github.com/MichelNivard/gptstudio/issues/264)).
 
-#### Architecture & Chat Application
+### Architecture & Chat Application
 
 - Rebuilt the interactive chat application
   ([`gptstudio_app()`](../reference/gptstudio_app.md)) on top of
@@ -49,14 +55,18 @@
   `FileConversationStore` (preserving a `.bak` backup) and safe
   `config.yml` upgrades that preserve `allowed_models`.
 
-#### Providers, Context, Tools & IDE Support
+### Providers, Context, Tools & IDE Support
 
 - Expanded provider support to all major
   [ellmer](https://ellmer.tidyverse.org) backends with automatic
   credential detection, dynamic `ellmer::models_*()` discovery, and
   hierarchical `allowed_models` governance (`allowed_models` arg \>
   `GPTSTUDIO_ALLOWED_MODELS` env var \> `gptstudio.allowed_models`
-  option \> `config.yml`).
+  option \> `config.yml`), plus full compatibility with
+  [ellmer](https://ellmer.tidyverse.org) 0.5.x
+  ([\#262](https://github.com/MichelNivard/gptstudio/issues/262), thanks
+  to [@M-Colley](https://github.com/M-Colley) for reporting and
+  isolating the compatibility fix).
 - Replaced brittle regex help-page scraping (`read_docs.R` / `rvest`)
   with a privacy-first opt-in **Tools & Context** drawer
   (`chat_drawer()`) powered by [btw](https://github.com/posit-dev/btw)
@@ -95,7 +105,7 @@
   in favor of [ellmer](https://ellmer.tidyverse.org) directly, and
   deprecated `gptstudio_run_chat_app(code_theme_url = )`.
 
-#### Previous Development Changes
+### Additional Improvements & Bug Fixes
 
 - Fixed a bug in Azure OpenAI service that prevented the chat app from
   working. [\#260](https://github.com/MichelNivard/gptstudio/issues/260)
