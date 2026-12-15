@@ -37,7 +37,7 @@ and host tools by default).}
 is then scoped per \code{session$user}).}
 
 \item{allowed_models}{Optional named list restricting allowed providers and
-models (e.g., \code{list(openai = c("gpt-4.1-mini", "gpt-4o"))}). Overrides
+models (e.g., \code{list(openai = c("gpt-6-luna", "gpt-6.2-sol"))}). Overrides
 \code{GPTSTUDIO_ALLOWED_MODELS}, \code{getOption("gptstudio.allowed_models")}, and
 \code{config.yml}.}
 
@@ -86,12 +86,12 @@ gptstudio_app()
 gptstudio_app(
   mode = "hosted",
   allowed_models = list(
-    openai = c("gpt-4.1-mini", "gpt-4.1"),
-    anthropic = c("claude-sonnet-4-5")
+    openai = c("gpt-6-luna", "gpt-6.2-sol"),
+    anthropic = c("claude-sonnet-5-5")
   )
 )
 
 # Locked pre-configured ellmer client
-gptstudio_app(client = ellmer::chat_anthropic(model = "claude-sonnet-4-5"))
+gptstudio_app(client = ellmer::chat_anthropic(model = "claude-sonnet-5-5"))
 }
 }

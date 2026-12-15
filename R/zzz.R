@@ -3,9 +3,11 @@
   defaults <- default_user_config()
   config <- utils::modifyList(defaults, user_cfg)
 
-  service_val <- config$service %||% "openai"
-  if (rlang::is_scalar_character(service_val) && nzchar(service_val)) {
-    service_val <- normalize_service_name(service_val)
+  saved_service <- normalize_service_name(config$service, default = "openai")
+  service_val <- normalize_service_name(getOption("gptstudio.service"), default = saved_service)
+  model_val <- if (identical(service_val, saved_service)) user_cfg$model
+  if (is.null(model_val) || identical(model_val, "")) {
+    model_val <- provider_default_model(service_val)
   }
 
   op <- options()
@@ -17,7 +19,7 @@
     gptstudio.task = config$task %||% "coding",
     gptstudio.language = config$language %||% "en",
     gptstudio.service = service_val,
-    gptstudio.model = config$model %||% "gpt-4.1-mini",
+    gptstudio.model = model_val,
     gptstudio.custom_prompt = config$custom_prompt %||% "",
     gptstudio.stream = config$stream %||% TRUE,
     gptstudio.read_docs = config$read_docs %||% FALSE,

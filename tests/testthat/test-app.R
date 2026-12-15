@@ -206,6 +206,40 @@ make_offline_test_client <- function(provider_id,
   structure(client, class = "Chat")
 }
 
+test_that("startup waits for a local model and keeps an offline saved model", {
+  withr::local_envvar(GPTSTUDIO_ALLOWED_MODELS = "", OLLAMA_HOST = "http://localhost:11434")
+  withr::local_options(
+    gptstudio.config_dir = withr::local_tempdir(),
+    gptstudio.service = "ollama",
+    gptstudio.model = NULL,
+    gptstudio.allowed_models = NULL
+  )
+  local_mocked_bindings(
+    get_available_models = function(service, ...) {
+      if (service == "ollama") "local-model" else stop("Offline")
+    },
+    create_ellmer_client = function(service, model, system_prompt, ...) {
+      make_offline_test_client(service, model, system_prompt)
+    }
+  )
+
+  srv <- function(input, output, session) {
+    chat_obj <- gptstudio_app_server(input, output, session, mode = "hosted", allow_tools = FALSE)
+  }
+  shiny::testServer(srv, {
+    expect_s3_class(chat_obj$client, "gptstudio_unconfigured_chat")
+    session$setInputs(service = "ollama")
+    expect_identical(chat_obj$client$get_model(), "local-model")
+  })
+
+  withr::local_envvar(OPENAI_API_KEY = "sk-test")
+  withr::local_options(gptstudio.service = "openai", gptstudio.model = "my-saved-model")
+  shiny::testServer(srv, {
+    session$setInputs(service = "openai")
+    expect_identical(chat_obj$client$get_model(), "my-saved-model")
+  })
+})
+
 test_that("failed provider setup blocks outbound requests and recovers on valid switch", {
   http_calls <- 0L
   recovered_turns <- character()
@@ -382,9 +416,9 @@ test_that("provider switch with identical model ID swaps active client and handl
   local_mocked_bindings(
     get_available_models = function(service, ...) {
       if (identical(service, "anthropic")) {
-        "claude-sonnet-4-5"
+        "claude-sonnet-5-5"
       } else {
-        "gpt-4.1-mini"
+        "gpt-6-luna"
       }
     },
     create_ellmer_client = function(service, model = NULL, system_prompt = NULL, ...) {
@@ -402,10 +436,9 @@ test_that("provider switch with identical model ID swaps active client and handl
     }
   )
 
-  withr::local_options(gptstudio.service = "openai", gptstudio.model = "gpt-4.1-mini")
+  withr::local_options(gptstudio.service = "openai", gptstudio.model = "gpt-6-luna")
   withr::local_envvar(
     OPENAI_API_KEY = "sk-test",
-    GITHUB_PAT = "ghp-test",
     ANTHROPIC_API_KEY = ""
   )
 
@@ -421,24 +454,24 @@ test_that("provider switch with identical model ID swaps active client and handl
   }
 
   shiny::testServer(srv, {
-    session$setInputs(service = "openai", model = "gpt-4.1-mini")
+    session$setInputs(service = "openai", model = "gpt-6-luna")
     expect_equal(chat_obj$client$provider_id, "openai")
-    expect_match(as.character(output$usage_footer$html), "OpenAI.*gpt-4\\.1-mini")
+    expect_match(as.character(output$usage_footer$html), "OpenAI.*gpt-6-luna")
 
     # Switch provider while keeping the exact same model ID
-    session$setInputs(service = "github")
-    expect_equal(chat_obj$client$provider_id, "github")
-    expect_equal(chat_obj$client$get_model(), "gpt-4.1-mini")
-    expect_match(as.character(output$usage_footer$html), "GitHub Models.*gpt-4\\.1-mini")
+    session$setInputs(service = "openai_compatible")
+    expect_equal(chat_obj$client$provider_id, "openai_compatible")
+    expect_equal(chat_obj$client$get_model(), "gpt-6-luna")
+    expect_match(as.character(output$usage_footer$html), "OpenAI-Compatible.*gpt-6-luna")
 
-    session$setInputs(chat_user_input = list("hello github"))
+    session$setInputs(chat_user_input = list("hello gateway"))
     later::run_now()
-    expect_equal(turn_providers, "github")
+    expect_equal(turn_providers, "openai_compatible")
 
     # Failed switch leaves active client and footer unchanged
     session$setInputs(service = "anthropic")
-    expect_equal(chat_obj$client$provider_id, "github")
-    expect_match(as.character(output$usage_footer$html), "GitHub Models.*gpt-4\\.1-mini")
+    expect_equal(chat_obj$client$provider_id, "openai_compatible")
+    expect_match(as.character(output$usage_footer$html), "OpenAI-Compatible.*gpt-6-luna")
     expect_no_match(as.character(output$usage_footer$html), "Anthropic")
   })
 })
