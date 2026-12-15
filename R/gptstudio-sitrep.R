@@ -34,7 +34,7 @@ check_api_connection <- function(service, model = NULL) {
 
   rlang::try_fetch(
     {
-      client <- create_ellmer_client(service = id, model = model %||% spec$default_model)
+      client <- create_ellmer_client(service = id, model = model)
       client$chat("Reply with the single digit 2 for 1+1.")
       cli::cli_alert_success("Successfully connected to {.val {id}}.")
       invisible(TRUE)

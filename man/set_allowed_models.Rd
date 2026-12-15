@@ -30,7 +30,7 @@ set the \code{GPTSTUDIO_ALLOWED_MODELS} environment variable or pass
 }
 \examples{
 \dontrun{
-set_allowed_models("openai", c("gpt-4.1-mini", "gpt-4o"))
+set_allowed_models("openai", c("gpt-6-luna", "gpt-6.2-sol"))
 set_allowed_models("openai", NULL)
 }
 

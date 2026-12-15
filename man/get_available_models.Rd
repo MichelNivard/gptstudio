@@ -21,8 +21,10 @@ A character vector of model IDs (or a data frame when
 \code{include_metadata = TRUE}).
 }
 \description{
-Get a list of models available for the selected AI service provider via
-\code{{ellmer}}.
+Get a list of models for the selected AI service provider. When the provider
+supports discovery, the vector of model IDs lists the default first if it
+is available. Providers without discovery use a curated list that can include
+configured IDs. These IDs have not been verified against your account.
 }
 \examples{
 \dontrun{

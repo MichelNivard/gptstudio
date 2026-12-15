@@ -7,7 +7,7 @@
 transcribe_audio(
   audio_input,
   api_key = Sys.getenv("OPENAI_API_KEY"),
-  model = getOption("gptstudio.transcription_model", "gpt-4o-mini-transcribe"),
+  model = getOption("gptstudio.transcription_model", "gpt-transcribe"),
   base_url = get_openai_base_url()
 )
 }
@@ -18,7 +18,7 @@ transcribe_audio(
 \code{Sys.getenv("OPENAI_API_KEY")}.}
 
 \item{model}{Transcription model ID. Defaults to
-\code{getOption("gptstudio.transcription_model", "gpt-4o-mini-transcribe")}.}
+\code{getOption("gptstudio.transcription_model", "gpt-transcribe")}.}
 
 \item{base_url}{Base API URL. Defaults to \code{getOption("gptstudio.openai_url")}
 or \code{OPENAI_API_URL} (\code{"https://api.openai.com/v1"}).}

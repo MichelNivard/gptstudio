@@ -49,7 +49,7 @@ build_transcription_request <- function(audio_path,
                                         api_key = Sys.getenv("OPENAI_API_KEY"),
                                         model = getOption(
                                           "gptstudio.transcription_model",
-                                          "gpt-4o-mini-transcribe"
+                                          "gpt-transcribe"
                                         ),
                                         base_url = get_openai_base_url()) {
   if (!rlang::is_scalar_character(api_key) || !nzchar(api_key)) {
@@ -82,7 +82,7 @@ build_transcription_request <- function(audio_path,
 #' @param api_key Your OpenAI (or OpenAI-compatible) API key. Defaults to
 #'   `Sys.getenv("OPENAI_API_KEY")`.
 #' @param model Transcription model ID. Defaults to
-#'   `getOption("gptstudio.transcription_model", "gpt-4o-mini-transcribe")`.
+#'   `getOption("gptstudio.transcription_model", "gpt-transcribe")`.
 #' @param base_url Base API URL. Defaults to `getOption("gptstudio.openai_url")`
 #'   or `OPENAI_API_URL` (`"https://api.openai.com/v1"`).
 #'
@@ -100,7 +100,7 @@ transcribe_audio <- function(audio_input,
                              api_key = Sys.getenv("OPENAI_API_KEY"),
                              model = getOption(
                                "gptstudio.transcription_model",
-                               "gpt-4o-mini-transcribe"
+                               "gpt-transcribe"
                              ),
                              base_url = get_openai_base_url()) {
   parsed <- parse_data_uri(audio_input)
@@ -129,7 +129,7 @@ transcribe_audio_async <- function(audio_input,
                                    api_key = Sys.getenv("OPENAI_API_KEY"),
                                    model = getOption(
                                      "gptstudio.transcription_model",
-                                     "gpt-4o-mini-transcribe"
+                                     "gpt-transcribe"
                                    ),
                                    base_url = get_openai_base_url()) {
   parsed <- parse_data_uri(audio_input)

@@ -7,6 +7,42 @@ test_that("get_all_available_services() lists modern ellmer providers", {
   )
 })
 
+test_that("each curated list starts with the provider default", {
+  for (spec in provider_registry()) {
+    if (is.null(spec$default_model)) {
+      expect_length(spec$default_models, 0L)
+    } else {
+      expect_identical(spec$default_models[[1L]], spec$default_model)
+    }
+  }
+})
+
+test_that("retired GitHub Models is never auto-selected from a GitHub token", {
+  withr::local_envvar(GITHUB_PAT = "test-token", GPTSTUDIO_ALLOWED_MODELS = "")
+  withr::local_options(
+    gptstudio.config_dir = withr::local_tempdir(),
+    gptstudio.allowed_models = NULL
+  )
+  expect_false("github" %in% get_all_available_services())
+  detected <- detect_configured_providers(check_local = FALSE)
+  expect_false("github" %in% detected$service)
+  detected$configured <- FALSE
+  local_mocked_bindings(detect_configured_providers = function(...) detected)
+
+  selection <- resolve_initial_provider_model("github", "legacy-model")
+  expect_identical(selection$service, "openai")
+  expect_identical(selection$model, "gpt-6-luna")
+
+  policy <- list(github = "legacy-model", anthropic = "allowed-model")
+  restricted <- resolve_initial_provider_model("github", allowed_models = policy)
+  expect_identical(restricted$service, "anthropic")
+  expect_identical(restricted$model, "allowed-model")
+  expect_error(
+    resolve_initial_provider_model("github", allowed_models = policy["github"]),
+    "does not include a supported provider"
+  )
+})
+
 test_that("normalize_service_name() handles canonical names and legacy aliases", {
   expect_equal(normalize_service_name("google"), "google_gemini")
   expect_equal(normalize_service_name("claude"), "anthropic")
@@ -40,27 +76,64 @@ test_that("get_available_models() uses ellmer::models_*() and supports metadata"
     call_ellmer_models = function(fn_name, ...) {
       expect_equal(fn_name, "models_openai")
       data.frame(
-        id = c("gpt-4o", "gpt-4.1-mini", "o4-mini"),
-        name = c("GPT-4o", "GPT-4.1 mini", "o4-mini"),
+        id = c("gpt-6.2-sol", "gpt-6-luna", "gpt-6.3-astra"),
+        name = c("Sol", "Luna", "Astra"),
         stringsAsFactors = FALSE
       )
     }
   )
 
   ids <- get_available_models("openai")
-  expect_equal(ids, c("gpt-4.1-mini", "gpt-4o", "o4-mini"))
+  expect_equal(ids, c("gpt-6-luna", "gpt-6.2-sol", "gpt-6.3-astra"))
 
   meta <- get_available_models("openai", include_metadata = TRUE)
   expect_s3_class(meta, "data.frame")
   expect_equal(nrow(meta), 3L)
+  expect_equal(meta$name[meta$id == "gpt-6-luna"], "Luna")
+})
+
+test_that("discovery prefers available defaults without inventing model IDs", {
+  local_mocked_bindings(
+    call_ellmer_models = function(fn_name, ...) {
+      switch(fn_name,
+        models_anthropic = c("claude-opus-5-5", "claude-sonnet-5-5"),
+        models_google_gemini = c("gemini-4-neon", "gemini-4-hydrogen"),
+        models_openai = "private-deployment"
+      )
+    }
+  )
+  expect_identical(get_available_models("claude")[[1L]], "claude-sonnet-5-5")
+  expect_identical(get_available_models("google")[[1L]], "gemini-4-hydrogen")
+  expect_identical(get_available_models("openai"), "private-deployment")
 })
 
 test_that("get_available_models() returns curated fallbacks and azure env deployment", {
-  expect_contains(get_available_models("perplexity"), "sonar")
-  expect_contains(get_available_models("huggingface"), "Qwen/Qwen2.5-Coder-32B-Instruct")
+  withr::local_envvar(COHERE_API_KEY = "", AZURE_OPENAI_DEPLOYMENT_NAME = "my-gpt4o-deploy")
 
-  withr::local_envvar(AZURE_OPENAI_DEPLOYMENT_NAME = "my-gpt4o-deploy")
+  expect_identical(get_available_models("perplexity")[[1L]], "sonar")
+  expect_identical(get_available_models("huggingface")[[1L]], "Qwen/Qwen4-35B-A3B")
+  expect_identical(get_available_models("groq")[[1L]], "openai/gpt-oss-120b")
+  expect_identical(get_available_models("openrouter")[[1L]], "anthropic/claude-sonnet-5.5")
+  expect_identical(get_available_models("cohere")[[1L]], "command-a-plus-05-2026")
   expect_equal(get_available_models("azure_openai"), "my-gpt4o-deploy")
+})
+
+test_that("curated models preserve saved IDs and provider-specific restrictions", {
+  withr::local_envvar(GPTSTUDIO_ALLOWED_MODELS = "")
+  withr::local_options(
+    gptstudio.service = "huggingface",
+    gptstudio.model = "Qwen/Qwen2.5-Coder-32B-Instruct",
+    gptstudio.allowed_models = list()
+  )
+
+  available <- get_available_models("huggingface")
+  expect_contains(available, "Qwen/Qwen2.5-Coder-32B-Instruct")
+  filtered <- filter_allowed_models(
+    "huggingface", available,
+    allowed_models = list(huggingface = "org/custom-model")
+  )
+  expect_identical(filtered$models, "org/custom-model")
+  expect_length(filtered$missing, 0L)
 })
 
 test_that("create_ellmer_client() dispatches cleanly across providers", {
@@ -89,6 +162,14 @@ test_that("create_ellmer_client() dispatches cleanly across providers", {
   )
 
   withr::local_options(gptstudio.openai_url = "https://api.openai.com/v1")
+  withr::local_options(gptstudio.service = "openai", gptstudio.model = "my-model")
+  create_ellmer_client("openai")
+  expect_identical(calls$openai$model, "my-model")
+  create_ellmer_client("openai", model = NULL)
+  expect_identical(calls$openai$model, "gpt-6-luna")
+  create_ellmer_client("claude")
+  expect_identical(calls$anthropic$model, "claude-sonnet-5-5")
+
   res1 <- create_ellmer_client("openai", model = "gpt-4.1", system_prompt = "Be brief")
   expect_identical(res1, fake_chat)
   expect_equal(calls$openai$model, "gpt-4.1")
@@ -161,7 +242,12 @@ test_that("filter_allowed_models() separates valid and missing models", {
 })
 
 test_that("resolve_initial_provider_model() falls back when saved provider is unconfigured", {
+  withr::local_options(
+    gptstudio.config_dir = withr::local_tempdir(),
+    gptstudio.allowed_models = NULL
+  )
   withr::local_envvar(
+    GPTSTUDIO_ALLOWED_MODELS = "",
     OPENAI_API_KEY = "sk-test",
     AZURE_OPENAI_ENDPOINT = "",
     AZURE_OPENAI_API_KEY = "",
@@ -175,8 +261,28 @@ test_that("resolve_initial_provider_model() falls back when saved provider is un
   )
 
   expect_equal(res$service, "openai")
-  expect_true(is.character(res$model) && nzchar(res$model))
+  expect_identical(res$model, "gpt-6-luna")
   expect_true(res$fallback_used)
+})
+
+test_that("a provider change does not reuse the previous provider's default", {
+  withr::local_options(
+    gptstudio.config_dir = withr::local_tempdir(),
+    gptstudio.service = "openai",
+    gptstudio.model = "gpt-6-luna",
+    gptstudio.allowed_models = NULL
+  )
+  withr::local_envvar(
+    GPTSTUDIO_ALLOWED_MODELS = "",
+    ANTHROPIC_API_KEY = "test",
+    AZURE_OPENAI_ENDPOINT = "https://example.openai.azure.com",
+    AZURE_OPENAI_API_KEY = "test",
+    AZURE_OPENAI_DEPLOYMENT_NAME = "my-deployment"
+  )
+
+  expect_identical(resolve_initial_provider_model("claude")$model, "claude-sonnet-5-5")
+  expect_identical(resolve_initial_provider_model("azure")$model, "my-deployment")
+  expect_identical(resolve_initial_provider_model("claude", "custom")$model, "custom")
 })
 
 test_that("resolve_initial_provider_model() enforces allowed_models on saved defaults", {
@@ -240,10 +346,12 @@ test_that("databricks and snowflake models are selectable and respect allowlists
   withr::local_options(gptstudio.allowed_models = NULL)
 
   dbx_models <- get_available_models("databricks")
+  expect_identical(provider_default_model("databricks"), "dbx-custom-endpoint")
   expect_true(length(dbx_models) > 0L)
   expect_contains(dbx_models, "dbx-custom-endpoint")
 
   sf_models <- get_available_models("snowflake")
+  expect_identical(provider_default_model("snowflake"), "snowflake-custom-cortex")
   expect_true(length(sf_models) > 0L)
   expect_contains(sf_models, "snowflake-custom-cortex")
 

@@ -41,7 +41,7 @@ Because `gptstudio` is a regular R and Shiny package, it shines in a few places 
 
 ### Switch providers and models mid-conversation
 
-`gptstudio` spots API keys you already have in `.Renviron` (across 17 `{ellmer}` providers, including OpenAI, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Databricks, and local [Ollama](https://ollama.com/)) and lists available models automatically. Click the model pill in the footer to change providers or models without losing your conversation.
+`gptstudio` spots API keys you already have in `.Renviron` (across `{ellmer}` providers, including OpenAI, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Databricks, and local [Ollama](https://ollama.com/)) and lists available models automatically. Click the model pill in the footer to change providers or models without losing your conversation.
 
 ![Clicking the model pill in the footer opens the Model drawer. Choosing gpt-4.1 switches the active model and updates the footer pill without clearing the chat.](man/figures/readme-chat-model.gif)
 
@@ -96,14 +96,14 @@ To publish a governed chat app on Posit Connect or Shiny Server, or put a chat U
 gptstudio::gptstudio_app(
   mode = "hosted",
   allowed_models = list(
-    openai = c("gpt-4.1-mini", "gpt-4.1"),
-    anthropic = c("claude-sonnet-4-5")
+    openai = c("gpt-6-luna", "gpt-6.2-sol"),
+    anthropic = c("claude-sonnet-5-5")
   )
 )
 
 # Turnkey UI around a pre-configured ellmer::Chat client
 gptstudio::gptstudio_app(
-  client = ellmer::chat_anthropic(model = "claude-sonnet-4-5")
+  client = ellmer::chat_anthropic(model = "claude-sonnet-5-5")
 )
 ```
 

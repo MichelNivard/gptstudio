@@ -72,7 +72,7 @@ default_user_config <- function() {
     task = "coding",
     language = "en",
     service = "openai",
-    model = "gpt-4.1-mini",
+    model = get_provider_spec("openai")$default_model,
     custom_prompt = "",
     stream = TRUE,
     read_docs = FALSE,

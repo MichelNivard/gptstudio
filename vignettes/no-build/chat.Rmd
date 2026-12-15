@@ -38,9 +38,9 @@ Unlike [`Chat in Source`](chat-in-source.html), which edits highlighted code dir
 
 ## Switching Providers & Models Mid-Conversation
 
-`gptstudio` auto-detects configured `{ellmer}` providers—including OpenAI, Anthropic (Claude), Google Gemini, Azure OpenAI, AWS Bedrock, Databricks, Ollama, GitHub Models, Groq, Mistral, OpenRouter, Perplexity, Hugging Face, Snowflake, Cohere, and OpenAI-compatible gateways.
+`gptstudio` auto-detects configured `{ellmer}` providers—including OpenAI, Anthropic (Claude), Google Gemini, Azure OpenAI, AWS Bedrock, Databricks, Ollama, Groq, Mistral, OpenRouter, Perplexity, Hugging Face, Snowflake, Cohere, and OpenAI-compatible gateways.
 
-Click the active model pill in the footer (for example `OpenAI · gpt-4.1-mini`) to open the **Model** tab in the right drawer. Pick any provider and model using the searchable dropdowns—changes hot-swap the active `{ellmer}` client cleanly without clearing your conversation history.
+Click the active model pill in the footer (for example `OpenAI · gpt-6-luna`) to open the **Model** tab in the right drawer. Pick any provider and model using the searchable dropdowns—changes hot-swap the active `{ellmer}` client cleanly without clearing your conversation history.
 
 ![Clicking the model name in the footer opens the Model & Provider drawer. Choosing gpt-4.1 from the Chat Model list updates the footer to OpenAI · gpt-4.1.](figures/chat-model.gif){width=700px}
 
@@ -78,14 +78,14 @@ Use `gptstudio_app()` to deploy a multi-user chat application on Posit Connect o
 gptstudio::gptstudio_app(
   mode = "hosted",
   allowed_models = list(
-    openai = c("gpt-4.1-mini", "gpt-4.1"),
-    anthropic = c("claude-sonnet-4-5")
+    openai = c("gpt-6-luna", "gpt-6.2-sol"),
+    anthropic = c("claude-sonnet-5-5")
   )
 )
 
 # Turnkey UI wrapped around a pre-configured ellmer::Chat client
 gptstudio::gptstudio_app(
-  client = ellmer::chat_anthropic(model = "claude-sonnet-4-5")
+  client = ellmer::chat_anthropic(model = "claude-sonnet-5-5")
 )
 ```
 

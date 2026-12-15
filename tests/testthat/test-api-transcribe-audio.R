@@ -41,7 +41,23 @@ test_that("mime_to_audio_ext maps browser audio MIME types cleanly", {
   expect_equal(mime_to_audio_ext("audio/unknown"), ".webm")
 })
 
+test_that("transcription requests use the current default and preserve overrides", {
+  withr::local_options(gptstudio.transcription_model = NULL)
+  audio_path <- withr::local_tempfile(fileext = ".webm")
+  writeBin(charToRaw("audio"), audio_path)
+
+  request_model <- function(...) {
+    req <- build_transcription_request(audio_path, api_key = "sk-fake", ...)
+    req$body$data$model
+  }
+  expect_identical(request_model(), "gpt-transcribe")
+  withr::local_options(gptstudio.transcription_model = "option-model")
+  expect_identical(request_model(), "option-model")
+  expect_identical(request_model(model = "custom-transcriber"), "custom-transcriber")
+})
+
 test_that("transcribe_audio sends WebM directly without ffmpeg and respects base_url", {
+  withr::local_options(gptstudio.transcription_model = NULL)
   captured_req <- NULL
 
   local_mocked_bindings(
@@ -55,13 +71,13 @@ test_that("transcribe_audio sends WebM directly without ffmpeg and respects base
   res <- transcribe_audio(
     audio_input = "data:audio/webm;base64,SGVsbG8=",
     api_key = "sk-fake",
-    model = "gpt-4o-mini-transcribe",
     base_url = "https://custom.openai.example/v1"
   )
 
   expect_equal(res, "hello from voice")
   expect_equal(captured_req$url, "https://custom.openai.example/v1/audio/transcriptions")
-  expect_equal(captured_req$body$data$model, "gpt-4o-mini-transcribe")
+  expect_equal(captured_req$body$data$model, "gpt-transcribe")
+  expect_equal(captured_req$body$data$response_format, "text")
   expect_match(captured_req$body$data$file$path, "\\.webm$")
   # Temp file cleaned up via on.exit()
   expect_false(file.exists(captured_req$body$data$file$path))
@@ -90,12 +106,16 @@ test_that("transcribe_audio_async keeps recording during upload and removes it o
   skip_if_not_installed("promises")
   skip_if_not_installed("later")
 
+  withr::local_options(gptstudio.transcription_model = NULL)
+
   # Case 1: promise fulfillment
   captured_path <- NULL
+  captured_model <- NULL
   resolve_fn <- NULL
   local_mocked_bindings(
     req_perform_promise = function(req) {
       captured_path <<- req$body$data$file$path
+      captured_model <<- req$body$data$model
       promises::promise(function(resolve, reject) {
         resolve_fn <<- resolve
       })
@@ -109,6 +129,7 @@ test_that("transcribe_audio_async keeps recording during upload and removes it o
   )
   expect_true(inherits(p, "promise"))
   expect_true(file.exists(captured_path))
+  expect_equal(captured_model, "gpt-transcribe")
 
   transcript <- NULL
   promises::then(p, function(val) {

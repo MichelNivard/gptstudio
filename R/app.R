@@ -21,7 +21,7 @@
 #'   `NULL` (per-session ephemeral history unless an admin passes a store, which
 #'   is then scoped per `session$user`).
 #' @param allowed_models Optional named list restricting allowed providers and
-#'   models (e.g., `list(openai = c("gpt-4.1-mini", "gpt-4o"))`). Overrides
+#'   models (e.g., `list(openai = c("gpt-6-luna", "gpt-6.2-sol"))`). Overrides
 #'   `GPTSTUDIO_ALLOWED_MODELS`, `getOption("gptstudio.allowed_models")`, and
 #'   `config.yml`.
 #' @param allow_tools Logical or `NULL`. Controls whether the opt-in Tools &
@@ -49,13 +49,13 @@
 #' gptstudio_app(
 #'   mode = "hosted",
 #'   allowed_models = list(
-#'     openai = c("gpt-4.1-mini", "gpt-4.1"),
-#'     anthropic = c("claude-sonnet-4-5")
+#'     openai = c("gpt-6-luna", "gpt-6.2-sol"),
+#'     anthropic = c("claude-sonnet-5-5")
 #'   )
 #' )
 #'
 #' # Locked pre-configured ellmer client
-#' gptstudio_app(client = ellmer::chat_anthropic(model = "claude-sonnet-4-5"))
+#' gptstudio_app(client = ellmer::chat_anthropic(model = "claude-sonnet-5-5"))
 #' }
 gptstudio_app <- function(client = NULL,
                           mode = c("auto", "local", "hosted"),
@@ -522,6 +522,10 @@ gptstudio_app_server <- function(input,
 
   initial_client <- if (client_locked) {
     client$clone()
+  } else if (!nzchar(initial_selection$model)) {
+    # Local servers and custom gateways supply their own models on discovery.
+    client_ready(FALSE)
+    create_fallback_placeholder_client(system_prompt = build_active_system_prompt())
   } else {
     rlang::try_fetch(
       {
@@ -740,7 +744,7 @@ gptstudio_app_server <- function(input,
             id = "model_load_status",
             session = session
           )
-          spec$default_models
+          fallback_models(spec, allowed_models)
         }
       )
 
@@ -818,7 +822,7 @@ gptstudio_app_server <- function(input,
       selected_service(svc)
       chosen_model <- load_models_for_service(svc)
       if (!is.null(chosen_model) && nzchar(chosen_model)) {
-        should_swap <- !is_initial ||
+        should_swap <- !is_initial || !nzchar(initial_selection$model) ||
           (isTRUE(shiny::isolate(client_ready())) &&
              !identical(chosen_model, shiny::isolate(active_model())))
         if (should_swap) {

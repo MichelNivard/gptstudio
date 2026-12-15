@@ -12,8 +12,8 @@ provider_registry <- function() {
       chat_fn = "chat_openai",
       models_fn = "models_openai",
       env_vars = "OPENAI_API_KEY",
-      default_model = "gpt-4.1-mini",
-      default_models = c("gpt-4.1", "gpt-4.1-mini", "gpt-4o", "gpt-4o-mini", "o4-mini"),
+      default_model = "gpt-6-luna",
+      default_models = c("gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.3-astra"),
       local = FALSE
     ),
     anthropic = list(
@@ -21,13 +21,8 @@ provider_registry <- function() {
       chat_fn = "chat_anthropic",
       models_fn = "models_anthropic",
       env_vars = "ANTHROPIC_API_KEY",
-      default_model = "claude-sonnet-4-5",
-      default_models = c(
-        "claude-sonnet-4-5",
-        "claude-opus-4-5",
-        "claude-haiku-4-5",
-        "claude-3-7-sonnet-latest"
-      ),
+      default_model = "claude-sonnet-5-5",
+      default_models = c("claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"),
       local = FALSE
     ),
     google_gemini = list(
@@ -35,8 +30,8 @@ provider_registry <- function() {
       chat_fn = "chat_google_gemini",
       models_fn = "models_google_gemini",
       env_vars = c("GOOGLE_API_KEY", "GEMINI_API_KEY"),
-      default_model = "gemini-2.5-flash",
-      default_models = c("gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"),
+      default_model = "gemini-4-hydrogen",
+      default_models = c("gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"),
       local = FALSE
     ),
     azure_openai = list(
@@ -71,17 +66,8 @@ provider_registry <- function() {
       chat_fn = "chat_databricks",
       models_fn = NULL,
       env_vars = c("DATABRICKS_HOST", "DATABRICKS_TOKEN"),
-      default_model = "databricks-claude-sonnet-5",
-      default_models = "databricks-claude-sonnet-5",
-      local = FALSE
-    ),
-    github = list(
-      label = "GitHub Models",
-      chat_fn = "chat_github",
-      models_fn = "models_github",
-      env_vars = c("GITHUB_PAT", "GITHUB_TOKEN"),
-      default_model = "gpt-4.1-mini",
-      default_models = c("gpt-4.1", "gpt-4.1-mini", "gpt-4o"),
+      default_model = "databricks-claude-sonnet-5-5",
+      default_models = c("databricks-claude-sonnet-5-5", "databricks-claude-sonnet-5"),
       local = FALSE
     ),
     groq = list(
@@ -89,12 +75,8 @@ provider_registry <- function() {
       chat_fn = "chat_groq",
       models_fn = NULL,
       env_vars = "GROQ_API_KEY",
-      default_model = "llama-3.3-70b-versatile",
-      default_models = c(
-        "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
-        "qwen-qwq-32b"
-      ),
+      default_model = "openai/gpt-oss-120b",
+      default_models = c("openai/gpt-oss-120b", "openai/gpt-oss-20b"),
       local = FALSE
     ),
     huggingface = list(
@@ -102,12 +84,11 @@ provider_registry <- function() {
       chat_fn = "chat_huggingface",
       models_fn = NULL,
       env_vars = c("HF_API_KEY", "HUGGINGFACE_API_KEY"),
-      default_model = "Qwen/Qwen2.5-Coder-32B-Instruct",
+      default_model = "Qwen/Qwen4-35B-A3B",
       default_models = c(
-        "Qwen/Qwen2.5-Coder-32B-Instruct",
-        "meta-llama/Llama-3.3-70B-Instruct",
-        "deepseek-ai/DeepSeek-R1",
-        "google/gemma-2-2b-it"
+        "Qwen/Qwen4-35B-A3B",
+        "Qwen/Qwen3-Coder-Next",
+        "openai/gpt-oss-120b"
       ),
       local = FALSE
     ),
@@ -125,8 +106,8 @@ provider_registry <- function() {
       chat_fn = "chat_mistral",
       models_fn = "models_mistral",
       env_vars = "MISTRAL_API_KEY",
-      default_model = "mistral-large-latest",
-      default_models = c("mistral-large-latest", "codestral-latest", "mistral-small-latest"),
+      default_model = "mistral-large-4-0",
+      default_models = c("mistral-large-4-0", "mistral-small-latest"),
       local = FALSE
     ),
     openrouter = list(
@@ -134,11 +115,11 @@ provider_registry <- function() {
       chat_fn = "chat_openrouter",
       models_fn = NULL,
       env_vars = "OPENROUTER_API_KEY",
-      default_model = "anthropic/claude-sonnet-4.5",
+      default_model = "anthropic/claude-sonnet-5.5",
       default_models = c(
-        "anthropic/claude-sonnet-4.5",
-        "openai/gpt-4.1-mini",
-        "google/gemini-2.5-flash"
+        "anthropic/claude-sonnet-5.5",
+        "openai/gpt-6-luna",
+        "google/gemini-4-hydrogen"
       ),
       local = FALSE
     ),
@@ -151,7 +132,6 @@ provider_registry <- function() {
       default_models = c(
         "sonar",
         "sonar-pro",
-        "sonar-reasoning",
         "sonar-reasoning-pro",
         "sonar-deep-research"
       ),
@@ -171,8 +151,8 @@ provider_registry <- function() {
       chat_fn = "chat_openai_compatible",
       models_fn = NULL,
       env_vars = "COHERE_API_KEY",
-      default_model = "command-a-03-2025",
-      default_models = c("command-a-03-2025", "command-r-plus", "command-r"),
+      default_model = "command-a-plus-05-2026",
+      default_models = c("command-a-plus-05-2026", "command-a-03-2025", "command-r7b-12-2024"),
       local = FALSE
     ),
     openai_compatible = list(
@@ -187,8 +167,11 @@ provider_registry <- function() {
   )
 }
 
-normalize_service_name <- function(service) {
+normalize_service_name <- function(service, default = NULL) {
   if (is.null(service) || !rlang::is_scalar_character(service) || !nzchar(service)) {
+    if (!is.null(default)) {
+      return(default)
+    }
     cli::cli_abort("{.arg service} must be a non-empty character string.")
   }
 
@@ -211,6 +194,10 @@ get_provider_spec <- function(service) {
   canonical <- normalize_service_name(service)
   registry <- provider_registry()
 
+  if (identical(canonical, "github")) {
+    cli::cli_abort("GitHub Models has been retired. Please choose another provider.")
+  }
+
   if (!canonical %in% names(registry)) {
     cli::cli_abort(c(
       "Unknown AI service {.val {service}}.",
@@ -221,6 +208,46 @@ get_provider_spec <- function(service) {
   spec <- registry[[canonical]]
   spec$id <- canonical
   spec
+}
+
+provider_endpoints <- function(service) {
+  vars <- switch(service,
+    azure_openai = "AZURE_OPENAI_DEPLOYMENT_NAME",
+    databricks = c("DATABRICKS_MODEL", "DATABRICKS_SERVING_ENDPOINT"),
+    snowflake = "SNOWFLAKE_MODEL",
+    return(character())
+  )
+  endpoints <- Sys.getenv(vars, unset = "")
+  unname(endpoints[nzchar(endpoints)])
+}
+
+provider_default_model <- function(service) {
+  service <- normalize_service_name(service)
+  endpoints <- provider_endpoints(service)
+  if (length(endpoints) > 0L) {
+    return(endpoints[[1L]])
+  }
+  provider_registry()[[service]]$default_model
+}
+
+saved_model_for_service <- function(service) {
+  saved_service <- normalize_service_name(getOption("gptstudio.service"), default = "openai")
+  if (identical(normalize_service_name(service, default = "openai"), saved_service)) {
+    getOption("gptstudio.model")
+  }
+}
+
+# A curated list is not an exhaustive catalog. Keep configured IDs selectable
+# when the provider has no discovery API or discovery is offline.
+fallback_models <- function(spec, allowed_models = NULL) {
+  saved <- as.character(saved_model_for_service(spec$id))
+  allowed <- as.character(get_allowed_models(spec$id, allowed_models = allowed_models))
+  ids <- if (spec$id %in% c("databricks", "snowflake")) {
+    c(provider_endpoints(spec$id), allowed, saved, spec$default_models)
+  } else {
+    c(spec$default_models, saved, allowed)
+  }
+  unique(ids[nzchar(ids)])
 }
 
 #' List supported service providers
@@ -346,8 +373,10 @@ extract_model_ids <- function(models_tbl) {
 
 #' List supported models
 #'
-#' Get a list of models available for the selected AI service provider via
-#' `{ellmer}`.
+#' Get a list of models for the selected AI service provider. When the provider
+#' supports discovery, the vector of model IDs lists the default first if it
+#' is available. Providers without discovery use a curated list that can include
+#' configured IDs. These IDs have not been verified against your account.
 #'
 #' @param service The AI service provider name (see
 #'   [get_all_available_services()]). Legacy aliases such as `"google"` are
@@ -373,49 +402,13 @@ get_available_models <- function(service, include_metadata = FALSE) {
   id <- spec$id
 
   if (identical(id, "azure_openai")) {
-    dep <- Sys.getenv("AZURE_OPENAI_DEPLOYMENT_NAME", unset = "")
-    models <- if (nzchar(dep)) dep else "Using ENV variables"
-    return(format_models_output(models, include_metadata = include_metadata))
-  }
-
-  if (identical(id, "databricks")) {
-    env_models <- Sys.getenv(c("DATABRICKS_MODEL", "DATABRICKS_SERVING_ENDPOINT"), unset = "")
-    env_models <- unname(env_models[nzchar(env_models)])
-    allowed <- get_allowed_models("databricks")
-    saved_svc <- rlang::try_fetch(
-      normalize_service_name(getOption("gptstudio.service", "")),
-      error = function(cnd) ""
-    )
-    saved_mod <- if (identical(saved_svc, "databricks")) {
-      as.character(getOption("gptstudio.model", ""))
-    } else {
-      character()
-    }
-    saved_mod <- saved_mod[nzchar(saved_mod)]
-    models <- unique(c(env_models, as.character(allowed), saved_mod, spec$default_models))
-    return(format_models_output(models, include_metadata = include_metadata))
-  }
-
-  if (identical(id, "snowflake")) {
-    env_models <- Sys.getenv("SNOWFLAKE_MODEL", unset = "")
-    env_models <- unname(env_models[nzchar(env_models)])
-    allowed <- get_allowed_models("snowflake")
-    saved_svc <- rlang::try_fetch(
-      normalize_service_name(getOption("gptstudio.service", "")),
-      error = function(cnd) ""
-    )
-    saved_mod <- if (identical(saved_svc, "snowflake")) {
-      as.character(getOption("gptstudio.model", ""))
-    } else {
-      character()
-    }
-    saved_mod <- saved_mod[nzchar(saved_mod)]
-    models <- unique(c(env_models, as.character(allowed), saved_mod, spec$default_models))
+    models <- provider_default_model(id) %||% "Using ENV variables"
     return(format_models_output(models, include_metadata = include_metadata))
   }
 
   if (identical(id, "cohere")) {
-    models <- list_cohere_models(spec$default_models)
+    models <- list_cohere_models(fallback_models(spec))
+    models <- prefer_default_model(models, spec$default_model)
     return(format_models_output(models, include_metadata = include_metadata))
   }
 
@@ -428,14 +421,17 @@ get_available_models <- function(service, include_metadata = FALSE) {
       return(data.frame(id = extract_model_ids(res), stringsAsFactors = FALSE))
     }
 
-    ids <- extract_model_ids(res)
-    if (identical(id, "openai") && spec$default_model %in% ids) {
-      ids <- c(spec$default_model, setdiff(ids, spec$default_model))
-    }
-    return(ids)
+    return(prefer_default_model(extract_model_ids(res), spec$default_model))
   }
 
-  format_models_output(spec$default_models, include_metadata = include_metadata)
+  format_models_output(fallback_models(spec), include_metadata = include_metadata)
+}
+
+prefer_default_model <- function(ids, default) {
+  if (is.null(default) || !default %in% ids) {
+    return(ids)
+  }
+  c(default, setdiff(ids, default))
 }
 
 format_models_output <- function(models, include_metadata = FALSE) {
@@ -495,7 +491,7 @@ list_cohere_models <- function(fallback) {
 #'
 #' @noRd
 create_ellmer_client <- function(service = getOption("gptstudio.service", "openai"),
-                                 model = getOption("gptstudio.model"),
+                                 model = saved_model_for_service(service),
                                  system_prompt = NULL,
                                  params = NULL,
                                  credentials = NULL,
@@ -507,13 +503,14 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
   if (is.character(model) && length(model) == 1L && !nzchar(model)) {
     model <- NULL
   }
+  model <- model %||% provider_default_model(id)
 
   if (identical(id, "openai")) {
     base_url <- get_openai_base_url()
     if (!identical(base_url, "https://api.openai.com/v1")) {
       return(ellmer::chat_openai_compatible(
         base_url = base_url,
-        model = model %||% spec$default_model,
+        model = model,
         system_prompt = system_prompt,
         params = params,
         credentials = credentials %||% make_env_credentials("OPENAI_API_KEY"),
@@ -523,7 +520,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
     }
 
     return(ellmer::chat_openai(
-      model = model %||% spec$default_model,
+      model = model,
       system_prompt = system_prompt,
       params = params,
       credentials = credentials,
@@ -548,7 +545,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
     return(ellmer::chat_openai_compatible(
       base_url = "https://api.cohere.ai/compatibility/v1",
       name = "Cohere",
-      model = model %||% spec$default_model,
+      model = model,
       system_prompt = system_prompt,
       params = params,
       credentials = credentials %||% make_env_credentials("COHERE_API_KEY"),
@@ -560,9 +557,8 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
 
   if (identical(id, "azure_openai")) {
     azure_model <- model
-    if (is.null(azure_model) || identical(azure_model, "Using ENV variables")) {
-      dep <- Sys.getenv("AZURE_OPENAI_DEPLOYMENT_NAME", unset = "")
-      azure_model <- if (nzchar(dep)) dep else NULL
+    if (identical(azure_model, "Using ENV variables")) {
+      azure_model <- provider_default_model(id)
     }
     if (is.null(azure_model)) {
       cli::cli_abort(paste(
@@ -605,7 +601,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
   if (identical(id, "huggingface")) {
     hf_creds <- credentials %||% make_env_credentials(c("HF_API_KEY", "HUGGINGFACE_API_KEY"))
     return(ellmer::chat_huggingface(
-      model = model %||% spec$default_model,
+      model = model,
       system_prompt = system_prompt,
       params = params,
       credentials = hf_creds,
@@ -616,7 +612,7 @@ create_ellmer_client <- function(service = getOption("gptstudio.service", "opena
 
   chat_fn <- utils::getFromNamespace(spec$chat_fn, "ellmer")
   fn_args <- list(
-    model = model %||% spec$default_model,
+    model = model,
     system_prompt = system_prompt,
     params = params,
     echo = echo,
@@ -646,13 +642,10 @@ make_env_credentials <- function(env_vars) {
 }
 
 resolve_initial_provider_model <- function(service = getOption("gptstudio.service", "openai"),
-                                           model = getOption("gptstudio.model"),
+                                           model = saved_model_for_service(service),
                                            allowed_models = NULL,
                                            check_local = FALSE) {
-  canonical <- rlang::try_fetch(
-    normalize_service_name(service),
-    error = function(cnd) "openai"
-  )
+  canonical <- normalize_service_name(service, default = "openai")
   detected <- detect_configured_providers(check_local = check_local)
   policy <- get_allowed_models_policy(allowed_models = allowed_models)
 
@@ -684,14 +677,18 @@ resolve_initial_provider_model <- function(service = getOption("gptstudio.servic
       logical(1)
     )
     candidates <- candidates[keep]
+    if (length(candidates) == 0L && (!is_allowed_svc(canonical) || canonical == "github")) {
+      if (isTRUE(attr(policy, "restrict_providers")) && length(names(policy)) > 0L) {
+        candidates <- intersect(names(policy), detected$service)
+        if (length(candidates) == 0L) {
+          cli::cli_abort("The model policy does not include a supported provider.")
+        }
+      } else {
+        candidates <- "openai"
+      }
+    }
     if (length(candidates) > 0L) {
       chosen_service <- candidates[[1L]]
-      chosen_model <- NULL
-      fallback_used <- !identical(chosen_service, canonical)
-    } else if (!is_allowed_svc(chosen_service) &&
-                 is.list(policy) &&
-                 length(names(policy)) > 0L) {
-      chosen_service <- names(policy)[[1L]]
       chosen_model <- NULL
       fallback_used <- !identical(chosen_service, canonical)
     }
@@ -706,11 +703,10 @@ resolve_initial_provider_model <- function(service = getOption("gptstudio.servic
     !(as.character(chosen_model %||% "") %in% as.character(allowed_for_svc))
 
   if (missing_model || disallowed_model) {
-    spec <- get_provider_spec(chosen_service)
     chosen_model <- if (length(allowed_for_svc) > 0L) {
       as.character(allowed_for_svc[[1L]])
     } else {
-      spec$default_model %||% "gpt-4.1-mini"
+      provider_default_model(chosen_service) %||% ""
     }
     if (disallowed_model) {
       fallback_used <- TRUE
@@ -729,7 +725,7 @@ parse_allowed_models_env <- function(raw = Sys.getenv("GPTSTUDIO_ALLOWED_MODELS"
     return(NULL)
   }
 
-  # Support JSON object like '{"openai": ["gpt-4.1-mini"]}'
+  # Support JSON object like '{"openai": ["gpt-6-luna"]}'
   if (startsWith(trimws(raw), "{")) {
     parsed <- rlang::try_fetch(
       jsonlite::fromJSON(raw, simplifyVector = TRUE),
@@ -747,7 +743,7 @@ parse_allowed_models_env <- function(raw = Sys.getenv("GPTSTUDIO_ALLOWED_MODELS"
     return(NULL)
   }
 
-  # Support compact syntax like 'openai:gpt-4.1-mini,gpt-4o;anthropic:claude-sonnet-4-5'
+  # Support compact syntax like 'openai:gpt-6-luna,gpt-6.2-sol;anthropic:claude-sonnet-5-5'
   entries <- strsplit(raw, ";", fixed = TRUE)[[1]]
   result <- list()
   for (entry in entries) {
@@ -868,9 +864,8 @@ filter_allowed_models <- function(service, available_models, allowed_models = NU
     return(list(models = available_models, missing = character()))
   }
   allowed <- as.character(allowed)
-  # Providers with workspace-specific endpoints have no discovery API;
-  # administrator-configured IDs define the selectable endpoints directly.
-  if (is.null(spec$models_fn) && spec$id %in% c("databricks", "snowflake", "azure_openai")) {
+  # Without discovery, the administrator's list defines the selectable IDs.
+  if (is.null(spec$models_fn) && spec$id != "cohere") {
     return(list(models = unique(allowed), missing = character()))
   }
   list(
@@ -901,7 +896,7 @@ filter_allowed_models <- function(service, available_models, allowed_models = NU
 #'
 #' @examples
 #' \dontrun{
-#' set_allowed_models("openai", c("gpt-4.1-mini", "gpt-4o"))
+#' set_allowed_models("openai", c("gpt-6-luna", "gpt-6.2-sol"))
 #' set_allowed_models("openai", NULL)
 #' }
 #'
