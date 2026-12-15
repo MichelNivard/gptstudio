@@ -1,7 +1,10 @@
 # List supported models
 
-Get a list of models available for the selected AI service provider via
-`{ellmer}`.
+Get a list of models for the selected AI service provider. When the
+provider supports discovery, the vector of model IDs lists the default
+first if it is available. Providers without discovery use a curated list
+that can include configured IDs. These IDs have not been verified
+against your account.
 
 ## Usage
 

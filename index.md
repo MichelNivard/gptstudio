@@ -50,7 +50,7 @@ places an IDE-only assistant does not cover:
 
 ### Switch providers and models mid-conversation
 
-`gptstudio` spots API keys you already have in `.Renviron` (across 17
+`gptstudio` spots API keys you already have in `.Renviron` (across
 [ellmer](https://ellmer.tidyverse.org) providers, including OpenAI,
 Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Databricks, and
 local [Ollama](https://ollama.com/)) and lists available models
@@ -144,14 +144,14 @@ pass your configuration straight to
 gptstudio::gptstudio_app(
   mode = "hosted",
   allowed_models = list(
-    openai = c("gpt-4.1-mini", "gpt-4.1"),
-    anthropic = c("claude-sonnet-4-5")
+    openai = c("gpt-6-luna", "gpt-6.2-sol"),
+    anthropic = c("claude-sonnet-5-5")
   )
 )
 
 # Turnkey UI around a pre-configured ellmer::Chat client
 gptstudio::gptstudio_app(
-  client = ellmer::chat_anthropic(model = "claude-sonnet-4-5")
+  client = ellmer::chat_anthropic(model = "claude-sonnet-5-5")
 )
 ```
 

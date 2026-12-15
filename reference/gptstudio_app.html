@@ -107,7 +107,7 @@ is then scoped per <code>session$user</code>).</p></dd>
 
 <dt id="arg-allowed-models">allowed_models<a class="anchor" aria-label="anchor" href="#arg-allowed-models"></a></dt>
 <dd><p>Optional named list restricting allowed providers and
-models (e.g., <code>list(openai = c("gpt-4.1-mini", "gpt-4o"))</code>). Overrides
+models (e.g., <code>list(openai = c("gpt-6-luna", "gpt-6.2-sol"))</code>). Overrides
 <code>GPTSTUDIO_ALLOWED_MODELS</code>, <code>getOption("gptstudio.allowed_models")</code>, and
 <code>config.yml</code>.</p></dd>
 
@@ -166,13 +166,13 @@ ports will be tried.</p></dd>
 <span class="r-in"><span><span class="fu">gptstudio_app</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  mode <span class="op">=</span> <span class="st">"hosted"</span>,</span></span>
 <span class="r-in"><span>  allowed_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    openai <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gpt-4.1-mini"</span>, <span class="st">"gpt-4.1"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>    anthropic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"claude-sonnet-4-5"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    openai <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gpt-6-luna"</span>, <span class="st">"gpt-6.2-sol"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    anthropic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"claude-sonnet-5-5"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Locked pre-configured ellmer client</span></span></span>
-<span class="r-in"><span><span class="fu">gptstudio_app</span><span class="op">(</span>client <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_anthropic.html" class="external-link">chat_anthropic</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"claude-sonnet-4-5"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">gptstudio_app</span><span class="op">(</span>client <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_anthropic.html" class="external-link">chat_anthropic</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"claude-sonnet-5-5"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

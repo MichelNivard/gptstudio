@@ -55,7 +55,7 @@ gptstudio_app(
 - allowed_models:
 
   Optional named list restricting allowed providers and models (e.g.,
-  `list(openai = c("gpt-4.1-mini", "gpt-4o"))`). Overrides
+  `list(openai = c("gpt-6-luna", "gpt-6.2-sol"))`). Overrides
   `GPTSTUDIO_ALLOWED_MODELS`, `getOption("gptstudio.allowed_models")`,
   and `config.yml`.
 
@@ -114,12 +114,12 @@ gptstudio_app()
 gptstudio_app(
   mode = "hosted",
   allowed_models = list(
-    openai = c("gpt-4.1-mini", "gpt-4.1"),
-    anthropic = c("claude-sonnet-4-5")
+    openai = c("gpt-6-luna", "gpt-6.2-sol"),
+    anthropic = c("claude-sonnet-5-5")
   )
 )
 
 # Locked pre-configured ellmer client
-gptstudio_app(client = ellmer::chat_anthropic(model = "claude-sonnet-4-5"))
+gptstudio_app(client = ellmer::chat_anthropic(model = "claude-sonnet-5-5"))
 } # }
 ```

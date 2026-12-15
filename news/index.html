@@ -49,7 +49,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="gptstudio-development-version">gptstudio (development version)<a class="anchor" aria-label="anchor" href="#gptstudio-development-version"></a></h2>
-</div>
+<ul><li>New chats default to <code>gpt-6-luna</code> on OpenAI, <code>claude-sonnet-5-5</code> on Anthropic, and <code>gemini-4-hydrogen</code> on Google Gemini. The model picker also has updated choices for other providers. Saved preferences and <code>allowed_models</code> still take precedence (<a href="https://github.com/MichelNivard/gptstudio/issues/266" class="external-link">#266</a>).</li>
+<li>The model picker no longer offers GitHub Models, which GitHub retired.</li>
+<li>
+<code><a href="../reference/transcribe_audio.html">transcribe_audio()</a></code> and voice input now use <code>gpt-transcribe</code> by default.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="gptstudio-050">gptstudio 0.5.0<a class="anchor" aria-label="anchor" href="#gptstudio-050"></a></h2>
 <p>This release rebuilds <code>gptstudio</code> on top of <a href="https://ellmer.tidyverse.org/" class="external-link"><code>{ellmer}</code></a> and <a href="https://posit-dev.github.io/shinychat/" class="external-link"><code>{shinychat}</code></a>, adding multi-provider hot-swapping, opt-in IDE tools and MCP integration, hosted multi-user deployment support, and first-class Positron and RStudio compatibility (<a href="https://github.com/MichelNivard/gptstudio/issues/264" class="external-link">#264</a>).</p>

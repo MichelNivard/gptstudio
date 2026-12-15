@@ -63,12 +63,11 @@ reasoning panels, file/image/PDF attachments, and opt-in tools.
 `gptstudio` auto-detects configured
 [ellmer](https://ellmer.tidyverse.org) providers—including OpenAI,
 Anthropic (Claude), Google Gemini, Azure OpenAI, AWS Bedrock,
-Databricks, Ollama, GitHub Models, Groq, Mistral, OpenRouter,
-Perplexity, Hugging Face, Snowflake, Cohere, and OpenAI-compatible
-gateways.
+Databricks, Ollama, Groq, Mistral, OpenRouter, Perplexity, Hugging Face,
+Snowflake, Cohere, and OpenAI-compatible gateways.
 
 Click the active model pill in the footer (for example
-`OpenAI · gpt-4.1-mini`) to open the **Model** tab in the right drawer.
+`OpenAI · gpt-6-luna`) to open the **Model** tab in the right drawer.
 Pick any provider and model using the searchable dropdowns—changes
 hot-swap the active [ellmer](https://ellmer.tidyverse.org) client
 cleanly without clearing your conversation history.
@@ -167,14 +166,14 @@ client:
 gptstudio::gptstudio_app(
   mode = "hosted",
   allowed_models = list(
-    openai = c("gpt-4.1-mini", "gpt-4.1"),
-    anthropic = c("claude-sonnet-4-5")
+    openai = c("gpt-6-luna", "gpt-6.2-sol"),
+    anthropic = c("claude-sonnet-5-5")
   )
 )
 
 # Turnkey UI wrapped around a pre-configured ellmer::Chat client
 gptstudio::gptstudio_app(
-  client = ellmer::chat_anthropic(model = "claude-sonnet-4-5")
+  client = ellmer::chat_anthropic(model = "claude-sonnet-5-5")
 )
 ```
 

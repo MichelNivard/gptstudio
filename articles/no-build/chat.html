@@ -131,14 +131,14 @@ opt-in tools.</p>
 </h2>
 <p><code>gptstudio</code> auto-detects configured <a href="https://ellmer.tidyverse.org" class="external-link">ellmer</a>
 providers—including OpenAI, Anthropic (Claude), Google Gemini, Azure
-OpenAI, AWS Bedrock, Databricks, Ollama, GitHub Models, Groq, Mistral,
-OpenRouter, Perplexity, Hugging Face, Snowflake, Cohere, and
-OpenAI-compatible gateways.</p>
+OpenAI, AWS Bedrock, Databricks, Ollama, Groq, Mistral, OpenRouter,
+Perplexity, Hugging Face, Snowflake, Cohere, and OpenAI-compatible
+gateways.</p>
 <p>Click the active model pill in the footer (for example
-<code>OpenAI · gpt-4.1-mini</code>) to open the <strong>Model</strong>
-tab in the right drawer. Pick any provider and model using the
-searchable dropdowns—changes hot-swap the active <a href="https://ellmer.tidyverse.org" class="external-link">ellmer</a>
-client cleanly without clearing your conversation history.</p>
+<code>OpenAI · gpt-6-luna</code>) to open the <strong>Model</strong> tab
+in the right drawer. Pick any provider and model using the searchable
+dropdowns—changes hot-swap the active <a href="https://ellmer.tidyverse.org" class="external-link">ellmer</a> client
+cleanly without clearing your conversation history.</p>
 <div class="float">
 <img src="figures/chat-model.gif" width="700" alt="Clicking the model name in the footer opens the Model &amp; Provider drawer. Choosing gpt-4.1 from the Chat Model list updates the footer to OpenAI · gpt-4.1."><div class="figcaption">Clicking the model name in the footer opens the
 Model &amp; Provider drawer. Choosing gpt-4.1 from the Chat Model list
@@ -247,14 +247,14 @@ can govern models or wrap a custom <code><a href="https://ellmer.tidyverse.org/r
 <span><span class="fu">gptstudio</span><span class="fu">::</span><span class="fu"><a href="../../reference/gptstudio_app.html">gptstudio_app</a></span><span class="op">(</span></span>
 <span>  mode <span class="op">=</span> <span class="st">"hosted"</span>,</span>
 <span>  allowed_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    openai <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gpt-4.1-mini"</span>, <span class="st">"gpt-4.1"</span><span class="op">)</span>,</span>
-<span>    anthropic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"claude-sonnet-4-5"</span><span class="op">)</span></span>
+<span>    openai <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gpt-6-luna"</span>, <span class="st">"gpt-6.2-sol"</span><span class="op">)</span>,</span>
+<span>    anthropic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"claude-sonnet-5-5"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Turnkey UI wrapped around a pre-configured ellmer::Chat client</span></span>
 <span><span class="fu">gptstudio</span><span class="fu">::</span><span class="fu"><a href="../../reference/gptstudio_app.html">gptstudio_app</a></span><span class="op">(</span></span>
-<span>  client <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_anthropic.html" class="external-link">chat_anthropic</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"claude-sonnet-4-5"</span><span class="op">)</span></span>
+<span>  client <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_anthropic.html" class="external-link">chat_anthropic</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"claude-sonnet-5-5"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

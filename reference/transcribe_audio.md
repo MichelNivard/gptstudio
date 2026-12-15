@@ -12,7 +12,7 @@ installation is required for standard browser formats (`webm`, `mp4`,
 transcribe_audio(
   audio_input,
   api_key = Sys.getenv("OPENAI_API_KEY"),
-  model = getOption("gptstudio.transcription_model", "gpt-4o-mini-transcribe"),
+  model = getOption("gptstudio.transcription_model", "gpt-transcribe"),
   base_url = get_openai_base_url()
 )
 ```
@@ -31,7 +31,7 @@ transcribe_audio(
 - model:
 
   Transcription model ID. Defaults to
-  `getOption("gptstudio.transcription_model", "gpt-4o-mini-transcribe")`.
+  `getOption("gptstudio.transcription_model", "gpt-transcribe")`.
 
 - base_url:
 

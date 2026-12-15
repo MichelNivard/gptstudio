@@ -2,6 +2,15 @@
 
 ## gptstudio (development version)
 
+- New chats default to `gpt-6-luna` on OpenAI, `claude-sonnet-5-5` on
+  Anthropic, and `gemini-4-hydrogen` on Google Gemini. The model picker
+  also has updated choices for other providers. Saved preferences and
+  `allowed_models` still take precedence
+  ([\#266](https://github.com/MichelNivard/gptstudio/issues/266)).
+- The model picker no longer offers GitHub Models, which GitHub retired.
+- [`transcribe_audio()`](../reference/transcribe_audio.md) and voice
+  input now use `gpt-transcribe` by default.
+
 ## gptstudio 0.5.0
 
 This release rebuilds `gptstudio` on top of

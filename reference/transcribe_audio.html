@@ -66,7 +66,7 @@ standard browser formats (<code>webm</code>, <code>mp4</code>, <code>mp3</code>,
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">transcribe_audio</span><span class="op">(</span></span>
 <span>  <span class="va">audio_input</span>,</span>
 <span>  api_key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPENAI_API_KEY"</span><span class="op">)</span>,</span>
-<span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"gptstudio.transcription_model"</span>, <span class="st">"gpt-4o-mini-transcribe"</span><span class="op">)</span>,</span>
+<span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"gptstudio.transcription_model"</span>, <span class="st">"gpt-transcribe"</span><span class="op">)</span>,</span>
 <span>  base_url <span class="op">=</span> <span class="fu">get_openai_base_url</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -86,7 +86,7 @@ standard browser formats (<code>webm</code>, <code>mp4</code>, <code>mp3</code>,
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p>Transcription model ID. Defaults to
-<code>getOption("gptstudio.transcription_model", "gpt-4o-mini-transcribe")</code>.</p></dd>
+<code>getOption("gptstudio.transcription_model", "gpt-transcribe")</code>.</p></dd>
 
 
 <dt id="arg-base-url">base_url<a class="anchor" aria-label="anchor" href="#arg-base-url"></a></dt>

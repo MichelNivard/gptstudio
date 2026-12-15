@@ -19,8 +19,8 @@ A character vector of supported service names.
 get_all_available_services()
 #>  [1] "openai"            "anthropic"         "google_gemini"    
 #>  [4] "azure_openai"      "ollama"            "aws_bedrock"      
-#>  [7] "databricks"        "github"            "groq"             
-#> [10] "huggingface"       "lmstudio"          "mistral"          
-#> [13] "openrouter"        "perplexity"        "snowflake"        
-#> [16] "cohere"            "openai_compatible"
+#>  [7] "databricks"        "groq"              "huggingface"      
+#> [10] "lmstudio"          "mistral"           "openrouter"       
+#> [13] "perplexity"        "snowflake"         "cohere"           
+#> [16] "openai_compatible"
 ```
